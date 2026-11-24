@@ -6,7 +6,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit
     /// Base class for all units (or "entities") from player to enemies.<br/>
     /// Contains all data and logic shared between units.
     /// </summary>
-    public abstract class Unit : MonoBehaviour
+    public abstract class UnitBase : MonoBehaviour
     {
 
     }

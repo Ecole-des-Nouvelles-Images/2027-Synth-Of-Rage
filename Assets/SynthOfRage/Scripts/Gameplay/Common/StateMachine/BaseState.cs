@@ -6,21 +6,29 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
     /// A <i>State</i> represent every single action a <see cref="Unit"/> can do.
     /// <c>BaseState</c> inheritors will implement the functionalities of each behavior but are still data-driven through <see cref="StateSO"/>.
     /// </summary>
-    public class BaseState
+    public abstract class BaseState
     {
-        /// <summary>The data asset driving this state's behavior, assigned during the FSM <see cref="FSM.Initialize"/>.</summary>
+        /// <summary>
+        /// The data asset <c>ScriptableObject</c> driving this state's behavior, assigned during the <see cref="FSM.Init"/>.
+        /// </summary>
         public StateSO StateData { get; set; }
 
-        /// <summary>Called once when this state becomes the <c>ActiveState</c>.</summary>
-        /// <param name="fsm">The FSM running this state.</param>
-        public virtual void EnterState(FSM fsm) { }
+        /// <summary>
+        /// The parent <see cref="FSM"/> owning the state instance and providing additional context.
+        /// </summary>
+        protected FSM Context;
 
-        /// <summary>Called every FSM <c>Update</c> cycle while this state is the <c>ActiveState</c>.</summary>
-        /// <param name="fsm">The FSM running this state.</param>
-        public virtual void UpdateState(FSM fsm) { }
+        /// <summary>
+        /// Base constructor inherited by all derived classes
+        /// </summary>
+        /// <param name="context">The <see cref="FSM"/> object to pass along</param>
+        protected BaseState(FSM context)
+        {
+            Context = context;
+        }
 
-        /// <summary>Called once when this state stops being the <c>ActiveState</c>.</summary>
-        /// <param name="fsm">The FSM running this state.</param>
-        public virtual void ExitState(FSM fsm) { }
+        public abstract void EnterState();
+        public abstract void UpdateState();
+        public abstract void ExitState();
     }
 }
