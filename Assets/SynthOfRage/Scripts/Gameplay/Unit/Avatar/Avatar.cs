@@ -7,7 +7,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Avatar
     /// The main class that represents the player.
     /// Act as a hub or context for all other required components and gameplay logic
     /// </summary>
-    public class Avatar : Unit
+    public class Avatar : UnitBase
     {
     }
 }
