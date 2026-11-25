@@ -1,7 +1,6 @@
 ﻿using System.Collections.Generic;
-using SynthOfRage.Scripts.Gameplay.Common;
 
-namespace SynthOfRage.Scripts.Gameplay.SO.States
+namespace SynthOfRage.Scripts.Gameplay.Common
 {
     public class StatePhase
     {

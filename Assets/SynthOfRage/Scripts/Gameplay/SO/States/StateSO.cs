@@ -1,3 +1,4 @@
+using SynthOfRage.Scripts.Gameplay.Common;
 using UnityEngine;
 
 namespace SynthOfRage.Scripts.Gameplay.SO.States

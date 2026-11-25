@@ -1,12 +1,14 @@
 using System;
+using System.Collections.Generic;
+using SynthOfRage.Scripts.Debug;
+using SynthOfRage.Scripts.Gameplay.Common.InputCommands;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.Serialization;
 
 namespace SynthOfRage.Scripts.Gameplay.Unit.Avatar
 {
-    [RequireComponent(typeof(PlayerInput))]
+    [RequireComponent(typeof(Avatar), typeof(PlayerInput))]
     public partial class AvatarController : MonoBehaviour
     {
         #region Static Input Debug Events
@@ -46,12 +48,12 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Avatar
 #endif
 
         #endregion
-        
+
         [SerializeField] private InputActionAsset inputActionAsset;
-        [SerializeField] private float timeToInputBufferReset;
-        
+
         private PlayerInput _playerInputs;
-        
+        private InputBuffer _inputBuffer;
+
         private InputActionMap _gameplayMap;
         private InputActionMap _uiMap;
 
@@ -62,58 +64,40 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Avatar
         private InputAction _attackHeavy;
         private InputAction _special;
         private InputAction _interaction;
-        
-        private bool _subscribed;
-        private bool _warnedMissingAsset;
 
-        private float _currentTimeBeforeReset;
-        
-        private InputBuffer _inputBuffer = new InputBuffer();
-        public InputBuffer InputBuffer { get{return _inputBuffer; } }
-
-        private void Awake()
+        /// <summary>An <c>InputAction</c> wrapper that also hold callbacks for the event subscription process</summary>
+        private struct InputActionSubscription
         {
-            _inputBuffer = new InputBuffer();
-            RegisterInputActionFields();
+            public InputAction Action;
+            public Action<InputAction.CallbackContext> Started;
+            public Action<InputAction.CallbackContext> Performed;
+            public Action<InputAction.CallbackContext> Canceled;
         }
+        private List<InputActionSubscription> _subscriptions;
+
+        private bool _subscribed;
 
         private void Start()
         {
-            SubscribeToInputActions();
-        }
+            _inputBuffer = GetComponent<Avatar>().InputBuffer;
+            RegisterInputActionFields();
 
-        private void Update()
-        {
-            if (_currentTimeBeforeReset <= 0)
-            {
-                if(InputBuffer.Commands.Count > 0)
-                {
-                    InputBuffer.ClearBuffer();
-                    UnityEngine.Debug.Log("Buffer cleared.");
-                }
-                ResetCurrentTimeBeforReset();
-            }
-            else
-            {
-                _currentTimeBeforeReset -= Time.deltaTime;
-            }
+            SetInputActionSubscription(true);
         }
 
         private void OnDestroy()
         {
-            UnsubscribeFromInputActions();
+            SetInputActionSubscription(false);
         }
-
-        private void ResetCurrentTimeBeforReset() { _currentTimeBeforeReset = timeToInputBufferReset; }
 
         public void TogglesActionMaps()
         {
-            if(_playerInputs.currentActionMap.name == "Gameplay")
+            if (_playerInputs.currentActionMap.name == "Gameplay")
                 _playerInputs.SwitchCurrentActionMap("UI");
             else
                 _playerInputs.SwitchCurrentActionMap("Gameplay");
         }
-        
+
         private void RegisterInputActionFields()
         {
             if (!inputActionAsset)
@@ -121,104 +105,79 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Avatar
 
             _gameplayMap = inputActionAsset.FindActionMap("Gameplay", false);
             _uiMap = inputActionAsset.FindActionMap("UI", false);
-            
-            _move = _gameplayMap.FindAction("Move", false);
-            _jump = _gameplayMap.FindAction("Jump", false);
-            _dash = _gameplayMap.FindAction("Dash", false);
-            _attackLight = _gameplayMap.FindAction("AttackLight", false);
-            _attackHeavy = _gameplayMap.FindAction("AttackHeavy", false);
-            _special = _gameplayMap.FindAction("Special", false);
-            _interaction = _gameplayMap.FindAction("Interact", false);
-            
-            /*_gameplayMap.Disable();
-            _uiMap.Disable();*/
-        }
-        
-        /// <summary>
-        /// Subscribes the « <i>input events</i> » to the <c>InputActions</c>.
-        /// </summary>
-        public void SubscribeToInputActions()
-        {
-            UnityEngine.Debug.Log($"Subscribe to input actions");
-            if (_subscribed) return;
 
-            if (_move != null) { _move.started += OnMoveInputCallback; _move.canceled += OnMoveEndInputCallback; }
-            if (_jump != null)_jump.performed += OnJumpInputCallback;
-            if (_dash != null) _dash.performed += OnDashInputCallback;
-            if (_attackLight != null) _attackLight.performed += OnAttackLightInputCallback;
-            if (_attackHeavy != null) _attackHeavy.performed += OnAttackHeavyInputCallback;
-            if (_special != null) _special.performed += OnSpecialInputCallback;
-            if (_interaction != null) _interaction.performed += OnInteractionInputCallback;
-            _subscribed = true;
-            /*_gameplayMap.Enable();*/
-            
+            _move = _gameplayMap.FindAction("Move", true);
+            _jump = _gameplayMap.FindAction("Jump", true);
+            _dash = _gameplayMap.FindAction("Dash", true);
+            _attackLight = _gameplayMap.FindAction("AttackLight", true);
+            _attackHeavy = _gameplayMap.FindAction("AttackHeavy", true);
+            _special = _gameplayMap.FindAction("Special", true);
+            _interaction = _gameplayMap.FindAction("Interact", true);
         }
 
         /// <summary>
-        /// Unsubscribes from the <c>InputActions</c>.
+        /// Process the subscription of the <see cref="InputAction"/>'s events to their callbacks.
         /// </summary>
-        public void UnsubscribeFromInputActions()
+        /// <param name="subscribe">Should the method subscribe events to their callbacks or rather unsubscribe them.</param>
+        public void SetInputActionSubscription(bool subscribe)
         {
-            if (!_subscribed) return;
-            if (_move != null) { _move.started -= OnMoveInputCallback; _move.canceled -= OnMoveEndInputCallback; }
-            if (_jump != null) _jump.performed -= OnJumpInputCallback;
-            if (_dash != null) _dash.performed -= OnDashInputCallback;
-            if (_attackLight != null) _attackLight.performed -= OnAttackLightInputCallback;
-            if (_attackHeavy != null) _attackHeavy.performed -= OnAttackHeavyInputCallback;
-            if (_special != null) _special.performed -= OnSpecialInputCallback;
-            if (_interaction != null) _interaction.performed -= OnInteractionInputCallback;
-            _subscribed = false;
+            if (subscribe)
+            {
+                _move.started += OnMoveInputCallback;
+                _move.canceled += OnMoveEndInputCallback;
+                _jump.performed += OnJumpInputCallback;
+                _dash.performed += OnDashInputCallback;
+                _attackLight.performed += OnAttackLightInputCallback;
+                _attackHeavy.performed += OnAttackHeavyInputCallback;
+                _special.performed += OnSpecialInputCallback;
+                _interaction.performed += OnInteractionInputCallback;
+            }
+            else
+            {
+                _move.started -= OnMoveInputCallback;
+                _move.canceled -= OnMoveEndInputCallback;
+                _jump.performed -= OnJumpInputCallback;
+                _dash.performed -= OnDashInputCallback;
+                _attackLight.performed -= OnAttackLightInputCallback;
+                _attackHeavy.performed -= OnAttackHeavyInputCallback;
+                _special.performed -= OnSpecialInputCallback;
+                _interaction.performed -= OnInteractionInputCallback;
+            }
         }
-        
-       
+
         #region Input Event Callbacks
 
         private void OnMoveInputCallback(InputAction.CallbackContext ctx)
-        { 
-            InputBuffer.StackInputCommand(InputCommandFactory.CreateMoveCommand());
-            //UnityEngine.Debug.Log($"Move START input callback: " + ctx.action.name);
-            ResetCurrentTimeBeforReset();
+        {
+            _inputBuffer.StackInputCommand(InputCommandFactory.CreateMoveCommand());
         }
         private void OnMoveEndInputCallback(InputAction.CallbackContext ctx)
-        { 
-            //UnityEngine.Debug.Log($"Move END input callback: " + ctx.action.name);
-            ResetCurrentTimeBeforReset();
+        {
         }
         private void OnJumpInputCallback(InputAction.CallbackContext ctx)
         {
             _inputBuffer.StackInputCommand(InputCommandFactory.CreateJumpCommand());
-            //UnityEngine.Debug.Log($"Jump input callback: " + ctx.action.name);
-            ResetCurrentTimeBeforReset();
         }
         private void OnDashInputCallback(InputAction.CallbackContext ctx)
         {
             _inputBuffer.StackInputCommand(InputCommandFactory.CreateDashCommand());
-            //UnityEngine.Debug.Log($"Dash input callback: " + ctx.action.name);
-            ResetCurrentTimeBeforReset();
         }
         private void OnAttackLightInputCallback(InputAction.CallbackContext ctx)
         {
             _inputBuffer.StackInputCommand(InputCommandFactory.CreateLightAttackCommand());
-            //UnityEngine.Debug.Log($"AttackLight input callback: " + ctx.action.name);
-            ResetCurrentTimeBeforReset();
         }
-        private void OnAttackHeavyInputCallback(InputAction.CallbackContext ctx) 
+        private void OnAttackHeavyInputCallback(InputAction.CallbackContext ctx)
         {
             _inputBuffer.StackInputCommand(InputCommandFactory.CreateHeavyAttackCommand());
-            //UnityEngine.Debug.Log($"AttackHeavy input callback: " + ctx.action.name);
-            ResetCurrentTimeBeforReset();
         }
         private void OnSpecialInputCallback(InputAction.CallbackContext ctx)
         {
             _inputBuffer.StackInputCommand(InputCommandFactory.CreateSpecialCommand());
-            //UnityEngine.Debug.Log($"Spécial input callback: " + ctx.action.name);
-            ResetCurrentTimeBeforReset();
         }
         private void OnInteractionInputCallback(InputAction.CallbackContext ctx)
         {
-            //UnityEngine.Debug.Log($"Interact input callback: " + ctx.action.name);
-            ResetCurrentTimeBeforReset();
         }
+
         #endregion
     }
 }
