@@ -1,4 +1,4 @@
-﻿namespace SynthOfRage.Scripts.Gameplay.Common
+﻿namespace SynthOfRage.Scripts.Gameplay.Common.Phase
 {
     public enum EPhaseType
     {

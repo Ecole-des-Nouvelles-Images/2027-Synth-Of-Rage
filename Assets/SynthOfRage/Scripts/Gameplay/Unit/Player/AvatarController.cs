@@ -6,7 +6,7 @@ using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace SynthOfRage.Scripts.Gameplay.Unit.Avatar
+namespace SynthOfRage.Scripts.Gameplay.Unit.Player
 {
     [RequireComponent(typeof(Avatar), typeof(PlayerInput))]
     public partial class AvatarController : MonoBehaviour
@@ -149,30 +149,30 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Avatar
 
         private void OnMoveInputCallback(InputAction.CallbackContext ctx)
         {
-            _inputBuffer.StackInputCommand(InputCommandFactory.CreateMoveCommand());
+            _inputBuffer.Stack(InputCommandFactory.CreateMoveCommand());
         }
         private void OnMoveEndInputCallback(InputAction.CallbackContext ctx)
         {
         }
         private void OnJumpInputCallback(InputAction.CallbackContext ctx)
         {
-            _inputBuffer.StackInputCommand(InputCommandFactory.CreateJumpCommand());
+            _inputBuffer.Stack(InputCommandFactory.CreateJumpCommand());
         }
         private void OnDashInputCallback(InputAction.CallbackContext ctx)
         {
-            _inputBuffer.StackInputCommand(InputCommandFactory.CreateDashCommand());
+            _inputBuffer.Stack(InputCommandFactory.CreateDashCommand());
         }
         private void OnAttackLightInputCallback(InputAction.CallbackContext ctx)
         {
-            _inputBuffer.StackInputCommand(InputCommandFactory.CreateLightAttackCommand());
+            _inputBuffer.Stack(InputCommandFactory.CreateLightAttackCommand());
         }
         private void OnAttackHeavyInputCallback(InputAction.CallbackContext ctx)
         {
-            _inputBuffer.StackInputCommand(InputCommandFactory.CreateHeavyAttackCommand());
+            _inputBuffer.Stack(InputCommandFactory.CreateHeavyAttackCommand());
         }
         private void OnSpecialInputCallback(InputAction.CallbackContext ctx)
         {
-            _inputBuffer.StackInputCommand(InputCommandFactory.CreateSpecialCommand());
+            _inputBuffer.Stack(InputCommandFactory.CreateSpecialCommand());
         }
         private void OnInteractionInputCallback(InputAction.CallbackContext ctx)
         {
