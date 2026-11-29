@@ -1,3 +1,5 @@
+using SynthOfRage.Scripts.Gameplay.Common;
+using SynthOfRage.Scripts.Gameplay.Common.Phase;
 using UnityEngine;
 
 namespace SynthOfRage.Scripts.Gameplay.SO.States

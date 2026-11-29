@@ -1,8 +1,10 @@
-using System;
 using System.Collections.Generic;
-using NUnit.Framework;
 using UnityEngine;
+
+using SynthOfRage.Scripts.Debug;
+using SynthOfRage.Scripts.Gameplay.Common.InputCommands;
 using SynthOfRage.Scripts.Gameplay.Unit;
+using SynthOfRage.Scripts.Gameplay.Unit.Player.States;
 
 namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
 {
@@ -15,45 +17,61 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
         public UnitBase Context { get; private set; }
         public StateCollection States { get; private set; }
         public BaseState CurrentState { get; private set; }
+        public BaseState DefaultState { get; private set; } = null;
 
-        private bool _isRunning;
+        private InputBuffer InputBuffer => Context.InputBuffer;
 
-        public void Init(List<Type> stateList)
-        {
-            foreach (Type type in stateList)
-            {
-                States = new StateCollection();
+        private bool _isRunning = false;
+        private bool IsRunning {
+            get => _isRunning;
+            set {
+                if (!value && _isRunning) Log.Info($"{Context.GetType().Name}'s FSM has been halted") ;
+                else if (!value) Log.Info($"{Context.GetType().Name}'s FSM is not running");
 
-                if (!typeof(BaseState).IsAssignableFrom(type) || type.IsAbstract)
-                    throw new ArgumentException($"[FSM] Init: BaseState derivative type {type?.Name} is invalid.", nameof(stateList));
-
-                BaseState state = (BaseState)Activator.CreateInstance(type, this);
-                States.Add(state);
+                _isRunning = value;
             }
+        }
+
+        private InputCommand _incomingCommand;
+        private BaseState _targetState;
+
+        private void Awake()
+        {
+            _isRunning = false;
         }
 
         protected void FixedUpdate()
         {
-            // TODO: pseudo
-            /*
-             * if (!_isRunning) return;
-             *
-             * if (inputCommandBuffer.Length > 0)
-             * {
-             *      var newActiveState = ProcessCommand(...);
-             *
-             * }
-             */
+            if (!IsRunning) {
+                return;
+            }
+
+            _incomingCommand = Context.InputBuffer.Consume();
+            _targetState = Context.ProcessCommand(_incomingCommand);
+
+            if (_targetState == CurrentState)
+                CurrentState.UpdateState();
+            else
+                SwitchState(_targetState);
+        }
+
+        /// <summary>Initialize the <c>FSM</c> and make it ready to be run.</summary>
+        /// <param name="context">The "<i>parent</i>" <see cref="Unit"/> object the <c>FSM</c> run alongside on.</param>
+        /// <param name="stateList">A list of <see cref="InputCommand"/> types and <see cref="BaseState"/> pair that will form the <c>FSM</c> <see cref="StateCollection"/></param>
+        public void Init(UnitBase context, List<(ECommandType, BaseState)> stateList)
+        {
+            Context = context;
+            States = new StateCollection(stateList);
+            DefaultState = States.GetByValue<AvatarStateIdle>();
+            CurrentState = States.GetByKey(ECommandType.Idle);
+            IsRunning = true;
         }
 
         private void SwitchState(BaseState newActiveState)
         {
-            throw new NotImplementedException();
-        }
-
-        private void ProcessCommand()
-        {
-            throw new NotImplementedException();
+            CurrentState.ExitState();
+            CurrentState = newActiveState;
+            CurrentState.EnterState();
         }
     }
 }
