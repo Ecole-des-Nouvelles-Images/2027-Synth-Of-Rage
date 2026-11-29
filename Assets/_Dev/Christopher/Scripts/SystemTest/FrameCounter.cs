@@ -9,7 +9,7 @@ namespace _Dev.Christopher.Scripts.SystemTest
         public Action OnFrameTick;
         
         private float _accumulator = 0;
-        private int _frameCounter = 0;
+        // private int _frameCounter = 0;
 
         /*private void OnEnable()
         {

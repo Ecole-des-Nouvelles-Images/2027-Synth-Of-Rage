@@ -1,7 +1,9 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 namespace SynthOfRage.Scripts.Gameplay.Common.Phase
 {
+    [Serializable]
     public class StatePhase
     {
         private Dictionary<EPhaseType, (int start,int end)> _phases;

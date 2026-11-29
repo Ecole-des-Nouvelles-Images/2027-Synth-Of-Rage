@@ -512,6 +512,18 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
         private bool BuildSurfaceTriangleCache(Mesh mesh)
         {
+            // In player builds this only fails when the model importer has
+            // Read/Write disabled; the Editor always allows CPU access.
+            if (!mesh.isReadable)
+            {
+                Debug.LogError(
+                    "[SpriteCrowdGenerator] Source mesh '" + mesh.name +
+                    "' is not CPU-readable (Read/Write is disabled in the model importer). " +
+                    "Enable Read/Write on the source asset, or bake a surface cache in the Editor.",
+                    this);
+                return false;
+            }
+
             Vector3[] vertices = mesh.vertices;
             List<SurfaceTriangle> triangles = new List<SurfaceTriangle>(mesh.triangles.Length / 3);
             totalSurfaceArea = 0f;

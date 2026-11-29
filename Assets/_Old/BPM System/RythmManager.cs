@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -16,6 +17,7 @@ namespace _Old.BPM_System
     /// </summary>
     [DefaultExecutionOrder(-500)]
     [RequireComponent(typeof(AudioSource))]
+    [NoAutoStaticsCleanup]
     public class RhythmManager : MonoBehaviour
     {
         public static RhythmManager Instance { get; private set; }

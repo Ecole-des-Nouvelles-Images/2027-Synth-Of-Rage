@@ -1,6 +1,5 @@
 {
   "dependencies": {
-    "com.unity.ai.assistant": "2.22.0-pre.2",
     "com.unity.ai.navigation": "2.0.17",
     "com.unity.behavior": "1.0.17",
     "com.unity.cinemachine": "6.7.0",
