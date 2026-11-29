@@ -49,6 +49,12 @@ namespace SynthOfRage.Scripts.Debug
                 args => AvatarController.ToggleInputEventsDebug()
             ),
             new DebugCommand(
+                "perf-monitor",
+                "Toggle the runtime performance monitor overlay (FPS & FixedUpdate frequency)",
+                "perf-monitor",
+                _ => PerformanceMonitor.Toggle()
+            ),
+            new DebugCommand(
                 "set-property",
                 "Directly assign any value to available properties",
                 "set-property <object> <property> <value>",
