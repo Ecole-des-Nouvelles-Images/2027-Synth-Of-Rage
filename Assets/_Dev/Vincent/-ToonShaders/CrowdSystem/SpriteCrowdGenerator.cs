@@ -130,7 +130,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
         [SerializeField] private bool breathingEnabled = true;
         [SerializeField, Range(0f, 0.2f)] private float breathingIntensity = 0.035f;
         [SerializeField, Range(0f, 10f)] private float breathingSpeed = 1.8f;
-        [SerializeField] private Vector2 breathingDirection = new Vector2(0.15f, 1f);
+        [SerializeField] private Vector3 breathingDirection = new Vector3(0f, 1f, 0f);
         [SerializeField] private bool randomizeBreathingPhase = true;
 
         [Header("Billboard")]
@@ -191,6 +191,9 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
         private static readonly int MainTexId = Shader.PropertyToID("_MainTex");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
         private static readonly int BreathingEnabledId = Shader.PropertyToID("_BreathingEnabled");
+        private static readonly int BreathingIntensityId = Shader.PropertyToID("_BreathingIntensity");
+        private static readonly int BreathingSpeedId = Shader.PropertyToID("_BreathingSpeed");
+        private static readonly int BreathingDirectionId = Shader.PropertyToID("_BreathingDirection");
 
         private void OnEnable()
         {
@@ -199,6 +202,28 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 #endif
             if (regenerateOnEnable)
                 Regenerate();
+        }
+
+        private void OnValidate()
+        {
+            if (chunks == null)
+                return;
+
+            for (int i = 0; i < chunks.Count; i++)
+            {
+                CrowdChunk chunk = chunks[i];
+                if (chunk == null || chunk.renderer == null)
+                    continue;
+
+                MaterialPropertyBlock block = new MaterialPropertyBlock();
+                chunk.renderer.GetPropertyBlock(block);
+                block.SetFloat(BreathingEnabledId, breathingEnabled ? 1f : 0f);
+                block.SetFloat(BreathingIntensityId, breathingIntensity);
+                block.SetFloat(BreathingSpeedId, breathingSpeed);
+                block.SetVector(BreathingDirectionId, new Vector4(
+                    breathingDirection.x, breathingDirection.y, breathingDirection.z, 0f));
+                chunk.renderer.SetPropertyBlock(block);
+            }
         }
 
         private void OnDisable()
@@ -240,7 +265,6 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
             Vector3 rightLocal = transform.InverseTransformVector(rightWorld);
             Vector3 upLocal = transform.InverseTransformVector(upWorld);
-            float time = Application.isPlaying ? Time.time : (float)Time.realtimeSinceStartup;
 
             for (int i = 0; i < chunks.Count; i++)
             {
@@ -272,7 +296,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
                 // Billboard orientation changes only when required. Breathing
                 // still animates visible chunks, never off-screen chunks.
-                UpdateChunkVertices(chunk, rightLocal, upLocal, time);
+                UpdateChunkVertices(chunk, rightLocal, upLocal);
                 chunk.wasVisible = true;
             }
         }
@@ -389,8 +413,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
         private void UpdateChunkVertices(
             CrowdChunk chunk,
             Vector3 right,
-            Vector3 up,
-            float time)
+            Vector3 up)
         {
             int vertex = 0;
 
@@ -398,15 +421,10 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             {
                 SpriteInstance instance = chunk.instances[i];
 
-                float pulse = breathingEnabled
-                    ? Mathf.Sin(time * breathingSpeed + instance.phase) * breathingIntensity
-                    : 0f;
-
-                float widthScale = Mathf.Max(0.01f, 1f + pulse * breathingDirection.x);
-                float heightScale = Mathf.Max(0.01f, 1f + pulse * breathingDirection.y);
-
-                float halfWidth = instance.halfSize.x * widthScale;
-                float height = instance.halfSize.y * heightScale;
+                // Geometry stays at its rest size. Sprite3D applies the breathing
+                // in the material, using this sprite's pivot and random phase.
+                float halfWidth = instance.halfSize.x;
+                float height = instance.halfSize.y;
 
                 Vector3 left = instance.basePosition - right * halfWidth;
                 Vector3 rightBase = instance.basePosition + right * halfWidth;
@@ -634,7 +652,11 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             MaterialPropertyBlock block = new MaterialPropertyBlock();
             block.SetTexture(MainTexId, variant.sprite.texture);
             block.SetColor(ColorId, Color.white);
-            block.SetFloat(BreathingEnabledId, 0f);
+            block.SetFloat(BreathingEnabledId, breathingEnabled ? 1f : 0f);
+            block.SetFloat(BreathingIntensityId, breathingIntensity);
+            block.SetFloat(BreathingSpeedId, breathingSpeed);
+            block.SetVector(BreathingDirectionId, new Vector4(
+                breathingDirection.x, breathingDirection.y, breathingDirection.z, 0f));
             renderer.SetPropertyBlock(block);
 
             // One combined renderer per chunk: this toggle affects every sprite in it.
@@ -661,6 +683,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             int vertexCount = count * 4;
             Vector3[] vertices = new Vector3[vertexCount];
             Vector2[] uvs = new Vector2[vertexCount];
+            List<Vector4> breathingData = new List<Vector4>(vertexCount);
             Color[] vertexColors = new Color[vertexCount];
             int[] indices = new int[count * 6];
 
@@ -697,6 +720,16 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                 vertexColors[v + 2] = instance.tint;
                 vertexColors[v + 3] = instance.tint;
 
+                Vector4 spriteBreathingData = new Vector4(
+                    instance.basePosition.x,
+                    instance.basePosition.y,
+                    instance.basePosition.z,
+                    instance.phase);
+                breathingData.Add(spriteBreathingData);
+                breathingData.Add(spriteBreathingData);
+                breathingData.Add(spriteBreathingData);
+                breathingData.Add(spriteBreathingData);
+
                 indices[t] = v;
                 indices[t + 1] = v + 1;
                 indices[t + 2] = v + 2;
@@ -709,7 +742,16 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                 float radius = Mathf.Sqrt(
                     instance.halfSize.x * instance.halfSize.x +
                     instance.halfSize.y * instance.halfSize.y
-                ) + cullingBoundsPadding;
+                );
+
+                float maxBreathingAxis = Mathf.Max(
+                    Mathf.Abs(breathingDirection.x),
+                    Mathf.Abs(breathingDirection.y),
+                    Mathf.Abs(breathingDirection.z));
+                float breathingExpansion = breathingEnabled
+                    ? radius * breathingIntensity * maxBreathingAxis
+                    : 0f;
+                radius += breathingExpansion + cullingBoundsPadding;
 
                 Bounds spriteBounds = new Bounds(
                     instance.basePosition,
@@ -726,6 +768,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             chunk.mesh.indexFormat = IndexFormat.UInt32;
             chunk.mesh.vertices = vertices;
             chunk.mesh.uv = uvs;
+            chunk.mesh.SetUVs(1, breathingData);
             chunk.mesh.colors = vertexColors;
             chunk.mesh.SetIndices(indices, MeshTopology.Triangles, 0, false);
             chunk.mesh.bounds = localBounds;
