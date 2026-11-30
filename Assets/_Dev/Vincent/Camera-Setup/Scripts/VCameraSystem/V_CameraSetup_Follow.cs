@@ -118,7 +118,9 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
         [SerializeField, Min(0.01f)] private float debugBoundsVisualScale = 1f;
         [SerializeField] private bool drawBoundsAtEachPlayerDepth = true;
         [SerializeField] private bool drawDebugBoundsMarkers = true;
+#if UNITY_EDITOR
         [SerializeField] private bool drawDebugBoundsLabels = true;
+#endif
 
         [Header("Position Follow")]
         [SerializeField, Min(0f)] private float followSmoothTime = 0.5f;

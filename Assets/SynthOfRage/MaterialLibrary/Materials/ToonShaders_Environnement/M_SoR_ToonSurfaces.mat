@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: MT_SoR_ToonSurfaces
+  m_Name: M_SoR_ToonSurfaces
   m_Shader: {fileID: 4800000, guid: ea5b715a42e3d044bbf264fde10e6634, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
@@ -28,6 +28,10 @@ Material:
     m_TexEnvs:
     - _BaseMap:
         m_Texture: {fileID: 2800000, guid: fd9442e61b53005488d1e2c71e79090a, type: 3}
+        m_Scale: {x: 2, y: 2}
+        m_Offset: {x: 0, y: 0}
+    - _EmissionIDMap:
+        m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _NormalMap:
@@ -35,7 +39,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _StepPattern:
-        m_Texture: {fileID: 2800000, guid: 5aed56393881c914394e84222bf77be7, type: 3}
+        m_Texture: {fileID: 2800000, guid: 943be77d4ea0e824f9d927039307fd33, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
@@ -43,36 +47,42 @@ Material:
     - _AdditionalLightStrength: 3
     - _AmbientStrength: 2
     - _DirectLightStrength: 3
+    - _EmissionStrength: 1
     - _HalftoneAngle: 127
     - _HalftoneLevels: 3
     - _HalftoneMaxRadius: 0.5
     - _HalftoneMinRadius: 0
     - _HalftoneSize: 15
-    - _HalftoneStrength: 1
+    - _HalftoneStrength: 0.377
     - _HalftoneWorldProjectionBlend: 16
     - _HalftoneWorldScale: 0.7
     - _HalftoneWorldSpace: 1
-    - _LightBands: 4
+    - _LightBands: 32
     - _LightBias: 0
     - _NormalStrength: 2
     - _PosterizeSteps: 32
     - _PosterizeStrength: 0.5
     - _ReceiveShadowStrength: 1
-    - _RimPatternStrength: 0.1
+    - _RimPatternStrength: 0.08
     - _RimPower: 0.1
-    - _RimStrength: 0.01
+    - _RimStrength: 0
     - _RimThreshold: 0.5
     - _SpecularPower: 12
-    - _SpecularStrength: 1
+    - _SpecularStrength: 0
     - _SpecularThreshold: 0
-    - _StepPatternContrast: 8
+    - _StepPatternContrast: 1
     - _StepPatternInvert: 1
-    - _StepPatternProjectionBlend: 16
-    - _StepPatternStrength: 0.1
+    - _StepPatternProjectionBlend: 4
+    - _StepPatternStrength: 0.5
     - _StepPatternWorldScale: 0.03
     - _UseStepPattern: 1
     m_Colors:
     - _BaseColor: {r: 0.6408067, g: 0.3726415, b: 1, a: 1}
+    - _EmissionColor1: {r: 0, g: 0, b: 0, a: 1}
+    - _EmissionColor2: {r: 0, g: 0, b: 0, a: 1}
+    - _EmissionColor3: {r: 0, g: 0, b: 0, a: 1}
+    - _EmissionColor4: {r: 0, g: 0, b: 0, a: 1}
+    - _EmissionColor5: {r: 0, g: 0, b: 0, a: 1}
     - _HalftoneColor: {r: 0, g: 0, b: 0, a: 1}
     - _HalftoneWorldOffset: {r: 0, g: 0, b: 0, a: 0}
     - _RimColor: {r: 0, g: 0.050694704, b: 1, a: 1}

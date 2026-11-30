@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem.CameraShakes;
 using _Old.Gameplay.Unit.Player.Movement.Utils;
 using SynthOfRage.Scripts.Gameplay.SO.Camera;
 using UnityEngine;

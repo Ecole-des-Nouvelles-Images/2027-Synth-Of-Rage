@@ -5,12 +5,9 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 0
-    path: Assets/SynthOfRage/_Scenes/LevelTest.unity
-    guid: 9a23c70179b4e4640a7539804060783a
   - enabled: 1
-    path: Assets/SynthOfRage/_Scenes/Level-Level1.unity
-    guid: c44f22ab495e366418fd1043ddb6b80d
+    path: Assets/SynthOfRage/_Scenes/Level1.unity
+    guid: 0d8f9038393aa3940a832c04b5cc5cde
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 99f9c9493070a9d4c979a8fec7c5a8d3, type: 2}
     com.unity.input.settings: {fileID: 11400000, guid: ee3ecf1474c67f74ebfc46847e97c8a9, type: 2}

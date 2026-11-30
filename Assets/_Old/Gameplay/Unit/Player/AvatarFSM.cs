@@ -23,9 +23,9 @@ namespace _Old.Gameplay.Unit.Player
         public AvatarStateCollection States => _states;
         public Avatar Avatar { get; private set; }
 
-        [ImplicitValue(0, "defaults to Time.deltaTime")] [Min(0f)]
-        [SerializeField] private float _updateCycleDuration = 0;
-        private float _timer = 0f;
+        // [ImplicitValue(0, "defaults to Time.deltaTime")] [Min(0f)]
+        // [SerializeField] private float _updateCycleDuration = 0;
+        // private float _timer = 0f;
 
         /// <inheritdoc cref="FSM(MonoBehaviour)"/>
         public AvatarFSM(MonoBehaviour ctx) : base(ctx)

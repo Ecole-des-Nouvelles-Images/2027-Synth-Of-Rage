@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 // Pas besoin de DefaultExecutionOrder ici : le delta est capturé en LateUpdate
@@ -7,6 +8,7 @@ using UnityEngine;
 // frame de cabine), AUCUNE dérive cumulée.
 namespace _Dev.Vincent.LD_Wips.Lvl01
 {
+    [NoAutoStaticsCleanup]
     public class MovingPlatformCarry : MonoBehaviour
     {
         private static readonly Dictionary<CharacterController, MovingPlatformCarry> CarriesByController =

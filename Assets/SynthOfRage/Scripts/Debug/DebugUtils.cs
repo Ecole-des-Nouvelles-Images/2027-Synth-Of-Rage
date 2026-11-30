@@ -12,6 +12,12 @@ namespace SynthOfRage.Scripts.Debug
     public static partial class DebugUtils
     {
         /// <summary>
+        /// Root path of the project's custom editor menus (e.g. <c>"SynthOfRage/"</c>).
+        /// Append a sub-menu name to register new <c>[MenuItem]</c> entries under it.
+        /// </summary>
+        public const string MenuRoot = "Custom/";
+
+        /// <summary>
         /// Represents a single settable property with its object type, path, and setter logic.
         /// </summary>
         private sealed class PropertySetter

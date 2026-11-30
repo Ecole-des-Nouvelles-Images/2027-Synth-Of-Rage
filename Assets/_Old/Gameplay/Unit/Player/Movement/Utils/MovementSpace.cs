@@ -52,7 +52,9 @@ namespace _Old.Gameplay.Unit.Player.Movement.Utils
         [SerializeField] private Color boxColor = new(1f, 1f, 1f, 0.15f);
 
         [Header("Visual")]
+#if UNITY_EDITOR
         [SerializeField] private bool showLabels = true;
+#endif
 
         [Header("Blend Debug")]
         [SerializeField] private bool showBlendDebug = true;

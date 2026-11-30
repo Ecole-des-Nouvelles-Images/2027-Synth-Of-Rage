@@ -300,7 +300,7 @@ Shader "Custom/SOR/Outline"
 
             float GetSpriteDepth01(float2 uv)
             {
-                return _Sprite3DDepthTexture.Sample(sampler_Sprite3DDepthTexture, ClampScreenUV(uv)).r;
+                return _Sprite3DDepthTexture.SampleLevel(sampler_Sprite3DDepthTexture, ClampScreenUV(uv), 0).r;
             }
 
             // Renvoie true si un sprite configuré comme occludeur se trouve
@@ -312,9 +312,10 @@ Shader "Custom/SOR/Outline"
             float IsSpriteOutlineOccluded(float2 screenUV, float surfaceEyeDepth)
             {
                 float occluderDepth =
-                    _Sprite3DOutlineOccluderDepthTexture.Sample(
+                    _Sprite3DOutlineOccluderDepthTexture.SampleLevel(
                         sampler_Sprite3DOutlineOccluderDepthTexture,
-                        ClampScreenUV(screenUV)
+                        ClampScreenUV(screenUV),
+                        0
                     ).r;
 
                 float bias = max(_SpriteOutlineOcclusionBias, 0.0001);
@@ -447,9 +448,9 @@ Shader "Custom/SOR/Outline"
                     geometricNormalWS = normalize(_WorldSpaceCameraPos - worldPosition);
                 }
 
-                float4 localPositionData = _OutlineSurfaceLocalPositionTexture.Sample(sampler_PointClamp, ClampScreenUV(uv));
-                float4 localNormalData = _OutlineSurfaceLocalNormalTexture.Sample(sampler_PointClamp, ClampScreenUV(uv));
-                float4 worldNormalData = _OutlineSurfaceWorldNormalTexture.Sample(sampler_PointClamp, ClampScreenUV(uv));
+                float4 localPositionData = _OutlineSurfaceLocalPositionTexture.SampleLevel(sampler_PointClamp, ClampScreenUV(uv), 0);
+                float4 localNormalData = _OutlineSurfaceLocalNormalTexture.SampleLevel(sampler_PointClamp, ClampScreenUV(uv), 0);
+                float4 worldNormalData = _OutlineSurfaceWorldNormalTexture.SampleLevel(sampler_PointClamp, ClampScreenUV(uv), 0);
 
                 // Alpha stores the captured linear eye depth. Validate it
                 // against the selected visible surface before trusting local
@@ -541,9 +542,9 @@ Shader "Custom/SOR/Outline"
 
                 w /= max(w.x + w.y + w.z, 0.0001);
 
-                float x = _OutlineMask.Sample(sampler_OutlineMask, frac(p.zy)).r;
-                float y = _OutlineMask.Sample(sampler_OutlineMask, frac(p.xz)).r;
-                float z = _OutlineMask.Sample(sampler_OutlineMask, frac(p.xy)).r;
+                float x = _OutlineMask.SampleLevel(sampler_OutlineMask, frac(p.zy), 0).r;
+                float y = _OutlineMask.SampleLevel(sampler_OutlineMask, frac(p.xz), 0).r;
+                float z = _OutlineMask.SampleLevel(sampler_OutlineMask, frac(p.xy), 0).r;
 
                 float mask = x*w.x + y*w.y + z*w.z;
                 mask = lerp(mask, 1-mask, saturate(_MaskInvert));
@@ -1251,9 +1252,10 @@ Shader "Custom/SOR/Outline"
                     );
 
                 float4 s =
-                    _DripTexture.Sample(
+                    _DripTexture.SampleLevel(
                         sampler_DripTexture,
-                        atlasUV
+                        atlasUV,
+                        0
                     );
 
                 return min(s.r, s.a);
