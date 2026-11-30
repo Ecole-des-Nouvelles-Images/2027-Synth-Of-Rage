@@ -5547,7 +5547,7 @@ MonoBehaviour:
   breathingEnabled: 1
   breathingIntensity: 0.1
   breathingSpeed: 3.5
-  breathingDirection: {x: 0.15, y: 1}
+  breathingDirection: {x: 0, y: 0, z: 1}
   randomizeBreathingPhase: 1
   targetCamera: {fileID: 40651503}
   billboard: 1
@@ -41639,7 +41639,7 @@ MonoBehaviour:
   breathingEnabled: 1
   breathingIntensity: 0.1
   breathingSpeed: 3.5
-  breathingDirection: {x: 0.15, y: 1}
+  breathingDirection: {x: 0, y: 0, z: 1}
   randomizeBreathingPhase: 1
   targetCamera: {fileID: 40651503}
   billboard: 1
