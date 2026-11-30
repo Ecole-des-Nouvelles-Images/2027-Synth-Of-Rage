@@ -21,6 +21,24 @@ MonoBehaviour:
       surfaceData: 2
     screenSpaceSettings:
       normalBlend: 0
+--- !u!114 &-3566209542659687973
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50471e4c90a8e3c438f80774bb572c9f, type: 3}
+  m_Name: LightShaftRendererFeature
+  m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.SRP.LightShaftRendererFeature
+  m_Active: 1
+  settings:
+    layerMask:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    injectionPoint: 500
 --- !u!114 &-2451748209634047866
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -85,7 +103,8 @@ MonoBehaviour:
   - {fileID: 8010816854571391776}
   - {fileID: 3226770497442212238}
   - {fileID: -9168029744162460440}
-  m_RendererFeatureMap: 86081046fea3f9dd209b70717c232c6f8ee9c0d7abcac72ce82cfba0859dc480l
+  - {fileID: -3566209542659687973}
+  m_RendererFeatureMap: 86081046fea3f9dd209b70717c232c6f8ee9c0d7abcac72ce82cfba0859dc480db3929c7504782cel
   xrSystemData: {fileID: 0}
   postProcessData: {fileID: 11400000, guid: 41439944d30ece34e96484bdb6645b55, type: 2}
   m_AssetVersion: 3
