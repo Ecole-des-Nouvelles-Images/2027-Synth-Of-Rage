@@ -1,7 +1,6 @@
 using System;
 using _Old.Gameplay.Common.StateMachine;
 using _Old.Gameplay.Unit.Player.States;
-using SynthOfRage.Scripts.Utilities.Attributes;
 using UnityEngine;
 
 namespace _Old.Gameplay.Unit.Player

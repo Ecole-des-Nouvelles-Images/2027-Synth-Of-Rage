@@ -52,7 +52,7 @@ namespace SynthOfRage.Scripts.Gameplay.Common.InputCommands
         /// <returns>The buffer's last pushed command, or a special <see cref="InputCommand.Empty">Empty</see> command if the buffer is empty.</returns>
         public InputCommand Consume()
         {
-            if (Commands.Count <= 0) return default;
+            if (Commands.Count <= 0) return InputCommand.Empty;
 
             InputCommand command = Commands.Last.Value;
             Commands.RemoveLast();

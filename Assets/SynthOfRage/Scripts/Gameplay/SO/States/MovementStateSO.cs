@@ -2,13 +2,11 @@ using UnityEngine;
 
 namespace SynthOfRage.Scripts.Gameplay.SO.States
 {
-    [CreateAssetMenu(fileName = "New MovementState", menuName = "SO/States/Movement", order = 0)]
+    [CreateAssetMenu(fileName = "New MovementState", menuName = "SO/States/Movement", order = 10)]
     public class MovementStateSO : StateSO
     {
-        /// <summary>
-        /// One value to define for movements
-        ///=> move speed, jump power
-        /// </summary>
+        /// <summary>The value that defines movements (ex: move speed, jump power, etc...)</summary>
+        [Header("Properties")]
         public float MainValue;
     }
 }

@@ -1,5 +1,5 @@
-using SynthOfRage.Scripts.Gameplay.Common;
 using SynthOfRage.Scripts.Gameplay.Common.Phase;
+using UnityEditor;
 using UnityEngine;
 
 namespace SynthOfRage.Scripts.Gameplay.SO.States
@@ -10,19 +10,17 @@ namespace SynthOfRage.Scripts.Gameplay.SO.States
     /// </summary>
     public class StateSO : ScriptableObject
     {
-        [SerializeField] private int _stateID;
-        public int StateID => _stateID;
-        
-        [SerializeField] private bool _isCancellable;
-        public bool IsCancellable => _isCancellable;
-        
-        [SerializeField] private StatePhase _phase;
-        public StatePhase Phase => _phase;
+        [SerializeField] protected bool _isBlankState = false;
+        public bool IsBlankState => _isBlankState;
 
-        /// <summary>
-        /// ?!? Faire le calcul directement dans StatePhase ?
-        /// </summary>
-        [SerializeField] private int _duration;
-        public int Duration => _duration;
+        [Header("State phases")]
+        [SerializeField] protected StatePhase _statePhases;
+        public StatePhase Phase => _statePhases;
+
+        [Header("Behavior")]
+        [SerializeField] protected bool _isCancellable;
+        public bool IsCancellable => _isCancellable;
+
+        public int Duration => _statePhases.FrameSpan;
     }
 }
