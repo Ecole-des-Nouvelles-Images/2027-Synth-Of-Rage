@@ -12,7 +12,7 @@ Shader "Custom/SOR/Toon"
         _NormalStrength("Normal Strength", Range(0,2)) = 1
 
         [Header(Emission ID Map)]
-        _EmissionIDMap("Emission ID Map (do not forgot off sRGB)", 2D) = "black" {}
+        _EmissionIDMap("Emission ID Map (sRGB OFF)", 2D) = "black" {}
         [HDR] _EmissionColor1("Emission ID 1 - #000000", Color) = (0,0,0,1)
         [HDR] _EmissionColor2("Emission ID 2 - #404040", Color) = (0,0,0,1)
         [HDR] _EmissionColor3("Emission ID 3 - #808080", Color) = (0,0,0,1)
@@ -22,14 +22,19 @@ Shader "Custom/SOR/Toon"
 
         [Header(Toon Lighting)]
         _LightBands("Light Bands", Range(2,32)) = 4
-        _LightBias("Light Bias", Range(-1,1)) = 0
+        _LightBias("Light Bias", Range(-0.5,0.5)) = 0
         _ShadowColor("Shadow Tint", Color) = (0.18,0.18,0.24,1)
         _DirectLightStrength("Direct Light Strength", Range(0,3)) = 1
+        _AdditionalLightStrength("Additional Light Strength", Range(0,3)) = 1
         _AmbientStrength("Ambient / Probe Strength", Range(0,2)) = 0.25
         _ReceiveShadowStrength("Receive Shadow Strength", Range(0,1)) = 1
 
+        [Toggle(_TOON_BAND_AA)]
+        _UseBandAA("Anti-Aliased Toon Bands", Float) = 0
+
         [Header(Toon Step Pattern)]
-        [Toggle(_TOON_STEP_PATTERN)] _UseStepPattern("Enable Step Pattern", Float) = 1
+        [Toggle(_TOON_STEP_PATTERN)]
+        _UseStepPattern("Enable Step Pattern", Float) = 1
         _StepPattern("Step Pattern", 2D) = "gray" {}
         _StepPatternWorldScale("Pattern World Scale", Range(0.01,20)) = 1
         _StepPatternWorldOffset("Pattern World Offset", Vector) = (0,0,0,0)
@@ -49,7 +54,8 @@ Shader "Custom/SOR/Toon"
         _HalftoneAngle("Halftone Angle", Range(0,180)) = 45
 
         [Header(Halftone Anchoring)]
-        [Toggle(_HALFTONE_WORLD_SPACE)] _HalftoneWorldSpace("Lock Dots To World", Float) = 0
+        [Toggle(_HALFTONE_WORLD_SPACE)]
+        _HalftoneWorldSpace("Lock Dots To World", Float) = 0
         _HalftoneWorldScale("World Dot Density", Range(0.05,20)) = 2
         _HalftoneWorldOffset("World Dot Offset", Vector) = (0,0,0,0)
         _HalftoneWorldProjectionBlend("World Projection Sharpness", Range(1,16)) = 6
@@ -69,9 +75,6 @@ Shader "Custom/SOR/Toon"
         _RimStrength("Rim Strength", Range(0,2)) = 0.1
         _RimPower("Rim Power", Range(0.1,16)) = 4
         _RimThreshold("Rim Threshold", Range(0,1)) = 0.5
-
-        [Header(Additional Lights)]
-        _AdditionalLightStrength("Additional Light Strength", Range(0,3)) = 1
     }
 
     SubShader
@@ -88,32 +91,31 @@ Shader "Custom/SOR/Toon"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RealtimeLights.hlsl"
-        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Clustering.hlsl"
         #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl"
         #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Packing.hlsl"
 
-        Texture2D<float4> _BaseMap;
-        SamplerState sampler_BaseMap;
+        TEXTURE2D(_BaseMap);
+        SAMPLER(sampler_BaseMap);
 
-        Texture2D<float4> _NormalMap;
-        SamplerState sampler_NormalMap;
+        TEXTURE2D(_NormalMap);
+        SAMPLER(sampler_NormalMap);
 
-        Texture2D<float4> _EmissionIDMap;
-        SamplerState sampler_EmissionIDMap;
+        TEXTURE2D(_EmissionIDMap);
+        SAMPLER(sampler_EmissionIDMap);
 
-        Texture2D<float4> _StepPattern;
-        SamplerState sampler_StepPattern;
+        TEXTURE2D(_StepPattern);
+        SAMPLER(sampler_StepPattern);
 
         CBUFFER_START(UnityPerMaterial)
 
         float4 _BaseMap_ST;
-        float4 _NormalMap_ST;
-        float4 _EmissionIDMap_ST;
-
         float4 _BaseColor;
+
+        float4 _NormalMap_ST;
         float _NormalStrength;
 
-        // Emission ID Colors
+        float4 _EmissionIDMap_ST;
+
         float4 _EmissionColor1;
         float4 _EmissionColor2;
         float4 _EmissionColor3;
@@ -121,103 +123,98 @@ Shader "Custom/SOR/Toon"
         float4 _EmissionColor5;
         float _EmissionStrength;
 
-        float _LightBands, _LightBias;
         float4 _ShadowColor;
-        float _DirectLightStrength, _AmbientStrength, _ReceiveShadowStrength;
 
-        float _UseStepPattern, _StepPatternWorldScale;
+        float _LightBands;
+        float _LightBias;
+        float _DirectLightStrength;
+        float _AdditionalLightStrength;
+        float _AmbientStrength;
+        float _ReceiveShadowStrength;
+
         float4 _StepPatternWorldOffset;
-        float _StepPatternStrength, _RimPatternStrength, _StepPatternContrast;
-        float _StepPatternProjectionBlend, _StepPatternInvert;
+        float _StepPatternWorldScale;
+        float _StepPatternStrength;
+        float _RimPatternStrength;
+        float _StepPatternContrast;
+        float _StepPatternProjectionBlend;
+        float _StepPatternInvert;
+
+        float4 _HalftoneColor;
+        float4 _HalftoneWorldOffset;
 
         float _HalftoneStrength;
-        float4 _HalftoneColor;
-        float _HalftoneSize, _HalftoneLevels, _HalftoneMinRadius, _HalftoneMaxRadius, _HalftoneAngle;
-        float _HalftoneWorldSpace, _HalftoneWorldScale;
-        float4 _HalftoneWorldOffset;
+        float _HalftoneSize;
+        float _HalftoneLevels;
+        float _HalftoneMinRadius;
+        float _HalftoneMaxRadius;
+        float _HalftoneAngle;
+        float _HalftoneWorldScale;
         float _HalftoneWorldProjectionBlend;
 
-        float _PosterizeSteps, _PosterizeStrength;
+        float _PosterizeSteps;
+        float _PosterizeStrength;
 
         float4 _SpecularColor;
-        float _SpecularStrength, _SpecularPower, _SpecularThreshold;
+        float _SpecularStrength;
+        float _SpecularPower;
+        float _SpecularThreshold;
 
         float4 _RimColor;
-        float _RimStrength, _RimPower, _RimThreshold;
-
-        float _AdditionalLightStrength;
+        float _RimStrength;
+        float _RimPower;
+        float _RimThreshold;
 
         CBUFFER_END
 
-        // ------------------------------------------------------------
-        // EMISSION ID SYSTEM
-        // ------------------------------------------------------------
-
-        float3 GetEmissionColor(float2 uv)
-        {
-            float grayscale = _EmissionIDMap.Sample(
-                sampler_EmissionIDMap,
-                uv
-            ).r;
-
-            // Convert grayscale value to nearest ID.
-            //
-            // 0.00 -> ID 1
-            // 0.25 -> ID 2
-            // 0.50 -> ID 3
-            // 0.75 -> ID 4
-            // 1.00 -> ID 5
-
-            float emissionID =
-                floor(saturate(grayscale) * 4.0 + 0.5);
-
-            float3 emissionColor = _EmissionColor1.rgb;
-
-            if (emissionID < 0.5)
-            {
-                emissionColor = _EmissionColor1.rgb;
-            }
-            else if (emissionID < 1.5)
-            {
-                emissionColor = _EmissionColor2.rgb;
-            }
-            else if (emissionID < 2.5)
-            {
-                emissionColor = _EmissionColor3.rgb;
-            }
-            else if (emissionID < 3.5)
-            {
-                emissionColor = _EmissionColor4.rgb;
-            }
-            else
-            {
-                emissionColor = _EmissionColor5.rgb;
-            }
-
-            return emissionColor * _EmissionStrength;
-        }
-
-        // ------------------------------------------------------------
+        // ============================================================
         // GENERAL UTILITIES
-        // ------------------------------------------------------------
+        // ============================================================
 
         float Quantize01(float value, float levels)
         {
             levels = max(2.0, round(levels));
             value = saturate(value);
 
-            float denominator = levels - 1.0;
+            return floor(value * (levels - 1.0) + 0.5)
+                / (levels - 1.0);
+        }
 
-            return floor(value * denominator + 0.5) / denominator;
+        float Quantize01AA(float value, float levels)
+        {
+            levels = max(2.0, round(levels));
+
+            float scaled = saturate(value) * (levels - 1.0);
+            float lower = floor(scaled);
+            float fraction = frac(scaled);
+            float aa = max(fwidth(scaled), 0.0001);
+
+            float blend = smoothstep(
+                0.5 - aa,
+                0.5 + aa,
+                fraction
+            );
+
+            float result = lerp(lower, lower + 1.0, blend);
+
+            return saturate(result / (levels - 1.0));
+        }
+
+        float GetToonValue(float value, float levels)
+        {
+            #if defined(_TOON_BAND_AA)
+                return Quantize01AA(value, levels);
+            #else
+                return Quantize01(value, levels);
+            #endif
         }
 
         float3 PosterizeColor(float3 color, float steps)
         {
             steps = max(2.0, round(steps));
 
-            float denominator = steps - 1.0;
-
-            return round(saturate(color) * denominator) / denominator;
+            return round(saturate(color) * (steps - 1.0))
+                / (steps - 1.0);
         }
 
         float2 Rotate2D(float2 p, float angleRad)
@@ -231,19 +228,48 @@ Shader "Custom/SOR/Toon"
             );
         }
 
-        // ------------------------------------------------------------
-        // HALFTONE
-        // ------------------------------------------------------------
+        // ============================================================
+        // EMISSION ID
+        // ============================================================
 
-        float HalftoneDotMask(float2 patternPosition, float darkness)
+        half3 GetEmissionColor(float2 uv)
         {
-            darkness = Quantize01(darkness, _HalftoneLevels);
+            half grayscale = SAMPLE_TEXTURE2D(
+                _EmissionIDMap,
+                sampler_EmissionIDMap,
+                uv
+            ).r;
 
-            if (_HalftoneStrength <= 0.0001 || darkness <= 0.0001)
-                return 0.0;
+            half emissionID = floor(
+                saturate(grayscale) * 4.0h + 0.5h
+            );
+
+            half3 emissionColor = _EmissionColor5.rgb;
+
+            if (emissionID < 0.5h)
+                emissionColor = _EmissionColor1.rgb;
+            else if (emissionID < 1.5h)
+                emissionColor = _EmissionColor2.rgb;
+            else if (emissionID < 2.5h)
+                emissionColor = _EmissionColor3.rgb;
+            else if (emissionID < 3.5h)
+                emissionColor = _EmissionColor4.rgb;
+
+            return emissionColor * _EmissionStrength;
+        }
+
+        // ============================================================
+        // HALFTONE
+        // ============================================================
+
+        half HalftoneDotMask(float2 patternPosition, half darkness)
+        {
+            if (_HalftoneStrength <= 0.0001 || darkness <= 0.0001h)
+                return 0.0h;
+
+            darkness = GetToonValue(darkness, _HalftoneLevels);
 
             float2 cell = frac(patternPosition) - 0.5;
-
             float distToCenter = length(cell);
 
             float radius = lerp(
@@ -254,14 +280,14 @@ Shader "Custom/SOR/Toon"
 
             float aa = max(fwidth(distToCenter), 0.0001);
 
-            return 1.0 - smoothstep(
+            return 1.0h - smoothstep(
                 radius - aa,
                 radius + aa,
                 distToCenter
             );
         }
 
-        float HalftoneMaskScreen(float2 pixelPosition, float darkness)
+        half HalftoneMaskScreen(float2 pixelPosition, half darkness)
         {
             float2 p = Rotate2D(
                 pixelPosition,
@@ -270,27 +296,29 @@ Shader "Custom/SOR/Toon"
 
             p /= max(_HalftoneSize, 1.0);
 
-            return HalftoneDotMask(p, darkness) * _HalftoneStrength;
+            return HalftoneDotMask(p, darkness)
+                * _HalftoneStrength;
         }
 
-        float HalftoneMaskWorld(
+        half HalftoneMaskWorld(
             float3 positionWS,
-            float3 geometricNormalWS,
-            float darkness)
+            half3 geometricNormalWS,
+            half darkness
+        )
         {
             if (_HalftoneStrength <= 0.0001)
-                return 0.0;
+                return 0.0h;
 
             float3 p =
-                (positionWS + _HalftoneWorldOffset.xyz) *
-                max(_HalftoneWorldScale, 0.0001);
+                (positionWS + _HalftoneWorldOffset.xyz)
+                * max(_HalftoneWorldScale, 0.0001);
 
             float angle = radians(_HalftoneAngle);
 
-            float3 weights = abs(normalize(geometricNormalWS));
+            float3 weights = abs(geometricNormalWS);
 
             weights = pow(
-                max(weights, float3(0.0001, 0.0001, 0.0001)),
+                max(weights, 0.0001),
                 max(_HalftoneWorldProjectionBlend, 1.0)
             );
 
@@ -300,18 +328,15 @@ Shader "Custom/SOR/Toon"
             );
 
             float maskX = HalftoneDotMask(
-                Rotate2D(p.zy, angle),
-                darkness
+                Rotate2D(p.zy, angle), darkness
             );
 
             float maskY = HalftoneDotMask(
-                Rotate2D(p.xz, angle),
-                darkness
+                Rotate2D(p.xz, angle), darkness
             );
 
             float maskZ = HalftoneDotMask(
-                Rotate2D(p.xy, angle),
-                darkness
+                Rotate2D(p.xy, angle), darkness
             );
 
             return (
@@ -321,11 +346,12 @@ Shader "Custom/SOR/Toon"
             ) * _HalftoneStrength;
         }
 
-        float HalftoneMask(
+        half HalftoneMask(
             float2 pixelPosition,
             float3 positionWS,
-            float3 geometricNormalWS,
-            float darkness)
+            half3 geometricNormalWS,
+            half darkness
+        )
         {
             #if defined(_HALFTONE_WORLD_SPACE)
 
@@ -345,24 +371,25 @@ Shader "Custom/SOR/Toon"
             #endif
         }
 
-        // ------------------------------------------------------------
+        // ============================================================
         // TOON STEP PATTERN
-        // ------------------------------------------------------------
+        // ============================================================
 
-        float GetStepPatternSigned(
+        half GetStepPatternSigned(
             float3 positionWS,
-            float3 geometricNormalWS)
+            half3 geometricNormalWS
+        )
         {
             #if defined(_TOON_STEP_PATTERN)
 
                 float3 patternPosition =
-                    (positionWS + _StepPatternWorldOffset.xyz) *
-                    _StepPatternWorldScale;
+                    (positionWS + _StepPatternWorldOffset.xyz)
+                    * _StepPatternWorldScale;
 
-                float3 weights = abs(normalize(geometricNormalWS));
+                float3 weights = abs(geometricNormalWS);
 
                 weights = pow(
-                    max(weights, float3(0.0001, 0.0001, 0.0001)),
+                    max(weights, 0.0001),
                     max(_StepPatternProjectionBlend, 1.0)
                 );
 
@@ -371,74 +398,75 @@ Shader "Custom/SOR/Toon"
                     0.0001
                 );
 
-                float2 uvX = frac(patternPosition.zy);
-                float2 uvY = frac(patternPosition.xz);
-                float2 uvZ = frac(patternPosition.xy);
-
-                float maskX = _StepPattern.Sample(
+                half maskX = SAMPLE_TEXTURE2D(
+                    _StepPattern,
                     sampler_StepPattern,
-                    uvX
+                    frac(patternPosition.zy)
                 ).r;
 
-                float maskY = _StepPattern.Sample(
+                half maskY = SAMPLE_TEXTURE2D(
+                    _StepPattern,
                     sampler_StepPattern,
-                    uvY
+                    frac(patternPosition.xz)
                 ).r;
 
-                float maskZ = _StepPattern.Sample(
+                half maskZ = SAMPLE_TEXTURE2D(
+                    _StepPattern,
                     sampler_StepPattern,
-                    uvZ
+                    frac(patternPosition.xy)
                 ).r;
 
-                float pattern =
+                half pattern =
                     maskX * weights.x +
                     maskY * weights.y +
                     maskZ * weights.z;
 
                 pattern = saturate(
-                    (pattern - 0.5) * _StepPatternContrast + 0.5
+                    (pattern - 0.5h) * _StepPatternContrast + 0.5h
                 );
 
                 pattern = lerp(
                     pattern,
-                    1.0 - pattern,
+                    1.0h - pattern,
                     saturate(_StepPatternInvert)
                 );
 
-                return pattern * 2.0 - 1.0;
+                return pattern * 2.0h - 1.0h;
 
             #else
 
-                return 0.0;
+                return 0.0h;
 
             #endif
         }
 
-        // ------------------------------------------------------------
+        // ============================================================
         // NORMAL MAPPING
-        // ------------------------------------------------------------
+        // ============================================================
 
-        float3 BuildNormalWS(
-            float3 baseNormalWS,
-            float3 tangentWS,
-            float tangentSign,
-            float2 uvNormal)
+        half3 BuildNormalWS(
+            half3 baseNormalWS,
+            half3 tangentWS,
+            half tangentSign,
+            float2 uvNormal
+        )
         {
-            float3 n = normalize(baseNormalWS);
-            float3 t = normalize(tangentWS);
-            float3 b = tangentSign * cross(n, t);
+            half3 n = normalize(baseNormalWS);
+            half3 t = normalize(tangentWS);
+            half3 b = tangentSign * cross(n, t);
 
-            float4 normalSample = _NormalMap.Sample(
+            half4 normalSample = SAMPLE_TEXTURE2D(
+                _NormalMap,
                 sampler_NormalMap,
                 uvNormal
             );
 
-            float3 normalTS = UnpackNormalScale(
+            half3 normalTS = UnpackNormalScale(
                 normalSample,
                 _NormalStrength
             );
 
-            float3x3 tangentToWorld = float3x3(t, b, n);
+            half3x3 tangentToWorld = half3x3(t, b, n);
 
             return NormalizeNormalPerPixel(
                 TransformTangentToWorld(
@@ -448,55 +476,88 @@ Shader "Custom/SOR/Toon"
             );
         }
 
-        // ------------------------------------------------------------
-        // ADDITIONAL TOON LIGHTING
-        // ------------------------------------------------------------
+        // ============================================================
+        // SHARED TOON LIGHT BAND
+        // ============================================================
 
-        float3 EvaluateAdditionalToonLight(
-            float3 normalWS,
+        half EvaluateToonBand(
+            half3 normalWS,
             Light light,
-            float signedPattern)
+            half signedPattern
+        )
         {
-            float ndotl = saturate(
-                dot(normalWS, light.direction)
+            half ndotl = saturate(
+                dot(normalize(normalWS), normalize(light.direction))
             );
 
-            float attenuation =
-                light.distanceAttenuation *
-                light.shadowAttenuation;
-
-            float raw = saturate(
-                ndotl * attenuation + _LightBias
-            );
+            half lightValue = ndotl + _LightBias;
 
             #if defined(_TOON_STEP_PATTERN)
-
-                raw = saturate(
-                    raw +
-                    signedPattern *
-                    _StepPatternStrength
-                );
-
+                lightValue += signedPattern * _StepPatternStrength;
             #endif
 
-            float toon = Quantize01(raw, _LightBands);
+            // Important:
+            // Toon band is calculated BEFORE physical attenuation.
+            // This prevents spot falloff from collapsing the toon bands.
 
-            return
-                light.color *
-                toon *
-                _AdditionalLightStrength;
+            return GetToonValue(
+                saturate(lightValue),
+                _LightBands
+            );
+        }
+
+        // ============================================================
+        // ADDITIONAL LIGHT EVALUATION
+        // ============================================================
+
+        half3 EvaluateToonAdditionalLight(
+            half3 normalWS,
+            Light light,
+            half signedPattern
+        )
+        {
+            half toonBand = EvaluateToonBand(
+                normalWS,
+                light,
+                signedPattern
+            );
+
+            // Contains point distance and spotlight cone attenuation.
+            half distanceAttenuation = saturate(
+                light.distanceAttenuation
+            );
+
+            // Realtime shadow attenuation.
+            half shadowAttenuation = lerp(
+                1.0h,
+                saturate(light.shadowAttenuation),
+                _ReceiveShadowStrength
+            );
+
+            half finalAttenuation =
+                distanceAttenuation * shadowAttenuation;
+
+            return light.color
+                * toonBand
+                * finalAttenuation
+                * _AdditionalLightStrength;
         }
 
         ENDHLSL
 
         // ============================================================
-        // FORWARD ONLY
+        // FORWARD ONLY PASS
+        // Compatible with Deferred+ / Forward+ / Forward
         // ============================================================
 
         Pass
         {
             Name "ToonForwardOnly"
-            Tags { "LightMode" = "UniversalForwardOnly" }
+
+            Tags
+            {
+                "LightMode" = "UniversalForwardOnly"
+            }
 
             Cull Back
             ZWrite On
@@ -511,13 +572,17 @@ Shader "Custom/SOR/Toon"
 
             #pragma multi_compile_fog
 
-            #pragma multi_compile_local_fragment _ _TOON_STEP_PATTERN
-            #pragma multi_compile_local_fragment _ _HALFTONE_WORLD_SPACE
+            #pragma shader_feature_local_fragment _ _TOON_STEP_PATTERN
+            #pragma shader_feature_local_fragment _ _HALFTONE_WORLD_SPACE
+            #pragma shader_feature_local_fragment _ _TOON_BAND_AA
 
             #pragma multi_compile_fragment _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
-            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS _CLUSTER_LIGHT_LOOP
-            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
-            #pragma multi_compile_fragment _ _LIGHT_COOKIES
+
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+
+            #pragma multi_compile _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile _ _LIGHT_COOKIES
 
             struct ToonAttributes
             {
@@ -530,12 +595,15 @@ Shader "Custom/SOR/Toon"
             struct ToonVaryings
             {
                 float4 positionCS : SV_POSITION;
+
                 float3 positionWS : TEXCOORD0;
                 float3 normalWS : TEXCOORD1;
                 float4 tangentWS : TEXCOORD2;
+
                 float2 uvBase : TEXCOORD3;
                 float2 uvNormal : TEXCOORD4;
                 float2 uvEmission : TEXCOORD5;
+
                 float fogFactor : TEXCOORD6;
             };
 
@@ -556,9 +624,8 @@ Shader "Custom/SOR/Toon"
                 OUT.positionWS = posInputs.positionWS;
                 OUT.normalWS = normalInputs.normalWS;
 
-                float tangentSign =
-                    IN.tangentOS.w *
-                    GetOddNegativeScale();
+                half tangentSign =
+                    IN.tangentOS.w * GetOddNegativeScale();
 
                 OUT.tangentWS = float4(
                     normalInputs.tangentWS,
@@ -566,12 +633,10 @@ Shader "Custom/SOR/Toon"
                 );
 
                 OUT.uvBase =
-                    IN.uv * _BaseMap_ST.xy +
-                    _BaseMap_ST.zw;
+                    IN.uv * _BaseMap_ST.xy + _BaseMap_ST.zw;
 
                 OUT.uvNormal =
-                    IN.uv * _NormalMap_ST.xy +
-                    _NormalMap_ST.zw;
+                    IN.uv * _NormalMap_ST.xy + _NormalMap_ST.zw;
 
                 OUT.uvEmission =
                     IN.uv * _EmissionIDMap_ST.xy +
@@ -586,58 +651,57 @@ Shader "Custom/SOR/Toon"
 
             half4 ToonFrag(ToonVaryings IN) : SV_Target
             {
-                // ----------------------------------------------------
                 // BASE COLOR
-                // ----------------------------------------------------
 
-                float4 baseSample = _BaseMap.Sample(
+                half4 baseSample = SAMPLE_TEXTURE2D(
+                    _BaseMap,
                     sampler_BaseMap,
                     IN.uvBase
                 );
 
-                float3 albedo =
-                    baseSample.rgb *
-                    _BaseColor.rgb;
+                half3 albedo = baseSample.rgb * _BaseColor.rgb;
 
-                // ----------------------------------------------------
                 // NORMALS
-                // ----------------------------------------------------
 
-                float3 geometricNormalWS = normalize(
-                    IN.normalWS
-                );
+                half3 geometricNormalWS = normalize(IN.normalWS);
 
-                float3 normalWS = BuildNormalWS(
+                half3 normalWS = BuildNormalWS(
                     IN.normalWS,
                     IN.tangentWS.xyz,
                     IN.tangentWS.w,
                     IN.uvNormal
                 );
 
-                float3 viewDirWS =
-                    GetWorldSpaceNormalizeViewDir(
-                        IN.positionWS
-                    );
+                half3 viewDirWS = GetWorldSpaceNormalizeViewDir(
+                    IN.positionWS
+                );
 
-                // ----------------------------------------------------
                 // STEP PATTERN
-                // ----------------------------------------------------
 
-                float signedPattern = GetStepPatternSigned(
+                half signedPattern = GetStepPatternSigned(
                     IN.positionWS,
                     geometricNormalWS
                 );
 
-                // ----------------------------------------------------
-                // MAIN LIGHT
-                // ----------------------------------------------------
+                // INPUT DATA REQUIRED BY LIGHT_LOOP_BEGIN
 
-                float4 shadowCoord =
-                    TransformWorldToShadowCoord(
-                        IN.positionWS
-                    );
+                InputData inputData = (InputData)0;
+
+                inputData.positionWS = IN.positionWS;
+                inputData.normalWS = normalWS;
+                inputData.viewDirectionWS = viewDirWS;
+                inputData.normalizedScreenSpaceUV =
+                    GetNormalizedScreenSpaceUV(IN.positionCS);
+
+                // SHADOW MASK
 
                 half4 shadowMask = half4(1, 1, 1, 1);
+
+                // MAIN LIGHT
+
+                float4 shadowCoord = TransformWorldToShadowCoord(
+                    IN.positionWS
+                );
 
                 Light mainLight = GetMainLight(
                     shadowCoord,
@@ -645,299 +709,218 @@ Shader "Custom/SOR/Toon"
                     shadowMask
                 );
 
-                float shadowAtten = lerp(
-                    1.0,
-                    mainLight.shadowAttenuation,
+                half mainToonBand = EvaluateToonBand(
+                    normalWS,
+                    mainLight,
+                    signedPattern
+                );
+
+                half mainShadowAttenuation = lerp(
+                    1.0h,
+                    saturate(mainLight.shadowAttenuation),
                     _ReceiveShadowStrength
                 );
 
-                float ndotl = saturate(
-                    dot(
-                        normalWS,
-                        mainLight.direction
-                    )
-                );
-
-                float rawLight = saturate(
-                    ndotl *
+                half mainAttenuation =
                     mainLight.distanceAttenuation *
-                    shadowAtten +
-                    _LightBias
-                );
+                    mainShadowAttenuation;
 
-                #if defined(_TOON_STEP_PATTERN)
-
-                    rawLight = saturate(
-                        rawLight +
-                        signedPattern *
-                        _StepPatternStrength
-                    );
-
-                #endif
-
-                float toonLight = Quantize01(
-                    rawLight,
-                    _LightBands
-                );
-
-                float3 toonLightColor = lerp(
+                half3 mainLightColor = lerp(
                     _ShadowColor.rgb,
                     mainLight.color,
-                    toonLight
-                ) * _DirectLightStrength;
+                    mainToonBand
+                );
 
-                // ----------------------------------------------------
+                mainLightColor *=
+                    mainAttenuation * _DirectLightStrength;
+
                 // AMBIENT LIGHT
-                // ----------------------------------------------------
 
-                float3 ambient = max(
+                half3 ambient = max(
                     SampleSH(normalWS),
-                    0.0
+                    0.0h
                 ) * _AmbientStrength;
 
-                float3 color = albedo * (
-                    toonLightColor +
-                    ambient
+                half3 color = albedo * (
+                    mainLightColor + ambient
                 );
 
-                // ----------------------------------------------------
-                // HALFTONE
-                // ----------------------------------------------------
-
-                float darkness = 1.0 - toonLight;
-
-                float halftone = HalftoneMask(
-                    IN.positionCS.xy,
-                    IN.positionWS,
-                    geometricNormalWS,
-                    darkness
-                );
-
-                color = lerp(
-                    color,
-                    color * _HalftoneColor.rgb,
-                    halftone
-                );
-
-                // ----------------------------------------------------
-                // INPUT DATA
-                // ----------------------------------------------------
-
-                InputData inputData = (InputData)0;
-
-                inputData.positionWS = IN.positionWS;
-                inputData.normalWS = normalWS;
-                inputData.viewDirectionWS = viewDirWS;
-
-                inputData.normalizedScreenSpaceUV =
-                    GetNormalizedScreenSpaceUV(
-                        IN.positionCS
-                    );
-
-                // ----------------------------------------------------
+                // ====================================================
                 // ADDITIONAL LIGHTS
-                // ----------------------------------------------------
+                // Point / Spot / Additional Directional
+                // ====================================================
 
-                float3 additionalLighting = 0.0;
+                half3 additionalLighting = half3(0, 0, 0);
 
-                // Deferred+ / Cluster compatibility.
                 #if defined(_ADDITIONAL_LIGHTS) || USE_CLUSTER_LIGHT_LOOP
+
+                    // ADDITIONAL DIRECTIONAL LIGHTS
+                    // Required for clustered Forward+ / Deferred+.
 
                     #if USE_CLUSTER_LIGHT_LOOP
 
-                        [loop]
+                        UNITY_LOOP
                         for (
-                            uint lightIndex = 0;
-                            lightIndex <
-                            min(
-                                uint(URP_FP_DIRECTIONAL_LIGHTS_COUNT),
-                                uint(MAX_VISIBLE_LIGHTS)
+                            uint directionalIndex = 0u;
+                            directionalIndex < min(
+                                (uint)URP_FP_DIRECTIONAL_LIGHTS_COUNT,
+                                (uint)MAX_VISIBLE_LIGHTS
                             );
-                            lightIndex++
+                            ++directionalIndex
                         )
                         {
-                            Light light = GetAdditionalLight(
-                                lightIndex,
+                            Light additionalDirectional = GetAdditionalLight(
+                                directionalIndex,
                                 inputData.positionWS,
                                 shadowMask
                             );
 
                             additionalLighting +=
-                                EvaluateAdditionalToonLight(
+                                EvaluateToonAdditionalLight(
                                     normalWS,
-                                    light,
-                                    signedPattern
-                                );
-                        }
-
-                        ClusterIterator clusterIterator =
-                            ClusterInit(
-                                inputData.normalizedScreenSpaceUV,
-                                inputData.positionWS,
-                                0
-                            );
-
-                        uint clusterLightIndex;
-
-                        [loop]
-                        while (
-                            ClusterNext(
-                                clusterIterator,
-                                clusterLightIndex
-                            )
-                        )
-                        {
-                            clusterLightIndex +=
-                                URP_FP_DIRECTIONAL_LIGHTS_COUNT;
-
-                            Light light = GetAdditionalLight(
-                                clusterLightIndex,
-                                inputData.positionWS,
-                                shadowMask
-                            );
-
-                            additionalLighting +=
-                                EvaluateAdditionalToonLight(
-                                    normalWS,
-                                    light,
-                                    signedPattern
-                                );
-                        }
-
-                    #else
-
-                        uint pixelLightCount =
-                            GetAdditionalLightsCount();
-
-                        [loop]
-                        for (
-                            uint lightIndex = 0;
-                            lightIndex < pixelLightCount;
-                            lightIndex++
-                        )
-                        {
-                            Light light = GetAdditionalLight(
-                                lightIndex,
-                                inputData.positionWS,
-                                shadowMask
-                            );
-
-                            additionalLighting +=
-                                EvaluateAdditionalToonLight(
-                                    normalWS,
-                                    light,
+                                    additionalDirectional,
                                     signedPattern
                                 );
                         }
 
                     #endif
 
+                    // POINT LIGHTS + SPOT LIGHTS
+                    // In clustered mode, LIGHT_LOOP_BEGIN handles
+                    // the punctual lights affecting this fragment.
+
+                    uint additionalLightCount =
+                        GetAdditionalLightsCount();
+
+                    LIGHT_LOOP_BEGIN(additionalLightCount)
+
+                        Light additionalLight = GetAdditionalLight(
+                            lightIndex,
+                            inputData.positionWS,
+                            shadowMask
+                        );
+
+                        additionalLighting +=
+                            EvaluateToonAdditionalLight(
+                                normalWS,
+                                additionalLight,
+                                signedPattern
+                            );
+
+                    LIGHT_LOOP_END
+
                 #endif
 
                 color += albedo * additionalLighting;
 
-                // ----------------------------------------------------
-                // TOON SPECULAR
-                // ----------------------------------------------------
+                // HALFTONE
 
-                float3 halfDir = SafeNormalize(
-                    mainLight.direction +
-                    viewDirWS
-                );
+                if (_HalftoneStrength > 0.0001)
+                {
+                    half darkness = 1.0h - mainToonBand;
 
-                float ndoth = saturate(
-                    dot(normalWS, halfDir)
-                );
-
-                float spec = pow(
-                    ndoth,
-                    max(_SpecularPower, 1.0)
-                );
-
-                spec = step(
-                    _SpecularThreshold,
-                    spec
-                );
-
-                spec *= toonLight * _SpecularStrength;
-
-                color +=
-                    _SpecularColor.rgb *
-                    mainLight.color *
-                    spec;
-
-                // ----------------------------------------------------
-                // RIM LIGHT
-                // ----------------------------------------------------
-
-                float rimRaw = 1.0 - saturate(
-                    dot(normalWS, viewDirWS)
-                );
-
-                rimRaw = pow(
-                    rimRaw,
-                    max(_RimPower, 0.0001)
-                );
-
-                float rimThreshold = _RimThreshold;
-
-                #if defined(_TOON_STEP_PATTERN)
-
-                    rimThreshold = saturate(
-                        _RimThreshold -
-                        signedPattern *
-                        _RimPatternStrength
+                    half halftone = HalftoneMask(
+                        IN.positionCS.xy,
+                        IN.positionWS,
+                        geometricNormalWS,
+                        darkness
                     );
 
-                #endif
+                    color = lerp(
+                        color,
+                        color * _HalftoneColor.rgb,
+                        halftone
+                    );
+                }
 
-                float rim = step(
-                    rimThreshold,
-                    rimRaw
-                ) * _RimStrength;
+                // TOON SPECULAR - MAIN LIGHT
 
-                color += _RimColor.rgb * rim;
+                if (_SpecularStrength > 0.0001)
+                {
+                    half3 halfDir = SafeNormalize(
+                        mainLight.direction + viewDirWS
+                    );
 
-                // ----------------------------------------------------
+                    half ndoth = saturate(
+                        dot(normalWS, halfDir)
+                    );
+
+                    half spec = pow(
+                        ndoth,
+                        max(_SpecularPower, 1.0)
+                    );
+
+                    spec = step(
+                        _SpecularThreshold,
+                        spec
+                    );
+
+                    spec *=
+                        mainToonBand *
+                        mainAttenuation *
+                        _SpecularStrength;
+
+                    color +=
+                        _SpecularColor.rgb *
+                        mainLight.color *
+                        spec;
+                }
+
+                // RIM LIGHT
+
+                if (_RimStrength > 0.0001)
+                {
+                    half rimRaw = 1.0h - saturate(
+                        dot(normalWS, viewDirWS)
+                    );
+
+                    rimRaw = pow(
+                        rimRaw,
+                        max(_RimPower, 0.0001)
+                    );
+
+                    half rimThreshold = _RimThreshold;
+
+                    #if defined(_TOON_STEP_PATTERN)
+
+                        rimThreshold = saturate(
+                            _RimThreshold -
+                            signedPattern * _RimPatternStrength
+                        );
+
+                    #endif
+
+                    half rim = step(
+                        rimThreshold,
+                        rimRaw
+                    ) * _RimStrength;
+
+                    color += _RimColor.rgb * rim;
+                }
+
                 // POSTERIZATION
-                // ----------------------------------------------------
 
-                float3 posterized = PosterizeColor(
-                    color,
-                    _PosterizeSteps
-                );
+                if (_PosterizeStrength > 0.0001)
+                {
+                    half3 posterized = PosterizeColor(
+                        color,
+                        _PosterizeSteps
+                    );
 
-                color = lerp(
-                    color,
-                    posterized,
-                    _PosterizeStrength
-                );
+                    color = lerp(
+                        color,
+                        posterized,
+                        _PosterizeStrength
+                    );
+                }
 
-                // ----------------------------------------------------
                 // EMISSION ID
-                // ----------------------------------------------------
 
-                // Retrieve the emission color associated with
-                // the grayscale ID map.
-                //
-                // This is intentionally evaluated AFTER
-                // posterization so emission colors retain
-                // their full HDR precision.
+                color += GetEmissionColor(IN.uvEmission);
 
-                float3 emission = GetEmissionColor(
-                    IN.uvEmission
-                );
-
-                color += emission;
-
-                // ----------------------------------------------------
                 // FOG
-                // ----------------------------------------------------
 
-                color = MixFog(
-                    color,
-                    IN.fogFactor
-                );
+                color = MixFog(color, IN.fogFactor);
 
                 return half4(
                     color,
@@ -948,22 +931,27 @@ Shader "Custom/SOR/Toon"
             ENDHLSL
         }
 
-
         // ============================================================
-        // OBJECT-SPACE OUTLINE SURFACE DATA
+        // OUTLINE SURFACE DATA
         // ============================================================
 
         Pass
         {
             Name "OutlineSurfaceData"
-            Tags { "LightMode" = "OutlineSurfaceData" }
+
+            Tags
+            {
+                "LightMode" = "OutlineSurfaceData"
+            }
 
             Cull Back
             ZWrite On
             ZTest LEqual
 
             HLSLPROGRAM
+
             #pragma target 4.5
+
             #pragma vertex OutlineSurfaceDataVert
             #pragma fragment OutlineSurfaceDataFrag
 
@@ -990,27 +978,54 @@ Shader "Custom/SOR/Toon"
             };
 
             OutlineSurfaceDataVaryings OutlineSurfaceDataVert(
-                OutlineSurfaceDataAttributes IN)
+                OutlineSurfaceDataAttributes IN
+            )
             {
                 OutlineSurfaceDataVaryings OUT =
                     (OutlineSurfaceDataVaryings)0;
 
-                float3 positionWS = TransformObjectToWorld(IN.positionOS.xyz);
+                float3 positionWS = TransformObjectToWorld(
+                    IN.positionOS.xyz
+                );
+
                 OUT.positionCS = TransformWorldToHClip(positionWS);
-                OUT.eyeDepth = max(-TransformWorldToView(positionWS).z, 0.0001);
+
+                OUT.eyeDepth = max(
+                    -TransformWorldToView(positionWS).z,
+                    0.0001
+                );
+
                 OUT.positionOS = IN.positionOS.xyz;
                 OUT.normalOS = normalize(IN.normalOS);
-                OUT.normalWS = TransformObjectToWorldNormal(IN.normalOS);
+
+                OUT.normalWS = TransformObjectToWorldNormal(
+                    IN.normalOS
+                );
+
                 return OUT;
             }
 
             OutlineSurfaceDataTargets OutlineSurfaceDataFrag(
-                OutlineSurfaceDataVaryings IN)
+                OutlineSurfaceDataVaryings IN
+            )
             {
                 OutlineSurfaceDataTargets OUT;
-                OUT.localPosition = float4(IN.positionOS, IN.eyeDepth);
-                OUT.localNormal = float4(normalize(IN.normalOS), 1);
-                OUT.worldNormal = float4(normalize(IN.normalWS), 1);
+
+                OUT.localPosition = float4(
+                    IN.positionOS,
+                    IN.eyeDepth
+                );
+
+                OUT.localNormal = float4(
+                    normalize(IN.normalOS),
+                    1
+                );
+
+                OUT.worldNormal = float4(
+                    normalize(IN.normalWS),
+                    1
+                );
+
                 return OUT;
             }
 
@@ -1024,7 +1039,11 @@ Shader "Custom/SOR/Toon"
         Pass
         {
             Name "ShadowCaster"
-            Tags { "LightMode" = "ShadowCaster" }
+
+            Tags
+            {
+                "LightMode" = "ShadowCaster"
+            }
 
             ZWrite On
             ZTest LEqual
@@ -1055,19 +1074,18 @@ Shader "Custom/SOR/Toon"
             };
 
             float4 GetCustomShadowPositionHClip(
-                ShadowAttributes IN)
+                ShadowAttributes IN
+            )
             {
-                float3 positionWS =
-                    TransformObjectToWorld(
-                        IN.positionOS.xyz
-                    );
+                float3 positionWS = TransformObjectToWorld(
+                    IN.positionOS.xyz
+                );
 
-                float3 normalWS =
-                    TransformObjectToWorldNormal(
-                        IN.normalOS
-                    );
+                float3 normalWS = TransformObjectToWorldNormal(
+                    IN.normalOS
+                );
 
-                #if _CASTING_PUNCTUAL_LIGHT_SHADOW
+                #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
 
                     float3 lightDirectionWS = normalize(
                         _LightPosition - positionWS
@@ -1094,8 +1112,7 @@ Shader "Custom/SOR/Toon"
             {
                 ShadowVaryings OUT = (ShadowVaryings)0;
 
-                OUT.positionCS =
-                    GetCustomShadowPositionHClip(IN);
+                OUT.positionCS = GetCustomShadowPositionHClip(IN);
 
                 return OUT;
             }
@@ -1115,7 +1132,11 @@ Shader "Custom/SOR/Toon"
         Pass
         {
             Name "DepthOnly"
-            Tags { "LightMode" = "DepthOnly" }
+
+            Tags
+            {
+                "LightMode" = "DepthOnly"
+            }
 
             ZWrite On
             ZTest LEqual
@@ -1152,7 +1173,7 @@ Shader "Custom/SOR/Toon"
 
             half DepthFrag(DepthVaryings IN) : SV_Target
             {
-                return IN.positionCS.z;
+                return 0;
             }
 
             ENDHLSL
@@ -1165,7 +1186,11 @@ Shader "Custom/SOR/Toon"
         Pass
         {
             Name "DepthNormalsOnly"
-            Tags { "LightMode" = "DepthNormalsOnly" }
+
+            Tags
+            {
+                "LightMode" = "DepthNormalsOnly"
+            }
 
             ZWrite On
             ZTest LEqual
@@ -1197,7 +1222,8 @@ Shader "Custom/SOR/Toon"
             };
 
             DepthNormalsVaryings DepthNormalsVert(
-                DepthNormalsAttributes IN)
+                DepthNormalsAttributes IN
+            )
             {
                 DepthNormalsVaryings OUT = (DepthNormalsVaryings)0;
 
@@ -1213,9 +1239,8 @@ Shader "Custom/SOR/Toon"
 
                 OUT.normalWS = normalInputs.normalWS;
 
-                float tangentSign =
-                    IN.tangentOS.w *
-                    GetOddNegativeScale();
+                half tangentSign =
+                    IN.tangentOS.w * GetOddNegativeScale();
 
                 OUT.tangentWS = float4(
                     normalInputs.tangentWS,
@@ -1230,9 +1255,10 @@ Shader "Custom/SOR/Toon"
             }
 
             half4 DepthNormalsFrag(
-                DepthNormalsVaryings IN) : SV_Target
+                DepthNormalsVaryings IN
+            ) : SV_Target
             {
-                float3 normalWS = BuildNormalWS(
+                half3 normalWS = BuildNormalWS(
                     IN.normalWS,
                     IN.tangentWS.xyz,
                     IN.tangentWS.w,
@@ -1248,9 +1274,7 @@ Shader "Custom/SOR/Toon"
                         octNormal * 0.5 + 0.5
                     );
 
-                    half3 packed = PackFloat2To888(
-                        remapped
-                    );
+                    half3 packed = PackFloat2To888(remapped);
 
                     return half4(packed, 0);
 
