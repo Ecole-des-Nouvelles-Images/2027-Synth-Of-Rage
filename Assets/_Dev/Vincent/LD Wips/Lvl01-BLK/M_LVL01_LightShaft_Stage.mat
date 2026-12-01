@@ -109,7 +109,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _AddPrecomputedVelocity: 0
-    - _Alpha: 0.7
+    - _Alpha: 0.065
     - _AlphaClip: 0
     - _AlphaToMask: 0
     - _Blend: 2
@@ -120,14 +120,14 @@ Material:
     - _Cull: 0
     - _Cutoff: 0
     - _DepthFadeDistance: 25
-    - _DepthFadeOffset: -1
+    - _DepthFadeOffset: -10
     - _DetailAlbedoMapScale: 1
     - _DetailNormalMapScale: 1
     - _DstBlend: 1
     - _DstBlendAlpha: 1
     - _EmissionStrength: 1
     - _EnvironmentReflections: 1
-    - _FaceCull: 0
+    - _FaceCull: 1
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
@@ -139,11 +139,11 @@ Material:
     - _ReceiveShadows: 0
     - _ScreenSpaceReflections: 1
     - _ScreenSpaceReflectionsContributeTransparent: 1
-    - _SmokeContrast: 1.65
+    - _SmokeContrast: 5
     - _SmokeDensity: 0.5
     - _SmokeIntensity: 1
     - _SmokeSpeed: 0.3
-    - _SmokeTiling: 2.5
+    - _SmokeTiling: 3
     - _Smoothness: 0
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
