@@ -11,10 +11,10 @@ namespace SynthOfRage.Scripts.Utilities
             #if UNITY_EDITOR
             EditorApplication.ExitPlaymode();
             #endif
-            
+
             Application.Quit(0);
         }
-        
+
         public static void RestartLevel()
         {
             int currentSceneIndex = SceneManager.GetActiveScene().buildIndex;

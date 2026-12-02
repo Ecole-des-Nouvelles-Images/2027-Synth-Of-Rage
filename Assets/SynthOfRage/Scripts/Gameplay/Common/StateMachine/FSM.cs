@@ -3,6 +3,7 @@ using UnityEngine;
 
 using SynthOfRage.Scripts.Debug;
 using SynthOfRage.Scripts.Gameplay.Common.InputCommands;
+using SynthOfRage.Scripts.Gameplay.Managers;
 using SynthOfRage.Scripts.Gameplay.Unit;
 using SynthOfRage.Scripts.Gameplay.Unit.Player.States;
 
@@ -14,6 +15,7 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
     /// </summary>
     public class FSM: MonoBehaviour
     {
+        public FrameClock FrameClock { get; private set; } = new();
         public UnitBase Context { get; private set; }
         public StateCollection States { get; private set; }
         public BaseState CurrentState { get; private set; }
@@ -46,6 +48,8 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
                 return;
             }
 
+            FrameClock.Tick();
+
             _incomingCommand = Context.InputBuffer.Consume();
             _targetState = Context.ProcessCommand(_incomingCommand);
 
@@ -71,7 +75,13 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
         {
             CurrentState.ExitState();
             CurrentState = newActiveState;
+            FrameClock.ResetCount();
             CurrentState.EnterState();
+        }
+
+        private void EndState()
+        {
+            SwitchState(DefaultState);
         }
     }
 }

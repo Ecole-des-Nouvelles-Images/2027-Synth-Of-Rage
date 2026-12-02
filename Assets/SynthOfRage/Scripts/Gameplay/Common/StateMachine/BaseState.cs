@@ -18,6 +18,8 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
         /// </summary>
         protected FSM Context;
 
+        private int _execDuration;
+
         /// <summary>
         /// Base constructor inherited by all derived classes
         /// </summary>
@@ -28,7 +30,15 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
         }
 
         public abstract void EnterState();
-        public abstract void UpdateState();
-        public abstract void ExitState();
+
+        public virtual void UpdateState()
+        {
+            _execDuration++;
+        }
+
+        public virtual void ExitState()
+        {
+
+        }
     }
 }

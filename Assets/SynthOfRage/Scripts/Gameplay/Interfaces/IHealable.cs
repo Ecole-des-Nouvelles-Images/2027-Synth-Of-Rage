@@ -5,6 +5,6 @@ namespace SynthOfRage.Scripts.Gameplay.Interfaces
     /// </summary>
     public interface IHealable
     {
-
+        public void Heal(int amount);
     }
 }
