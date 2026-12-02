@@ -888,8 +888,8 @@ MonoBehaviour:
     m_Bits: 1
   m_VolumeTrigger: {fileID: 0}
   m_VolumeFrameworkUpdateModeOption: 2
-  m_RenderPostProcessing: 0
-  m_Antialiasing: 0
+  m_RenderPostProcessing: 1
+  m_Antialiasing: 2
   m_AntialiasingQuality: 2
   m_StopNaN: 0
   m_Dithering: 0
@@ -1385,7 +1385,7 @@ Light:
     m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 0.8
+    m_Strength: 0
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -1407,7 +1407,7 @@ Light:
       e32: 0
       e33: 1
     m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
+  m_Cookie: {fileID: 2800000, guid: e5625b302dd0d0b40bbb625380002e50, type: 3}
   m_DrawHalo: 0
   m_Flare: {fileID: 0}
   m_RenderMode: 0
@@ -1418,7 +1418,7 @@ Light:
   m_Lightmapping: 4
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
+  m_BounceIntensity: 0
   m_ColorTemperature: 6570
   m_UseColorTemperature: 0
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
@@ -2127,7 +2127,7 @@ Light:
     m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 0.8
+    m_Strength: 0
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -2149,7 +2149,7 @@ Light:
       e32: 0
       e33: 1
     m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
+  m_Cookie: {fileID: 2800000, guid: e5625b302dd0d0b40bbb625380002e50, type: 3}
   m_DrawHalo: 0
   m_Flare: {fileID: 0}
   m_RenderMode: 0
@@ -2160,7 +2160,7 @@ Light:
   m_Lightmapping: 4
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
+  m_BounceIntensity: 0
   m_ColorTemperature: 6570
   m_UseColorTemperature: 0
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
@@ -2434,7 +2434,7 @@ Light:
     m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 0.8
+    m_Strength: 0
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -2456,7 +2456,7 @@ Light:
       e32: 0
       e33: 1
     m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
+  m_Cookie: {fileID: 2800000, guid: e5625b302dd0d0b40bbb625380002e50, type: 3}
   m_DrawHalo: 0
   m_Flare: {fileID: 0}
   m_RenderMode: 0
@@ -2467,7 +2467,7 @@ Light:
   m_Lightmapping: 4
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
+  m_BounceIntensity: 0
   m_ColorTemperature: 6570
   m_UseColorTemperature: 0
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
@@ -6350,9 +6350,9 @@ MonoBehaviour:
   overrideSpotAngle: 1
   overriddenSpotAngle: 24
   enableShadows: 0
-  shadowStrength: 0.8
-  shadowType: 2
-  bounceIntensity: 1
+  shadowStrength: 0
+  shadowType: 0
+  bounceIntensity: 0
   emissionRenderer: {fileID: 0}
   emissionMaterialIndex: 0
 --- !u!1 &191521546
@@ -12933,7 +12933,7 @@ Light:
     m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 0.8
+    m_Strength: 0
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -12955,7 +12955,7 @@ Light:
       e32: 0
       e33: 1
     m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
+  m_Cookie: {fileID: 2800000, guid: e5625b302dd0d0b40bbb625380002e50, type: 3}
   m_DrawHalo: 0
   m_Flare: {fileID: 0}
   m_RenderMode: 0
@@ -12966,7 +12966,7 @@ Light:
   m_Lightmapping: 4
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
+  m_BounceIntensity: 0
   m_ColorTemperature: 6570
   m_UseColorTemperature: 0
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
@@ -20693,7 +20693,7 @@ Light:
     m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 0.8
+    m_Strength: 0
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -20715,7 +20715,7 @@ Light:
       e32: 0
       e33: 1
     m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
+  m_Cookie: {fileID: 2800000, guid: e5625b302dd0d0b40bbb625380002e50, type: 3}
   m_DrawHalo: 0
   m_Flare: {fileID: 0}
   m_RenderMode: 0
@@ -20726,7 +20726,7 @@ Light:
   m_Lightmapping: 4
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
+  m_BounceIntensity: 0
   m_ColorTemperature: 6570
   m_UseColorTemperature: 0
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
@@ -21191,9 +21191,9 @@ MonoBehaviour:
   overrideSpotAngle: 1
   overriddenSpotAngle: 25
   enableShadows: 0
-  shadowStrength: 0.8
-  shadowType: 2
-  bounceIntensity: 1
+  shadowStrength: 0
+  shadowType: 0
+  bounceIntensity: 0
   emissionRenderer: {fileID: 470159198}
   emissionMaterialIndex: 1
 --- !u!1 &477427722
@@ -22177,9 +22177,9 @@ MonoBehaviour:
   overrideSpotAngle: 1
   overriddenSpotAngle: 25
   enableShadows: 0
-  shadowStrength: 0.8
-  shadowType: 2
-  bounceIntensity: 1
+  shadowStrength: 0
+  shadowType: 0
+  bounceIntensity: 0
   emissionRenderer: {fileID: 518901215}
   emissionMaterialIndex: 1
 --- !u!1 &522809026
@@ -26904,7 +26904,7 @@ Light:
     m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 0.8
+    m_Strength: 0
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -26926,7 +26926,7 @@ Light:
       e32: 0
       e33: 1
     m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
+  m_Cookie: {fileID: 2800000, guid: e5625b302dd0d0b40bbb625380002e50, type: 3}
   m_DrawHalo: 0
   m_Flare: {fileID: 0}
   m_RenderMode: 0
@@ -26937,7 +26937,7 @@ Light:
   m_Lightmapping: 4
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
+  m_BounceIntensity: 0
   m_ColorTemperature: 6570
   m_UseColorTemperature: 0
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
@@ -27121,7 +27121,7 @@ Light:
     m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 0.8
+    m_Strength: 0
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -27143,7 +27143,7 @@ Light:
       e32: 0
       e33: 1
     m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
+  m_Cookie: {fileID: 2800000, guid: e5625b302dd0d0b40bbb625380002e50, type: 3}
   m_DrawHalo: 0
   m_Flare: {fileID: 0}
   m_RenderMode: 0
@@ -27154,7 +27154,7 @@ Light:
   m_Lightmapping: 4
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
+  m_BounceIntensity: 0
   m_ColorTemperature: 6570
   m_UseColorTemperature: 0
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
@@ -28265,7 +28265,7 @@ Light:
     m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 0.8
+    m_Strength: 0
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -28287,7 +28287,7 @@ Light:
       e32: 0
       e33: 1
     m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
+  m_Cookie: {fileID: 2800000, guid: e5625b302dd0d0b40bbb625380002e50, type: 3}
   m_DrawHalo: 0
   m_Flare: {fileID: 0}
   m_RenderMode: 0
@@ -28298,7 +28298,7 @@ Light:
   m_Lightmapping: 4
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
+  m_BounceIntensity: 0
   m_ColorTemperature: 6570
   m_UseColorTemperature: 0
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
@@ -29512,7 +29512,7 @@ Light:
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 0
-  m_Color: {r: 1.3420684, g: 42.722507, b: 0, a: 1}
+  m_Color: {r: 4.950995, g: 0, b: 42.722507, a: 1}
   m_Intensity: 5
   m_Range: 61.999878
   m_SpotAngle: 25
@@ -29522,7 +29522,7 @@ Light:
     m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 0.8
+    m_Strength: 0
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -29544,7 +29544,7 @@ Light:
       e32: 0
       e33: 1
     m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
+  m_Cookie: {fileID: 2800000, guid: e5625b302dd0d0b40bbb625380002e50, type: 3}
   m_DrawHalo: 0
   m_Flare: {fileID: 0}
   m_RenderMode: 0
@@ -29555,7 +29555,7 @@ Light:
   m_Lightmapping: 4
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
+  m_BounceIntensity: 0
   m_ColorTemperature: 6570
   m_UseColorTemperature: 0
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
@@ -30427,9 +30427,9 @@ MonoBehaviour:
   overrideSpotAngle: 1
   overriddenSpotAngle: 25
   enableShadows: 0
-  shadowStrength: 0.8
-  shadowType: 2
-  bounceIntensity: 1
+  shadowStrength: 0
+  shadowType: 0
+  bounceIntensity: 0
   emissionRenderer: {fileID: 912680259}
   emissionMaterialIndex: 1
 --- !u!1 &921651159
@@ -31483,7 +31483,7 @@ Light:
     m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 0.8
+    m_Strength: 0
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -31505,7 +31505,7 @@ Light:
       e32: 0
       e33: 1
     m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
+  m_Cookie: {fileID: 2800000, guid: e5625b302dd0d0b40bbb625380002e50, type: 3}
   m_DrawHalo: 0
   m_Flare: {fileID: 0}
   m_RenderMode: 0
@@ -31516,7 +31516,7 @@ Light:
   m_Lightmapping: 4
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
+  m_BounceIntensity: 0
   m_ColorTemperature: 6570
   m_UseColorTemperature: 0
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
@@ -32525,7 +32525,7 @@ Light:
     m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 0.8
+    m_Strength: 0
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -32547,7 +32547,7 @@ Light:
       e32: 0
       e33: 1
     m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
+  m_Cookie: {fileID: 2800000, guid: e5625b302dd0d0b40bbb625380002e50, type: 3}
   m_DrawHalo: 0
   m_Flare: {fileID: 0}
   m_RenderMode: 0
@@ -32558,7 +32558,7 @@ Light:
   m_Lightmapping: 4
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
+  m_BounceIntensity: 0
   m_ColorTemperature: 6570
   m_UseColorTemperature: 0
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
@@ -32609,9 +32609,9 @@ MonoBehaviour:
   overrideSpotAngle: 1
   overriddenSpotAngle: 24
   enableShadows: 0
-  shadowStrength: 0.8
-  shadowType: 2
-  bounceIntensity: 1
+  shadowStrength: 0
+  shadowType: 0
+  bounceIntensity: 0
   emissionRenderer: {fileID: 0}
   emissionMaterialIndex: 0
 --- !u!1 &1003477609
@@ -33524,7 +33524,7 @@ PrefabInstance:
     - target: {fileID: -8262220391794585558, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: 8018944dde149974195b3b2f2a27bd1d, type: 2}
+      objectReference: {fileID: 2100000, guid: 5bfbd5457d01ade40976ee1f66f9e867, type: 2}
     - target: {fileID: -5593728816731705861, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 308.9
@@ -33712,7 +33712,7 @@ PrefabInstance:
     - target: {fileID: 3439699180750416702, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: 8018944dde149974195b3b2f2a27bd1d, type: 2}
+      objectReference: {fileID: 2100000, guid: 5bfbd5457d01ade40976ee1f66f9e867, type: 2}
     - target: {fileID: 5142521114682879435, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 310.6
@@ -34056,9 +34056,9 @@ MonoBehaviour:
   overrideSpotAngle: 1
   overriddenSpotAngle: 25
   enableShadows: 0
-  shadowStrength: 0.8
-  shadowType: 2
-  bounceIntensity: 1
+  shadowStrength: 0
+  shadowType: 0
+  bounceIntensity: 0
   emissionRenderer: {fileID: 1051064553}
   emissionMaterialIndex: 1
 --- !u!1 &1053158022
@@ -34777,9 +34777,9 @@ MonoBehaviour:
   overrideSpotAngle: 1
   overriddenSpotAngle: 25
   enableShadows: 0
-  shadowStrength: 0.8
-  shadowType: 2
-  bounceIntensity: 1
+  shadowStrength: 0
+  shadowType: 0
+  bounceIntensity: 0
   emissionRenderer: {fileID: 1082274477}
   emissionMaterialIndex: 1
 --- !u!1 &1089711521
@@ -35614,9 +35614,9 @@ MonoBehaviour:
   overrideSpotAngle: 1
   overriddenSpotAngle: 25
   enableShadows: 0
-  shadowStrength: 0.8
-  shadowType: 2
-  bounceIntensity: 1
+  shadowStrength: 0
+  shadowType: 0
+  bounceIntensity: 0
   emissionRenderer: {fileID: 1119922933}
   emissionMaterialIndex: 1
 --- !u!1 &1120576180
@@ -36255,7 +36255,7 @@ Light:
     m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 0.8
+    m_Strength: 0
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -36277,7 +36277,7 @@ Light:
       e32: 0
       e33: 1
     m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
+  m_Cookie: {fileID: 2800000, guid: e5625b302dd0d0b40bbb625380002e50, type: 3}
   m_DrawHalo: 0
   m_Flare: {fileID: 0}
   m_RenderMode: 0
@@ -36288,7 +36288,7 @@ Light:
   m_Lightmapping: 4
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
+  m_BounceIntensity: 0
   m_ColorTemperature: 6570
   m_UseColorTemperature: 0
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
@@ -36379,7 +36379,7 @@ PrefabInstance:
     - target: {fileID: -8262220391794585558, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: 8018944dde149974195b3b2f2a27bd1d, type: 2}
+      objectReference: {fileID: 2100000, guid: 5bfbd5457d01ade40976ee1f66f9e867, type: 2}
     - target: {fileID: -5593728816731705861, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 308.9
@@ -36567,7 +36567,7 @@ PrefabInstance:
     - target: {fileID: 3439699180750416702, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: 8018944dde149974195b3b2f2a27bd1d, type: 2}
+      objectReference: {fileID: 2100000, guid: 5bfbd5457d01ade40976ee1f66f9e867, type: 2}
     - target: {fileID: 5142521114682879435, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 310.6
@@ -36719,7 +36719,7 @@ Light:
     m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 0.8
+    m_Strength: 0
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -36741,7 +36741,7 @@ Light:
       e32: 0
       e33: 1
     m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
+  m_Cookie: {fileID: 2800000, guid: e5625b302dd0d0b40bbb625380002e50, type: 3}
   m_DrawHalo: 0
   m_Flare: {fileID: 0}
   m_RenderMode: 0
@@ -36752,7 +36752,7 @@ Light:
   m_Lightmapping: 4
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
+  m_BounceIntensity: 0
   m_ColorTemperature: 6570
   m_UseColorTemperature: 0
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
@@ -37547,7 +37547,7 @@ Light:
     m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 0.8
+    m_Strength: 0
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -37569,7 +37569,7 @@ Light:
       e32: 0
       e33: 1
     m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
+  m_Cookie: {fileID: 2800000, guid: e5625b302dd0d0b40bbb625380002e50, type: 3}
   m_DrawHalo: 0
   m_Flare: {fileID: 0}
   m_RenderMode: 0
@@ -37580,7 +37580,7 @@ Light:
   m_Lightmapping: 4
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
+  m_BounceIntensity: 0
   m_ColorTemperature: 6570
   m_UseColorTemperature: 0
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
@@ -38746,7 +38746,7 @@ Light:
     m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 0.8
+    m_Strength: 0
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -38768,7 +38768,7 @@ Light:
       e32: 0
       e33: 1
     m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
+  m_Cookie: {fileID: 2800000, guid: e5625b302dd0d0b40bbb625380002e50, type: 3}
   m_DrawHalo: 0
   m_Flare: {fileID: 0}
   m_RenderMode: 0
@@ -38779,7 +38779,7 @@ Light:
   m_Lightmapping: 4
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
+  m_BounceIntensity: 0
   m_ColorTemperature: 6570
   m_UseColorTemperature: 0
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
@@ -40414,9 +40414,9 @@ MonoBehaviour:
   overrideSpotAngle: 1
   overriddenSpotAngle: 25
   enableShadows: 0
-  shadowStrength: 0.8
-  shadowType: 2
-  bounceIntensity: 1
+  shadowStrength: 0
+  shadowType: 0
+  bounceIntensity: 0
   emissionRenderer: {fileID: 1314281431}
   emissionMaterialIndex: 1
 --- !u!1 &1319589301
@@ -41319,7 +41319,7 @@ PrefabInstance:
     - target: {fileID: -8262220391794585558, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: 8018944dde149974195b3b2f2a27bd1d, type: 2}
+      objectReference: {fileID: 2100000, guid: 5bfbd5457d01ade40976ee1f66f9e867, type: 2}
     - target: {fileID: -5593728816731705861, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 308.9
@@ -41507,7 +41507,7 @@ PrefabInstance:
     - target: {fileID: 3439699180750416702, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: 8018944dde149974195b3b2f2a27bd1d, type: 2}
+      objectReference: {fileID: 2100000, guid: 5bfbd5457d01ade40976ee1f66f9e867, type: 2}
     - target: {fileID: 5142521114682879435, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 310.6
@@ -42808,9 +42808,9 @@ MonoBehaviour:
   overrideSpotAngle: 1
   overriddenSpotAngle: 24
   enableShadows: 0
-  shadowStrength: 0.8
-  shadowType: 2
-  bounceIntensity: 1
+  shadowStrength: 0
+  shadowType: 0
+  bounceIntensity: 0
   emissionRenderer: {fileID: 0}
   emissionMaterialIndex: 0
 --- !u!1 &1460725291
@@ -43236,7 +43236,7 @@ PrefabInstance:
     - target: {fileID: -2016752780172572863, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: 8018944dde149974195b3b2f2a27bd1d, type: 2}
+      objectReference: {fileID: 2100000, guid: 5bfbd5457d01ade40976ee1f66f9e867, type: 2}
     - target: {fileID: -1563196315487651351, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: m_CastShadows
       value: 0
@@ -43252,7 +43252,7 @@ PrefabInstance:
     - target: {fileID: 305792848044308373, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: 8018944dde149974195b3b2f2a27bd1d, type: 2}
+      objectReference: {fileID: 2100000, guid: 5bfbd5457d01ade40976ee1f66f9e867, type: 2}
     - target: {fileID: 919132149155446097, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: m_Name
       value: MSH_LVL01_Scene_Blocking
@@ -43276,7 +43276,7 @@ PrefabInstance:
     - target: {fileID: 2219276831497427236, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: 8018944dde149974195b3b2f2a27bd1d, type: 2}
+      objectReference: {fileID: 2100000, guid: 5bfbd5457d01ade40976ee1f66f9e867, type: 2}
     - target: {fileID: 2653931694085236521, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: m_CastShadows
       value: 0
@@ -43284,7 +43284,7 @@ PrefabInstance:
     - target: {fileID: 2653931694085236521, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: 8018944dde149974195b3b2f2a27bd1d, type: 2}
+      objectReference: {fileID: 2100000, guid: 5bfbd5457d01ade40976ee1f66f9e867, type: 2}
     - target: {fileID: 3439699180750416702, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: m_CastShadows
       value: 0
@@ -43478,9 +43478,9 @@ MonoBehaviour:
   overrideSpotAngle: 1
   overriddenSpotAngle: 24
   enableShadows: 0
-  shadowStrength: 0.8
-  shadowType: 2
-  bounceIntensity: 1
+  shadowStrength: 0
+  shadowType: 0
+  bounceIntensity: 0
   emissionRenderer: {fileID: 0}
   emissionMaterialIndex: 0
 --- !u!1 &1483130725
@@ -43977,9 +43977,9 @@ MonoBehaviour:
   overrideSpotAngle: 1
   overriddenSpotAngle: 25
   enableShadows: 0
-  shadowStrength: 0.8
-  shadowType: 2
-  bounceIntensity: 1
+  shadowStrength: 0
+  shadowType: 0
+  bounceIntensity: 0
   emissionRenderer: {fileID: 1497195325}
   emissionMaterialIndex: 1
 --- !u!1 &1502645108
@@ -45151,7 +45151,7 @@ Light:
     m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 0.8
+    m_Strength: 0
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -45173,7 +45173,7 @@ Light:
       e32: 0
       e33: 1
     m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
+  m_Cookie: {fileID: 2800000, guid: e5625b302dd0d0b40bbb625380002e50, type: 3}
   m_DrawHalo: 0
   m_Flare: {fileID: 0}
   m_RenderMode: 0
@@ -45184,7 +45184,7 @@ Light:
   m_Lightmapping: 4
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
+  m_BounceIntensity: 0
   m_ColorTemperature: 6570
   m_UseColorTemperature: 0
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
@@ -45638,7 +45638,7 @@ Light:
     m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 0.8
+    m_Strength: 0
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -45660,7 +45660,7 @@ Light:
       e32: 0
       e33: 1
     m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
+  m_Cookie: {fileID: 2800000, guid: e5625b302dd0d0b40bbb625380002e50, type: 3}
   m_DrawHalo: 0
   m_Flare: {fileID: 0}
   m_RenderMode: 0
@@ -45671,7 +45671,7 @@ Light:
   m_Lightmapping: 4
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
+  m_BounceIntensity: 0
   m_ColorTemperature: 6570
   m_UseColorTemperature: 0
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
@@ -45855,7 +45855,7 @@ Light:
     m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 0.8
+    m_Strength: 0
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -45877,7 +45877,7 @@ Light:
       e32: 0
       e33: 1
     m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
+  m_Cookie: {fileID: 2800000, guid: e5625b302dd0d0b40bbb625380002e50, type: 3}
   m_DrawHalo: 0
   m_Flare: {fileID: 0}
   m_RenderMode: 0
@@ -45888,7 +45888,7 @@ Light:
   m_Lightmapping: 4
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
+  m_BounceIntensity: 0
   m_ColorTemperature: 6570
   m_UseColorTemperature: 0
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
@@ -46641,9 +46641,9 @@ MonoBehaviour:
   overrideSpotAngle: 1
   overriddenSpotAngle: 24
   enableShadows: 0
-  shadowStrength: 0.8
-  shadowType: 2
-  bounceIntensity: 1
+  shadowStrength: 0
+  shadowType: 0
+  bounceIntensity: 0
   emissionRenderer: {fileID: 0}
   emissionMaterialIndex: 0
 --- !u!1 &1624416050
@@ -46699,7 +46699,7 @@ Light:
     m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 0.8
+    m_Strength: 0
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -46721,7 +46721,7 @@ Light:
       e32: 0
       e33: 1
     m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
+  m_Cookie: {fileID: 2800000, guid: e5625b302dd0d0b40bbb625380002e50, type: 3}
   m_DrawHalo: 0
   m_Flare: {fileID: 0}
   m_RenderMode: 0
@@ -46732,7 +46732,7 @@ Light:
   m_Lightmapping: 4
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
+  m_BounceIntensity: 0
   m_ColorTemperature: 6570
   m_UseColorTemperature: 0
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
@@ -47018,9 +47018,9 @@ MonoBehaviour:
   overrideSpotAngle: 1
   overriddenSpotAngle: 25
   enableShadows: 0
-  shadowStrength: 0.8
-  shadowType: 2
-  bounceIntensity: 1
+  shadowStrength: 0
+  shadowType: 0
+  bounceIntensity: 0
   emissionRenderer: {fileID: 1632114284}
   emissionMaterialIndex: 1
 --- !u!1 &1634149246
@@ -47152,9 +47152,9 @@ MonoBehaviour:
   overrideSpotAngle: 1
   overriddenSpotAngle: 24
   enableShadows: 0
-  shadowStrength: 0.8
-  shadowType: 2
-  bounceIntensity: 1
+  shadowStrength: 0
+  shadowType: 0
+  bounceIntensity: 0
   emissionRenderer: {fileID: 0}
   emissionMaterialIndex: 0
 --- !u!1 &1640439715
@@ -47291,9 +47291,9 @@ MonoBehaviour:
   overrideSpotAngle: 1
   overriddenSpotAngle: 25
   enableShadows: 0
-  shadowStrength: 0.8
-  shadowType: 2
-  bounceIntensity: 1
+  shadowStrength: 0
+  shadowType: 0
+  bounceIntensity: 0
   emissionRenderer: {fileID: 1641579454}
   emissionMaterialIndex: 1
 --- !u!1 &1646538782
@@ -48004,9 +48004,9 @@ MonoBehaviour:
   overrideSpotAngle: 1
   overriddenSpotAngle: 24
   enableShadows: 0
-  shadowStrength: 0.8
-  shadowType: 2
-  bounceIntensity: 1
+  shadowStrength: 0
+  shadowType: 0
+  bounceIntensity: 0
   emissionRenderer: {fileID: 0}
   emissionMaterialIndex: 0
 --- !u!1 &1665252670
@@ -49739,9 +49739,9 @@ MonoBehaviour:
   overrideSpotAngle: 1
   overriddenSpotAngle: 25
   enableShadows: 0
-  shadowStrength: 0.8
-  shadowType: 2
-  bounceIntensity: 1
+  shadowStrength: 0
+  shadowType: 0
+  bounceIntensity: 0
   emissionRenderer: {fileID: 1738540150}
   emissionMaterialIndex: 1
 --- !u!1001 &1740618035
@@ -50024,7 +50024,7 @@ Light:
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 0
-  m_Color: {r: 1.3420684, g: 42.722507, b: 0, a: 1}
+  m_Color: {r: 4.950995, g: 0, b: 42.722507, a: 1}
   m_Intensity: 5
   m_Range: 80.99988
   m_SpotAngle: 25
@@ -50034,7 +50034,7 @@ Light:
     m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 0.8
+    m_Strength: 0
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -50056,7 +50056,7 @@ Light:
       e32: 0
       e33: 1
     m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
+  m_Cookie: {fileID: 2800000, guid: e5625b302dd0d0b40bbb625380002e50, type: 3}
   m_DrawHalo: 0
   m_Flare: {fileID: 0}
   m_RenderMode: 0
@@ -50067,7 +50067,7 @@ Light:
   m_Lightmapping: 4
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
+  m_BounceIntensity: 0
   m_ColorTemperature: 6570
   m_UseColorTemperature: 0
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
@@ -50161,7 +50161,7 @@ Light:
     m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 0.8
+    m_Strength: 0
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -50183,7 +50183,7 @@ Light:
       e32: 0
       e33: 1
     m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
+  m_Cookie: {fileID: 2800000, guid: e5625b302dd0d0b40bbb625380002e50, type: 3}
   m_DrawHalo: 0
   m_Flare: {fileID: 0}
   m_RenderMode: 0
@@ -50194,7 +50194,7 @@ Light:
   m_Lightmapping: 4
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
+  m_BounceIntensity: 0
   m_ColorTemperature: 6570
   m_UseColorTemperature: 0
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
@@ -50714,9 +50714,9 @@ MonoBehaviour:
   overrideSpotAngle: 1
   overriddenSpotAngle: 25
   enableShadows: 0
-  shadowStrength: 0.8
-  shadowType: 2
-  bounceIntensity: 1
+  shadowStrength: 0
+  shadowType: 0
+  bounceIntensity: 0
   emissionRenderer: {fileID: 1776872077}
   emissionMaterialIndex: 1
 --- !u!1 &1778240139
@@ -52128,9 +52128,9 @@ MonoBehaviour:
   overrideSpotAngle: 1
   overriddenSpotAngle: 25
   enableShadows: 0
-  shadowStrength: 0.8
-  shadowType: 2
-  bounceIntensity: 1
+  shadowStrength: 0
+  shadowType: 0
+  bounceIntensity: 0
   emissionRenderer: {fileID: 1846551684}
   emissionMaterialIndex: 1
 --- !u!1 &1847854944
@@ -52641,7 +52641,7 @@ Light:
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 0
-  m_Color: {r: 1.3420684, g: 42.722507, b: 0, a: 1}
+  m_Color: {r: 4.950995, g: 0, b: 42.722507, a: 1}
   m_Intensity: 5
   m_Range: 61.99987
   m_SpotAngle: 25
@@ -52651,7 +52651,7 @@ Light:
     m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 0.8
+    m_Strength: 0
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -52673,7 +52673,7 @@ Light:
       e32: 0
       e33: 1
     m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
+  m_Cookie: {fileID: 2800000, guid: e5625b302dd0d0b40bbb625380002e50, type: 3}
   m_DrawHalo: 0
   m_Flare: {fileID: 0}
   m_RenderMode: 0
@@ -52684,7 +52684,7 @@ Light:
   m_Lightmapping: 4
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
+  m_BounceIntensity: 0
   m_ColorTemperature: 6570
   m_UseColorTemperature: 0
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
@@ -54221,7 +54221,7 @@ PrefabInstance:
     - target: {fileID: -8262220391794585558, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: 8018944dde149974195b3b2f2a27bd1d, type: 2}
+      objectReference: {fileID: 2100000, guid: 5bfbd5457d01ade40976ee1f66f9e867, type: 2}
     - target: {fileID: -5593728816731705861, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 308.9
@@ -54409,7 +54409,7 @@ PrefabInstance:
     - target: {fileID: 3439699180750416702, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: 8018944dde149974195b3b2f2a27bd1d, type: 2}
+      objectReference: {fileID: 2100000, guid: 5bfbd5457d01ade40976ee1f66f9e867, type: 2}
     - target: {fileID: 5142521114682879435, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 310.6
@@ -54950,7 +54950,7 @@ Light:
     m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 0.8
+    m_Strength: 0
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -54972,7 +54972,7 @@ Light:
       e32: 0
       e33: 1
     m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
+  m_Cookie: {fileID: 2800000, guid: e5625b302dd0d0b40bbb625380002e50, type: 3}
   m_DrawHalo: 0
   m_Flare: {fileID: 0}
   m_RenderMode: 0
@@ -54983,7 +54983,7 @@ Light:
   m_Lightmapping: 4
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
+  m_BounceIntensity: 0
   m_ColorTemperature: 6570
   m_UseColorTemperature: 0
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
@@ -58060,9 +58060,9 @@ MonoBehaviour:
   overrideSpotAngle: 1
   overriddenSpotAngle: 24
   enableShadows: 0
-  shadowStrength: 0.8
-  shadowType: 2
-  bounceIntensity: 1
+  shadowStrength: 0
+  shadowType: 0
+  bounceIntensity: 0
   emissionRenderer: {fileID: 0}
   emissionMaterialIndex: 0
 --- !u!1001 &2007723898
@@ -58180,7 +58180,7 @@ PrefabInstance:
     - target: {fileID: -3687569000424163442, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: 8018944dde149974195b3b2f2a27bd1d, type: 2}
+      objectReference: {fileID: 2100000, guid: 5bfbd5457d01ade40976ee1f66f9e867, type: 2}
     - target: {fileID: -3263032070786942687, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: m_CastShadows
       value: 0
@@ -58188,7 +58188,7 @@ PrefabInstance:
     - target: {fileID: -3263032070786942687, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: 8018944dde149974195b3b2f2a27bd1d, type: 2}
+      objectReference: {fileID: 2100000, guid: 5bfbd5457d01ade40976ee1f66f9e867, type: 2}
     - target: {fileID: -2016752780172572863, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: m_CastShadows
       value: 0
@@ -58196,7 +58196,7 @@ PrefabInstance:
     - target: {fileID: -2016752780172572863, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: 8018944dde149974195b3b2f2a27bd1d, type: 2}
+      objectReference: {fileID: 2100000, guid: 5bfbd5457d01ade40976ee1f66f9e867, type: 2}
     - target: {fileID: -1563196315487651351, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: m_CastShadows
       value: 0
@@ -58248,7 +58248,7 @@ PrefabInstance:
     - target: {fileID: 2653931694085236521, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: 8018944dde149974195b3b2f2a27bd1d, type: 2}
+      objectReference: {fileID: 2100000, guid: 5bfbd5457d01ade40976ee1f66f9e867, type: 2}
     - target: {fileID: 3439699180750416702, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: m_CastShadows
       value: 0
@@ -58272,7 +58272,7 @@ PrefabInstance:
     - target: {fileID: 8346285181079938507, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: 8018944dde149974195b3b2f2a27bd1d, type: 2}
+      objectReference: {fileID: 2100000, guid: 5bfbd5457d01ade40976ee1f66f9e867, type: 2}
     - target: {fileID: 9219306342547100561, guid: c5f46049349d1b4428b206b518bc774b, type: 3}
       propertyPath: m_LocalScale.z
       value: 45
@@ -58911,9 +58911,9 @@ MonoBehaviour:
   overrideSpotAngle: 1
   overriddenSpotAngle: 25
   enableShadows: 0
-  shadowStrength: 0.8
-  shadowType: 2
-  bounceIntensity: 1
+  shadowStrength: 0
+  shadowType: 0
+  bounceIntensity: 0
   emissionRenderer: {fileID: 2039081426}
   emissionMaterialIndex: 1
 --- !u!1 &2044170569
@@ -59437,7 +59437,7 @@ Light:
   serializedVersion: 13
   m_Type: 1
   m_Color: {r: 0.18867922, g: 0.18867922, b: 0.18867922, a: 1}
-  m_Intensity: 1
+  m_Intensity: 2.85
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -60189,7 +60189,7 @@ Light:
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 0
-  m_Color: {r: 1.3420684, g: 42.722507, b: 0, a: 1}
+  m_Color: {r: 4.950995, g: 0, b: 42.722507, a: 1}
   m_Intensity: 5
   m_Range: 80.9999
   m_SpotAngle: 25
@@ -60199,7 +60199,7 @@ Light:
     m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 0.8
+    m_Strength: 0
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -60221,7 +60221,7 @@ Light:
       e32: 0
       e33: 1
     m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
+  m_Cookie: {fileID: 2800000, guid: e5625b302dd0d0b40bbb625380002e50, type: 3}
   m_DrawHalo: 0
   m_Flare: {fileID: 0}
   m_RenderMode: 0
@@ -60232,7 +60232,7 @@ Light:
   m_Lightmapping: 4
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
+  m_BounceIntensity: 0
   m_ColorTemperature: 6570
   m_UseColorTemperature: 0
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
@@ -60509,9 +60509,9 @@ MonoBehaviour:
   overrideSpotAngle: 1
   overriddenSpotAngle: 25
   enableShadows: 0
-  shadowStrength: 0.8
-  shadowType: 2
-  bounceIntensity: 1
+  shadowStrength: 0
+  shadowType: 0
+  bounceIntensity: 0
   emissionRenderer: {fileID: 2093012943}
   emissionMaterialIndex: 1
 --- !u!1 &2095400013
@@ -60800,9 +60800,9 @@ MonoBehaviour:
   overrideSpotAngle: 1
   overriddenSpotAngle: 24
   enableShadows: 0
-  shadowStrength: 0.8
+  shadowStrength: 0
   shadowType: 0
-  bounceIntensity: 1
+  bounceIntensity: 0
   emissionRenderer: {fileID: 2110093187}
   emissionMaterialIndex: 1
 --- !u!1 &2111668471

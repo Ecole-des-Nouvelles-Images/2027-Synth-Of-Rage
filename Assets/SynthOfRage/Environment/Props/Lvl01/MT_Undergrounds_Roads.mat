@@ -11,7 +11,8 @@ Material:
   m_Shader: {fileID: 4800000, guid: ea5b715a42e3d044bbf264fde10e6634, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
+  m_ValidKeywords:
+  - _HALFTONE_WORLD_SPACE
   m_InvalidKeywords:
   - _CASTSHADOWS_ON
   - _RECEIVESHADOWS_ON
@@ -99,7 +100,7 @@ Material:
     - _AdditionalLightStrength: 1
     - _AlphaClip: 0
     - _AlphaToMask: 0
-    - _AmbientStrength: 0.1
+    - _AmbientStrength: 0.25
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
     - _BreathingEnabled: 0
@@ -130,14 +131,14 @@ Material:
     - _HalftoneMaxRadius: 0.65
     - _HalftoneMinRadius: 0
     - _HalftoneSize: 34.9
-    - _HalftoneStrength: 0
+    - _HalftoneStrength: 0.45
     - _HalftoneWorldProjectionBlend: 1
     - _HalftoneWorldScale: 3
-    - _HalftoneWorldSpace: 0
-    - _LightBands: 3
+    - _HalftoneWorldSpace: 1
+    - _LightBands: 5
     - _LightBias: 0
     - _Metallic: 0
-    - _NormalStrength: 1
+    - _NormalStrength: 0.45
     - _OcclusionStrength: 1
     - _Parallax: 0.005
     - _PosterizeSteps: 2
