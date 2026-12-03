@@ -158,6 +158,7 @@ Material:
     - _StepPatternStrength: 0
     - _StepPatternWorldScale: 0.01
     - _Surface: 0
+    - _UseBandAA: 0
     - _UseStepPattern: 1
     - _WorkflowMode: 1
     - _XRMotionVectorsPass: 1
