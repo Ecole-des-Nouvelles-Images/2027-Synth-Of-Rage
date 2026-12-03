@@ -21,10 +21,11 @@ namespace SynthOfRage.Scripts.SRP
             public LayerMask layerMask = ~0;
 
             [Tooltip(
-                "Must execute BEFORE transparent Sprite3D rendering."
+                "Capture Sprite3D depth after opaque rendering and BEFORE the transparent queue. " +
+                "LightShaft materials sample this texture during their transparent forward pass."
             )]
             public RenderPassEvent injectionPoint =
-                RenderPassEvent.BeforeRenderingTransparents;
+                RenderPassEvent.AfterRenderingOpaques;
         }
 
         public Settings settings = new Settings();
@@ -219,6 +220,29 @@ namespace SynthOfRage.Scripts.SRP
                         TextureWrapMode.Clamp
                     );
 
+                // Hardware depth attachment: resolves the nearest Sprite3D
+                // deterministically, without relying on floating-point blending.
+                RenderTextureDescriptor sceneDepthBufferDescriptor =
+                    baseDescriptor;
+
+                sceneDepthBufferDescriptor.graphicsFormat =
+                    GraphicsFormat.None;
+
+                sceneDepthBufferDescriptor.depthStencilFormat =
+                    GraphicsFormat.D32_SFloat;
+
+                sceneDepthBufferDescriptor.depthBufferBits = 32;
+
+                TextureHandle sceneDepthBuffer =
+                    UniversalRenderer.CreateRenderGraphTexture(
+                        renderGraph,
+                        sceneDepthBufferDescriptor,
+                        "_Sprite3DSceneDepthHardware",
+                        true,
+                        FilterMode.Point,
+                        TextureWrapMode.Clamp
+                    );
+
                 // ========================================================
                 // OUTLINE DEPTH TEXTURE
                 // ========================================================
@@ -289,15 +313,13 @@ namespace SynthOfRage.Scripts.SRP
                 // ALL SPRITE3D SCENE DEPTH
                 // ========================================================
 
-                RecordDepthPass(
+                RecordSceneDepthPass(
                     renderGraph,
                     renderingData,
                     cameraData,
                     lightData,
-                    SceneDepthShaderTag,
                     sceneDepthTexture,
-                    SceneDepthTextureID,
-                    "Sprite3D Scene Depth",
+                    sceneDepthBuffer,
                     sceneDepthClearValue
                 );
 
@@ -473,6 +495,92 @@ namespace SynthOfRage.Scripts.SRP
                                 1.0f,
                                 0
                             );
+                            context.cmd.DrawRendererList(data.rendererList);
+                        }
+                    );
+                }
+            }
+
+            // ================================================================
+            // RECORD SPRITE SCENE DEPTH
+            // ================================================================
+
+            private void RecordSceneDepthPass(
+                RenderGraph renderGraph,
+                UniversalRenderingData renderingData,
+                UniversalCameraData cameraData,
+                UniversalLightData lightData,
+                TextureHandle colorTexture,
+                TextureHandle depthTexture,
+                float clearValue
+            )
+            {
+                DrawingSettings drawingSettings =
+                    RenderingUtils.CreateDrawingSettings(
+                        SceneDepthShaderTag,
+                        renderingData,
+                        cameraData,
+                        lightData,
+                        SortingCriteria.CommonOpaque
+                    );
+
+                FilteringSettings filteringSettings =
+                    new FilteringSettings(
+                        RenderQueueRange.transparent,
+                        layerMask
+                    );
+
+                RendererListParams rendererListParams =
+                    new RendererListParams(
+                        renderingData.cullResults,
+                        drawingSettings,
+                        filteringSettings
+                    );
+
+                using (var builder =
+                    renderGraph.AddRasterRenderPass<PassData>(
+                        "Sprite3D Scene Depth",
+                        out PassData passData))
+                {
+                    passData.rendererList =
+                        renderGraph.CreateRendererList(rendererListParams);
+
+                    passData.clearValue = clearValue;
+
+                    builder.UseRendererList(passData.rendererList);
+
+                    builder.SetRenderAttachment(
+                        colorTexture,
+                        0,
+                        AccessFlags.Write
+                    );
+
+                    // ZTest LEqual + ZWrite On in SpriteSceneDepth.
+                    builder.SetRenderAttachmentDepth(
+                        depthTexture,
+                        AccessFlags.ReadWrite
+                    );
+
+                    builder.SetGlobalTextureAfterPass(
+                        colorTexture,
+                        SceneDepthTextureID
+                    );
+
+                    builder.AllowPassCulling(false);
+
+                    builder.SetRenderFunc(
+                        static (PassData data, RasterGraphContext context) =>
+                        {
+                            Color clearColor =
+                                new Color(data.clearValue, 0f, 0f, 1f);
+
+                            context.cmd.ClearRenderTarget(
+                                RTClearFlags.All,
+                                clearColor,
+                                SystemInfo.usesReversedZBuffer ? 0f : 1f,
+                                0
+                            );
+
                             context.cmd.DrawRendererList(data.rendererList);
                         }
                     );
