@@ -1,3 +1,5 @@
+using SynthOfRage.Scripts.Gameplay.Unit;
+
 namespace SynthOfRage.Scripts.Gameplay.Interfaces
 {
     /// <summary>
@@ -7,7 +9,8 @@ namespace SynthOfRage.Scripts.Gameplay.Interfaces
     /// </remarks>
     /// </summary>
     public interface IDamageable
+
     {
-        public void TakeDamage(int damage);
+    public void TakeDamage(int damage);
     }
 }

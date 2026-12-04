@@ -6,6 +6,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
     public class AvatarHurtbox : MonoBehaviour
     {
         public int Damage = 10;
+        
         private void OnTriggerEnter(Collider other)
         {
             if (other.GetComponent<IDamageable>() != null && other.CompareTag("Ennemi"))
