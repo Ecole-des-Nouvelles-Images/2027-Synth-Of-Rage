@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using _Old.Gameplay;
 using _Old.Gameplay.Unit.Player;
+using _Old.Gameplay.Unit.Player.Movement.Utils;
 using SynthOfRage.Scripts.Utilities.Render;
 using UnityEngine;
 using UnityEngine.Events;
@@ -56,6 +57,11 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
 
         [Tooltip("Si coché, le délai ignore Time.timeScale (temps réel). Sinon il suit le temps du gameplay.")]
         [SerializeField] private bool delayIgnoresTimeScale;
+
+        [Header("Movement Spaces")]
+        [Tooltip("Liste des Movement Spaces sélectionnables depuis les Animation Events. " +
+                 "L'index 0 correspond au premier élément.")]
+        [SerializeField] private MovementSpace[] movementSpaces;
 
         [Header("Carry (Ascenseur / Plateforme mouvante)")]
         [Tooltip("Si coché, chaque joueur présent au début du déplacement est transporté avec la cabine.")]
@@ -616,6 +622,85 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             {
                 UnityEngine.Debug.Log(
                     $"[{nameof(AllPlayersTrigger)}] {name}: condition '{detectionMode}' remplie, animation déclenchée.",
+                    this);
+            }
+        }
+
+        // =========================================================
+        // MOVEMENT SPACE
+        // =========================================================
+
+        /// <summary>
+        /// Animation Event.
+        /// Assigne aux joueurs actifs le Movement Space correspondant à l'index reçu.
+        /// Configurer le paramètre Int de l'Animation Event (index commençant à 0).
+        /// </summary>
+        public void SetMovementSpaceForAllPlayers(int movementSpaceIndex)
+        {
+            if (playerManager == null)
+            {
+                UnityEngine.Debug.LogError(
+                    $"[{nameof(AllPlayersTrigger)}] {name}: PlayerManager is missing.",
+                    this);
+                return;
+            }
+
+            if (movementSpaces == null ||
+                movementSpaceIndex < 0 ||
+                movementSpaceIndex >= movementSpaces.Length)
+            {
+                UnityEngine.Debug.LogError(
+                    $"[{nameof(AllPlayersTrigger)}] {name}: Movement Space index " +
+                    $"{movementSpaceIndex} is invalid. Configure the Movement Spaces array " +
+                    "and use a valid Animation Event Int parameter.",
+                    this);
+                return;
+            }
+
+            MovementSpace targetMovementSpace = movementSpaces[movementSpaceIndex];
+
+            if (targetMovementSpace == null)
+            {
+                UnityEngine.Debug.LogError(
+                    $"[{nameof(AllPlayersTrigger)}] {name}: Movement Space at index " +
+                    $"{movementSpaceIndex} is not assigned.",
+                    this);
+                return;
+            }
+
+            _activePlayers.Clear();
+            playerManager.GetActivePlayers(_activePlayers);
+
+            // Déduplication : un joueur ne doit être assigné qu'une seule fois.
+            HashSet<PlayerMovement> processedPlayers =
+                new HashSet<PlayerMovement>();
+
+            int assignedCount = 0;
+
+            for (int i = 0; i < _activePlayers.Count; i++)
+            {
+                PlayerMovement player = _activePlayers[i];
+
+                if (player == null ||
+                    !player.isActiveAndEnabled ||
+                    !player.gameObject.activeInHierarchy)
+                {
+                    continue;
+                }
+
+                if (!processedPlayers.Add(player))
+                    continue;
+
+                player.SetMovementSpace(targetMovementSpace.transform);
+                assignedCount++;
+            }
+
+            if (showDebugLogs)
+            {
+                UnityEngine.Debug.Log(
+                    $"[{nameof(AllPlayersTrigger)}] {name}: Movement Space " +
+                    $"'{targetMovementSpace.name}' (index {movementSpaceIndex}) assigned to " +
+                    $"{assignedCount} player(s).",
                     this);
             }
         }

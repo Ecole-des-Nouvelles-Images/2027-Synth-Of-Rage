@@ -11,6 +11,7 @@ namespace _Old.Gameplay.Unit.Player.Movement.Utils
         public struct BlendResult
         {
             public bool IsBlending;
+            public bool IsPastEnd;
             public MovementSpace Source;
             public MovementSpace Target;
             public float T;
@@ -144,9 +145,15 @@ namespace _Old.Gameplay.Unit.Player.Movement.Utils
 
             float geometricProgress = Vector3.Dot(positionXZ - startXZ, blendVector) / blendLengthSqr;
 
-            if (geometricProgress < 0f || geometricProgress > 1f)
+            // A position before the blend start is not part of this blend.
+            if (geometricProgress < 0f)
                 return false;
 
+            bool isPastEnd = geometricProgress >= 1f;
+
+            // Keep the blend detectable when a single movement step crosses
+            // the complete segment. The caller can then finish the blend
+            // progressively instead of switching directly to the target rotation.
             geometricProgress = Mathf.Clamp01(geometricProgress);
 
             float curvedProgress = connection.BlendCurve != null ? connection.BlendCurve.Evaluate(geometricProgress) : geometricProgress;
@@ -155,6 +162,7 @@ namespace _Old.Gameplay.Unit.Player.Movement.Utils
             result = new BlendResult
             {
                 IsBlending = true,
+                IsPastEnd = isPastEnd,
                 Source = this,
                 Target = target,
                 T = curvedProgress,

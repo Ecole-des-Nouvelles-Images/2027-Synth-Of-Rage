@@ -657,8 +657,26 @@ namespace _Old.Gameplay.Unit.Player
 
                 _blendTargetMovementSpace = result.Target;
 
-                MoveStableBlendT(result.T);
+                // If this frame crossed the end of the geometric blend segment,
+                // finish the remaining rotation progressively. Do not drop the
+                // active blend just because the player moved past its endpoint.
+                float targetT = result.IsPastEnd ? 1f : result.T;
+
+                MoveStableBlendT(targetT);
                 SetStableBlendResult(result);
+
+                if (result.IsPastEnd && Mathf.Approximately(_stableBlendT, 1f))
+                {
+                    if (_debugEnabled)
+                    {
+                        UnityEngine.Debug.Log(
+                            "[PlayerMovement] " +
+                            $"Blend terminé | {_blendSourceMovementSpace.name} -> {_blendTargetMovementSpace.name}",
+                            this);
+                    }
+
+                    ClearMovementSpaceBlend();
+                }
 
                 return;
             }

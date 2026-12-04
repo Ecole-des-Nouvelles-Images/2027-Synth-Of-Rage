@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a1f09ffecf6ef2448fcd452abf9bffe, type: 3}
   m_Name: VCP-Lvl01-01
   m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.CameraSystem.VCameraPreset
-  cameraOffset: {x: 0, y: 5.25, z: -19.5}
+  cameraOffset: {x: 0, y: 5.25, z: -20}
   cameraRotation: {x: 10, y: 0, z: 0}
   movementSpaceRotation: {x: 0, y: 0, z: 0}
   fieldOfView: 60
