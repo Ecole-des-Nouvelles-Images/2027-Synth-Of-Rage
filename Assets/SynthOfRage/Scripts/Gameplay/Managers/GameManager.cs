@@ -16,20 +16,32 @@ namespace SynthOfRage.Scripts.Gameplay.Managers
     {
         private List<GameState> _gameStates;
         private GameState _currentGameState;
-        
+
+        private void OnEnable()
+        {
+            GameplayEvents.OnCombatStart += TransitionToCombat;
+            GameplayEvents.OnCombatEnd += TransitionToInterlude;
+        }
+        private void OnDisable()
+        {
+            GameplayEvents.OnCombatStart -= TransitionToCombat;
+            GameplayEvents.OnCombatEnd -= TransitionToInterlude;
+        }
         private void Start()
         {
             DontDestroyOnLoad(gameObject);
-            _gameStates.Add(new TitleScreenState());
+            _gameStates.Add(new TutoState());
+            _gameStates.Add(new ArenaState());
+            _gameStates.Add(new InterludeState());
             _currentGameState = _gameStates[0];
             _currentGameState.Start();
         }
-
         private void Update()
         {
             _currentGameState.Update();
         }
-        
         private void SwitchState(GameState state) {_currentGameState = state;}
+        private void TransitionToCombat() { SwitchState(_gameStates[1]); }
+        private void TransitionToInterlude() { SwitchState(_gameStates[2]); }
     }
 }

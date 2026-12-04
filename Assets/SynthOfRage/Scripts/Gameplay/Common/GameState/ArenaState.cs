@@ -1,12 +1,10 @@
-﻿using SynthOfRage.Scripts.Gameplay.Managers;
-
-namespace SynthOfRage.Scripts.Gameplay.Common.GameState
+﻿namespace SynthOfRage.Scripts.Gameplay.Common.GameState
 {
-    public class TitleScreenState : GameState
+    public class ArenaState : GameState
     {
         public override void Start()
         {
-            SetupTitle();
+            StartCombat();
         }
 
         public override void Update()
@@ -18,6 +16,10 @@ namespace SynthOfRage.Scripts.Gameplay.Common.GameState
         {
             throw new System.NotImplementedException();
         }
-        private void SetupTitle(){}
+
+        private void StartCombat()
+        {
+            
+        }
     }
 }

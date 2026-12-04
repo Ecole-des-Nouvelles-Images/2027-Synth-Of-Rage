@@ -1,10 +1,12 @@
-﻿namespace SynthOfRage.Scripts.Gameplay.Common.GameState
+﻿using SynthOfRage.Scripts.Gameplay.Managers;
+
+namespace SynthOfRage.Scripts.Gameplay.Common.GameState
 {
-    public class MainMenuState : GameState
+    public class TutoState : GameState
     {
         public override void Start()
         {
-            StartupMainMenu();
+            SetupTuto();
         }
 
         public override void Update()
@@ -16,10 +18,6 @@
         {
             throw new System.NotImplementedException();
         }
-
-        private void StartupMainMenu()
-        {
-            
-        }
+        private void SetupTuto(){}
     }
 }
