@@ -8,6 +8,6 @@ namespace SynthOfRage.Scripts.Gameplay.Interfaces
     /// </summary>
     public interface IDamageable
     {
-
+        public void TakeDamage(int damage);
     }
 }
