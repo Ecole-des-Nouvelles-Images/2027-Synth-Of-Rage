@@ -1,18 +1,16 @@
+
 using System;
 using System.Collections.Generic;
 using SynthOfRage.Scripts.Utilities.Render;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
 
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
+
 namespace _Dev.Vincent._ToonShaders.CrowdSystem
 {
-    /// <summary>
-    /// Surface-sampled Sprite3D crowd generator.
-    /// Instances are grouped by sprite variant and spatial cell. Each cell is
-    /// one combined mesh, allowing renderer/frustum culling at chunk granularity.
-    /// Breathing and billboard vertices are updated only for visible chunks.
-    /// </summary>
     [ExecuteAlways]
     [DisallowMultipleComponent]
     [RequireComponent(typeof(MeshFilter))]
@@ -92,11 +90,21 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
         private sealed class CrowdChunk
         {
             public int variantIndex;
+            public Vector3Int cell;
+
             public List<SpriteInstance> instances = new List<SpriteInstance>(64);
+
             public Mesh mesh;
             public MeshRenderer renderer;
+
             public Vector3[] vertices;
+
+            // Actual geometry bounds, used for frustum culling.
             public Bounds localBounds;
+
+            // The theoretical spatial cell, used for debug visualization.
+            public Bounds cellBounds;
+
             public bool wasVisible;
         }
 
@@ -142,7 +150,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
         [Header("Culling")]
         [SerializeField] private bool frustumCulling = true;
         [SerializeField, Min(0f)] private float maxVisibleDistance = 0f;
-        [Tooltip("Additional local-space padding around each chunk's bounds.")]
+        [Tooltip("Additional local-space padding around each chunk's geometry bounds.")]
         [SerializeField, Min(0f)] private float cullingBoundsPadding = 0.25f;
 
         [Header("Sprite3D Outline")]
@@ -152,24 +160,44 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
         [Header("Debug - Chunk Gizmos")]
         [SerializeField] private bool drawChunkBounds = true;
         [SerializeField] private bool drawChunkBoundsOnlyWhenSelected = true;
+
+        [Tooltip("Draw theoretical spatial cell boundaries.")]
+        [SerializeField] private bool drawCellBounds = true;
+
+        [Tooltip("Draw actual geometry bounds used for culling.")]
+        [SerializeField] private bool drawGeometryBounds = false;
+
         [SerializeField] private Color visibleChunkColor = new Color(0.1f, 1f, 0.2f, 0.9f);
         [SerializeField] private Color hiddenChunkColor = new Color(1f, 0.35f, 0.1f, 0.9f);
+        [SerializeField] private Color geometryBoundsColor = new Color(0.2f, 0.7f, 1f, 0.8f);
         [SerializeField] private Color chunkCenterColor = Color.white;
 
         [Header("Generated Objects")]
         [SerializeField] private string generatedRootName = "__GeneratedSpriteCrowd";
 
         private readonly List<CrowdChunk> chunks = new List<CrowdChunk>(32);
+
         private readonly Dictionary<ChunkKey, CrowdChunk> chunkLookup =
             new Dictionary<ChunkKey, CrowdChunk>(32);
+
         private readonly Plane[] frustumPlanes = new Plane[6];
 
         private Transform generatedRoot;
+
         private SurfaceTriangle[] surfaceTriangles;
         private float totalSurfaceArea;
+
         private bool isGenerating;
 
+        // Last generated configuration.
+        private float generatedChunkSize = -1f;
+
+        private int generatedInstanceCount = -1;
+        private int generatedSeed = int.MinValue;
+
 #if UNITY_EDITOR
+        private bool regenerationScheduled;
+
         private void OnEnableEditorCleanup()
         {
             EditorApplication.playModeStateChanged -= HandlePlayModeStateChanged;
@@ -179,6 +207,8 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
         private void OnDisableEditorCleanup()
         {
             EditorApplication.playModeStateChanged -= HandlePlayModeStateChanged;
+            EditorApplication.delayCall -= DelayedRegenerate;
+            regenerationScheduled = false;
         }
 
         private void HandlePlayModeStateChanged(PlayModeStateChange state)
@@ -186,14 +216,38 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             if (state == PlayModeStateChange.ExitingPlayMode)
                 ClearGeneratedImmediate();
         }
+
+        private void DelayedRegenerate()
+        {
+            regenerationScheduled = false;
+
+            if (this == null || !isActiveAndEnabled || Application.isPlaying)
+                return;
+
+            if (generatedRoot == null && transform.Find(generatedRootName) == null)
+                return;
+
+            Regenerate();
+        }
 #endif
 
-        private static readonly int MainTexId = Shader.PropertyToID("_MainTex");
-        private static readonly int ColorId = Shader.PropertyToID("_Color");
-        private static readonly int BreathingEnabledId = Shader.PropertyToID("_BreathingEnabled");
-        private static readonly int BreathingIntensityId = Shader.PropertyToID("_BreathingIntensity");
-        private static readonly int BreathingSpeedId = Shader.PropertyToID("_BreathingSpeed");
-        private static readonly int BreathingDirectionId = Shader.PropertyToID("_BreathingDirection");
+        private static readonly int MainTexId =
+            Shader.PropertyToID("_MainTex");
+
+        private static readonly int ColorId =
+            Shader.PropertyToID("_Color");
+
+        private static readonly int BreathingEnabledId =
+            Shader.PropertyToID("_BreathingEnabled");
+
+        private static readonly int BreathingIntensityId =
+            Shader.PropertyToID("_BreathingIntensity");
+
+        private static readonly int BreathingSpeedId =
+            Shader.PropertyToID("_BreathingSpeed");
+
+        private static readonly int BreathingDirectionId =
+            Shader.PropertyToID("_BreathingDirection");
 
         private void OnEnable()
         {
@@ -206,22 +260,60 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
         private void OnValidate()
         {
-            if (chunks == null)
-                return;
+            chunkSize = Mathf.Max(0.25f, chunkSize);
+            cullingBoundsPadding = Mathf.Max(0f, cullingBoundsPadding);
+            instanceCount = Mathf.Max(0, instanceCount);
 
+#if UNITY_EDITOR
+            // Only schedule a rebuild when a generation parameter changes.
+            // This prevents unrelated Inspector changes from rebuilding meshes.
+            if (!Application.isPlaying &&
+                !isGenerating &&
+                (generatedRoot != null || transform.Find(generatedRootName) != null) &&
+                (
+                    !Mathf.Approximately(chunkSize, generatedChunkSize) ||
+                    instanceCount != generatedInstanceCount ||
+                    seed != generatedSeed
+                ))
+            {
+                if (!regenerationScheduled)
+                {
+                    regenerationScheduled = true;
+                    EditorApplication.delayCall += DelayedRegenerate;
+                }
+            }
+#endif
+
+            UpdateAllChunkProperties();
+        }
+
+        private void UpdateAllChunkProperties()
+        {
             for (int i = 0; i < chunks.Count; i++)
             {
                 CrowdChunk chunk = chunks[i];
+
                 if (chunk == null || chunk.renderer == null)
                     continue;
 
                 MaterialPropertyBlock block = new MaterialPropertyBlock();
+
                 chunk.renderer.GetPropertyBlock(block);
+
                 block.SetFloat(BreathingEnabledId, breathingEnabled ? 1f : 0f);
                 block.SetFloat(BreathingIntensityId, breathingIntensity);
                 block.SetFloat(BreathingSpeedId, breathingSpeed);
-                block.SetVector(BreathingDirectionId, new Vector4(
-                    breathingDirection.x, breathingDirection.y, breathingDirection.z, 0f));
+
+                block.SetVector(
+                    BreathingDirectionId,
+                    new Vector4(
+                        breathingDirection.x,
+                        breathingDirection.y,
+                        breathingDirection.z,
+                        0f
+                    )
+                );
+
                 chunk.renderer.SetPropertyBlock(block);
             }
         }
@@ -231,8 +323,6 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 #if UNITY_EDITOR
             OnDisableEditorCleanup();
 #endif
-            // OnDisable can run while Unity is still transitioning out of Play Mode.
-            // Always clear generated objects; use immediate destruction in the Editor.
             ClearGeneratedImmediate();
         }
 
@@ -250,17 +340,21 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                 return;
 
             Camera cam = targetCamera != null ? targetCamera : Camera.main;
-            Vector3 cameraPosition = cam != null ? cam.transform.position : transform.position;
 
-            // Edit Mode is a preview mode: never hide generated chunks there.
-            // Frustum and distance culling are runtime-only optimizations.
+            Vector3 cameraPosition =
+                cam != null ? cam.transform.position : transform.position;
+
             bool runtimeCulling = Application.isPlaying;
-            bool canFrustumCull = runtimeCulling && frustumCulling && cam != null;
+
+            bool canFrustumCull =
+                runtimeCulling && frustumCulling && cam != null;
+
             if (canFrustumCull)
                 GeometryUtility.CalculateFrustumPlanes(cam, frustumPlanes);
 
             Vector3 rightWorld;
             Vector3 upWorld;
+
             GetBillboardAxes(cam, out rightWorld, out upWorld);
 
             Vector3 rightLocal = transform.InverseTransformVector(rightWorld);
@@ -269,23 +363,37 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             for (int i = 0; i < chunks.Count; i++)
             {
                 CrowdChunk chunk = chunks[i];
-                Bounds worldBounds = TransformBounds(transform.localToWorldMatrix, chunk.localBounds);
+
+                if (chunk == null || chunk.renderer == null || chunk.mesh == null)
+                    continue;
+
+                Bounds worldBounds = TransformBounds(
+                    transform.localToWorldMatrix,
+                    chunk.localBounds
+                );
 
                 bool visible = true;
 
                 if (canFrustumCull)
-                    visible = GeometryUtility.TestPlanesAABB(frustumPlanes, worldBounds);
+                {
+                    visible = GeometryUtility.TestPlanesAABB(
+                        frustumPlanes,
+                        worldBounds
+                    );
+                }
 
                 if (runtimeCulling && visible && maxVisibleDistance > 0f)
                 {
-                    float distanceSqr = (worldBounds.ClosestPoint(cameraPosition) - cameraPosition).sqrMagnitude;
+                    float distanceSqr = (
+                        worldBounds.ClosestPoint(cameraPosition) - cameraPosition
+                    ).sqrMagnitude;
+
                     visible = distanceSqr <= maxVisibleDistance * maxVisibleDistance;
                 }
 
-                // Keep every generated renderer enabled in Edit Mode so the
-                // complete crowd remains visible while arranging the scene.
                 bool shouldEnableRenderer = !runtimeCulling || visible;
-                if (chunk.renderer != null && chunk.renderer.enabled != shouldEnableRenderer)
+
+                if (chunk.renderer.enabled != shouldEnableRenderer)
                     chunk.renderer.enabled = shouldEnableRenderer;
 
                 if (!visible)
@@ -294,9 +402,8 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                     continue;
                 }
 
-                // Billboard orientation changes only when required. Breathing
-                // still animates visible chunks, never off-screen chunks.
                 UpdateChunkVertices(chunk, rightLocal, upLocal);
+
                 chunk.wasVisible = true;
             }
         }
@@ -324,65 +431,100 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
             Matrix4x4 previousMatrix = Gizmos.matrix;
             Color previousColor = Gizmos.color;
-            Gizmos.matrix = Matrix4x4.identity;
+
+            // Draw directly in generator local space.
+            // This also correctly handles rotated and scaled generators.
+            Gizmos.matrix = transform.localToWorldMatrix;
 
             for (int i = 0; i < chunks.Count; i++)
             {
                 CrowdChunk chunk = chunks[i];
+
                 if (chunk == null)
                     continue;
 
-                Bounds worldBounds = TransformBounds(transform.localToWorldMatrix, chunk.localBounds);
                 bool visible = !Application.isPlaying || chunk.wasVisible;
-                Gizmos.color = visible ? visibleChunkColor : hiddenChunkColor;
-                Gizmos.DrawWireCube(worldBounds.center, worldBounds.size);
+
+                if (drawCellBounds)
+                {
+                    Gizmos.color = visible
+                        ? visibleChunkColor
+                        : hiddenChunkColor;
+
+                    Gizmos.DrawWireCube(
+                        chunk.cellBounds.center,
+                        chunk.cellBounds.size
+                    );
+                }
+
+                if (drawGeometryBounds)
+                {
+                    Gizmos.color = geometryBoundsColor;
+
+                    Gizmos.DrawWireCube(
+                        chunk.localBounds.center,
+                        chunk.localBounds.size
+                    );
+                }
 
                 Gizmos.color = chunkCenterColor;
-                Gizmos.DrawSphere(worldBounds.center, 0.06f);
+
+                Gizmos.DrawSphere(
+                    chunk.cellBounds.center,
+                    0.06f
+                );
             }
 
             Gizmos.matrix = previousMatrix;
             Gizmos.color = previousColor;
         }
 
-        /// <summary>
-        /// Controls the Sprite3D outline on every generated chunk.
-        /// All sprites inside a combined chunk share the same outline state.
-        /// </summary>
         public void SetCrowdOutlineEnabled(bool enabled)
         {
             crowdOutlineEnabled = enabled;
+
             for (int i = 0; i < chunks.Count; i++)
             {
                 CrowdChunk chunk = chunks[i];
+
                 if (chunk == null || chunk.renderer == null)
                     continue;
 
-                Sprite3DOutlineToggle toggle = chunk.renderer.GetComponent<Sprite3DOutlineToggle>();
+                Sprite3DOutlineToggle toggle =
+                    chunk.renderer.GetComponent<Sprite3DOutlineToggle>();
+
                 if (toggle != null)
                     toggle.SetOutlineEnabled(enabled);
             }
         }
 
         public void EnableCrowdOutline() => SetCrowdOutlineEnabled(true);
+
         public void DisableCrowdOutline() => SetCrowdOutlineEnabled(false);
 
         public void SetCrowdAffectOtherOutlines(bool enabled)
         {
             crowdAffectOtherOutlines = enabled;
+
             for (int i = 0; i < chunks.Count; i++)
             {
                 CrowdChunk chunk = chunks[i];
+
                 if (chunk == null || chunk.renderer == null)
                     continue;
 
-                Sprite3DOutlineToggle toggle = chunk.renderer.GetComponent<Sprite3DOutlineToggle>();
+                Sprite3DOutlineToggle toggle =
+                    chunk.renderer.GetComponent<Sprite3DOutlineToggle>();
+
                 if (toggle != null)
                     toggle.SetAffectOtherOutlines(enabled);
             }
         }
 
-        private void GetBillboardAxes(Camera cam, out Vector3 right, out Vector3 up)
+        private void GetBillboardAxes(
+            Camera cam,
+            out Vector3 right,
+            out Vector3 up)
         {
             if (!billboard || cam == null)
             {
@@ -399,9 +541,12 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             }
 
             Vector3 forward = cam.transform.forward;
-            Vector3 referenceUp = useWorldUpWhenNoCameraRoll ? Vector3.up : transform.up;
+
+            Vector3 referenceUp =
+                useWorldUpWhenNoCameraRoll ? Vector3.up : transform.up;
 
             right = Vector3.Cross(referenceUp, forward);
+
             if (right.sqrMagnitude < 0.000001f)
                 right = cam.transform.right;
             else
@@ -421,13 +566,14 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             {
                 SpriteInstance instance = chunk.instances[i];
 
-                // Geometry stays at its rest size. Sprite3D applies the breathing
-                // in the material, using this sprite's pivot and random phase.
                 float halfWidth = instance.halfSize.x;
                 float height = instance.halfSize.y;
 
-                Vector3 left = instance.basePosition - right * halfWidth;
-                Vector3 rightBase = instance.basePosition + right * halfWidth;
+                Vector3 left =
+                    instance.basePosition - right * halfWidth;
+
+                Vector3 rightBase =
+                    instance.basePosition + right * halfWidth;
 
                 chunk.vertices[vertex++] = left;
                 chunk.vertices[vertex++] = left + up * height;
@@ -435,7 +581,6 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                 chunk.vertices[vertex++] = rightBase;
             }
 
-            // Reuse the preallocated array; no per-frame mesh or vertex arrays.
             chunk.mesh.SetVertices(chunk.vertices);
         }
 
@@ -446,11 +591,13 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                 return;
 
             isGenerating = true;
+
             try
             {
                 ClearGeneratedInternal();
 
                 Mesh surface = GetComponent<MeshFilter>().sharedMesh;
+
                 if (surface == null || instanceCount <= 0 || !HasValidVariant())
                     return;
 
@@ -458,50 +605,82 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                 {
                     Debug.LogWarning(
                         "[SpriteCrowdGenerator] The source mesh contains no valid triangle surface.",
-                        this);
+                        this
+                    );
+
                     return;
                 }
 
                 generatedRoot = new GameObject(generatedRootName).transform;
+
                 generatedRoot.gameObject.hideFlags = HideFlags.DontSaveInEditor;
+
                 generatedRoot.SetParent(transform, false);
                 generatedRoot.localPosition = Vector3.zero;
                 generatedRoot.localRotation = Quaternion.identity;
                 generatedRoot.localScale = Vector3.one;
+
                 generatedRoot.gameObject.layer = gameObject.layer;
 
                 System.Random random = new System.Random(seed);
+
+                float safeChunkSize = Mathf.Max(0.25f, chunkSize);
 
                 for (int i = 0; i < instanceCount; i++)
                 {
                     Vector3 localPosition;
                     Vector3 worldNormal;
-                    SampleSurface(random, out localPosition, out worldNormal);
+
+                    SampleSurface(
+                        random,
+                        out localPosition,
+                        out worldNormal
+                    );
 
                     int variantIndex = PickSpriteIndex(random);
+
                     if (variantIndex < 0)
                         continue;
 
                     SpriteVariant variant = sprites[variantIndex];
+
                     float scale = PickScale(random);
-                    float pixelsPerUnit = Mathf.Max(0.0001f, variant.sprite.pixelsPerUnit);
-                    float width = variant.sprite.rect.width / pixelsPerUnit * scale;
-                    float height = variant.sprite.rect.height / pixelsPerUnit * scale;
 
-                    Vector3 worldPosition = transform.TransformPoint(localPosition);
+                    float pixelsPerUnit =
+                        Mathf.Max(0.0001f, variant.sprite.pixelsPerUnit);
+
+                    float width =
+                        variant.sprite.rect.width / pixelsPerUnit * scale;
+
+                    float height =
+                        variant.sprite.rect.height / pixelsPerUnit * scale;
+
+                    Vector3 worldPosition =
+                        transform.TransformPoint(localPosition);
+
                     worldPosition += worldNormal * surfaceOffset;
-                    localPosition = transform.InverseTransformPoint(worldPosition);
 
+                    localPosition =
+                        transform.InverseTransformPoint(worldPosition);
+
+                    // Spatial partitioning in generator-local coordinates.
+                    // Each cell has exactly chunkSize units per local axis.
                     Vector3Int cell = new Vector3Int(
-                        Mathf.FloorToInt(localPosition.x / chunkSize),
-                        Mathf.FloorToInt(localPosition.y / chunkSize),
-                        Mathf.FloorToInt(localPosition.z / chunkSize)
+                        Mathf.FloorToInt(localPosition.x / safeChunkSize),
+                        Mathf.FloorToInt(localPosition.y / safeChunkSize),
+                        Mathf.FloorToInt(localPosition.z / safeChunkSize)
                     );
 
-                    ChunkKey key = new ChunkKey { variant = variantIndex, cell = cell };
+                    ChunkKey key = new ChunkKey
+                    {
+                        variant = variantIndex,
+                        cell = cell
+                    };
+
                     if (!chunkLookup.TryGetValue(key, out CrowdChunk chunk))
                     {
-                        chunk = CreateChunk(variantIndex);
+                        chunk = CreateChunk(variantIndex, cell, safeChunkSize);
+
                         chunkLookup.Add(key, chunk);
                         chunks.Add(chunk);
                     }
@@ -511,6 +690,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                         basePosition = localPosition,
                         halfSize = new Vector2(width * 0.5f, height),
                         tint = PickColor(random),
+
                         phase = randomizeBreathingPhase
                             ? (float)random.NextDouble() * Mathf.PI * 2f
                             : 0f
@@ -519,6 +699,22 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
                 for (int i = 0; i < chunks.Count; i++)
                     BuildChunkMesh(chunks[i]);
+
+                generatedChunkSize = chunkSize;
+                generatedInstanceCount = instanceCount;
+                generatedSeed = seed;
+
+                Debug.Log(
+                    "[SpriteCrowdGenerator] Generation complete.\n" +
+                    "Instances: " + GetGeneratedInstanceCount() + "\n" +
+                    "Chunks: " + chunks.Count + "\n" +
+                    "Chunk Size: " + safeChunkSize + "\n" +
+                    "Average instances/chunk: " +
+                    (chunks.Count > 0
+                        ? (GetGeneratedInstanceCount() / (float)chunks.Count).ToString("F1")
+                        : "0"),
+                    this
+                );
             }
             finally
             {
@@ -528,151 +724,89 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             }
         }
 
-        private bool BuildSurfaceTriangleCache(Mesh mesh)
-        {
-            // In player builds this only fails when the model importer has
-            // Read/Write disabled; the Editor always allows CPU access.
-            if (!mesh.isReadable)
-            {
-                Debug.LogError(
-                    "[SpriteCrowdGenerator] Source mesh '" + mesh.name +
-                    "' is not CPU-readable (Read/Write is disabled in the model importer). " +
-                    "Enable Read/Write on the source asset, or bake a surface cache in the Editor.",
-                    this);
-                return false;
-            }
-
-            Vector3[] vertices = mesh.vertices;
-            List<SurfaceTriangle> triangles = new List<SurfaceTriangle>(mesh.triangles.Length / 3);
-            totalSurfaceArea = 0f;
-
-            for (int subMesh = 0; subMesh < mesh.subMeshCount; subMesh++)
-            {
-                if (mesh.GetTopology(subMesh) != MeshTopology.Triangles)
-                    continue;
-
-                int[] indices = mesh.GetIndices(subMesh);
-                for (int i = 0; i + 2 < indices.Length; i += 3)
-                {
-                    int ia = indices[i];
-                    int ib = indices[i + 1];
-                    int ic = indices[i + 2];
-
-                    if (ia >= vertices.Length || ib >= vertices.Length || ic >= vertices.Length)
-                        continue;
-
-                    Vector3 a = vertices[ia];
-                    Vector3 b = vertices[ib];
-                    Vector3 c = vertices[ic];
-
-                    Vector3 worldA = transform.TransformPoint(a);
-                    Vector3 worldB = transform.TransformPoint(b);
-                    Vector3 worldC = transform.TransformPoint(c);
-                    Vector3 cross = Vector3.Cross(worldB - worldA, worldC - worldA);
-                    float area = cross.magnitude * 0.5f;
-
-                    if (area <= 0.000001f)
-                        continue;
-
-                    totalSurfaceArea += area;
-                    triangles.Add(new SurfaceTriangle
-                    {
-                        a = a,
-                        b = b,
-                        c = c,
-                        // Store a local-space normal; SampleSurface converts it
-                        // with the inverse-transpose for non-uniform transforms.
-                        normal = Vector3.Cross(b - a, c - a).normalized,
-                        cumulativeArea = totalSurfaceArea
-                    });
-                }
-            }
-
-            surfaceTriangles = triangles.ToArray();
-            return surfaceTriangles.Length > 0 && totalSurfaceArea > 0f;
-        }
-
-        private void SampleSurface(
-            System.Random random,
-            out Vector3 localPosition,
-            out Vector3 worldNormal)
-        {
-            float sample = (float)random.NextDouble() * totalSurfaceArea;
-
-            int low = 0;
-            int high = surfaceTriangles.Length - 1;
-            while (low < high)
-            {
-                int middle = (low + high) >> 1;
-                if (sample <= surfaceTriangles[middle].cumulativeArea)
-                    high = middle;
-                else
-                    low = middle + 1;
-            }
-
-            SurfaceTriangle triangle = surfaceTriangles[low];
-
-            // Square-root barycentric sampling is uniform over triangle area.
-            float root = Mathf.Sqrt((float)random.NextDouble());
-            float v = (float)random.NextDouble();
-            float wa = 1f - root;
-            float wb = root * (1f - v);
-            float wc = root * v;
-
-            localPosition =
-                triangle.a * wa +
-                triangle.b * wb +
-                triangle.c * wc;
-
-            // Convert the triangle normal correctly when the source transform
-            // contains non-uniform scale.
-            worldNormal = transform.localToWorldMatrix.inverse.transpose
-                .MultiplyVector(triangle.normal).normalized;
-        }
-
-        private CrowdChunk CreateChunk(int variantIndex)
+        private CrowdChunk CreateChunk(
+            int variantIndex,
+            Vector3Int cell,
+            float cellSize)
         {
             SpriteVariant variant = sprites[variantIndex];
 
             GameObject go = new GameObject(
-                "Crowd_" + variant.name + "_" + chunks.Count.ToString("D3"));
+                "Crowd_" + variant.name + "_" +
+                cell.x + "_" + cell.y + "_" + cell.z
+            );
+
             go.layer = gameObject.layer;
             go.hideFlags = HideFlags.DontSaveInEditor;
+
             go.transform.SetParent(generatedRoot, false);
             go.transform.localPosition = Vector3.zero;
             go.transform.localRotation = Quaternion.identity;
             go.transform.localScale = Vector3.one;
 
-            MeshFilter filter = go.AddComponent<MeshFilter>();
+            go.AddComponent<MeshFilter>();
+
             MeshRenderer renderer = go.AddComponent<MeshRenderer>();
+
             renderer.sharedMaterial = variant.material;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
 
             MaterialPropertyBlock block = new MaterialPropertyBlock();
+
             block.SetTexture(MainTexId, variant.sprite.texture);
             block.SetColor(ColorId, Color.white);
-            block.SetFloat(BreathingEnabledId, breathingEnabled ? 1f : 0f);
+
+            block.SetFloat(
+                BreathingEnabledId,
+                breathingEnabled ? 1f : 0f
+            );
+
             block.SetFloat(BreathingIntensityId, breathingIntensity);
             block.SetFloat(BreathingSpeedId, breathingSpeed);
-            block.SetVector(BreathingDirectionId, new Vector4(
-                breathingDirection.x, breathingDirection.y, breathingDirection.z, 0f));
+
+            block.SetVector(
+                BreathingDirectionId,
+                new Vector4(
+                    breathingDirection.x,
+                    breathingDirection.y,
+                    breathingDirection.z,
+                    0f
+                )
+            );
+
             renderer.SetPropertyBlock(block);
 
-            // One combined renderer per chunk: this toggle affects every sprite in it.
-            Sprite3DOutlineToggle outlineToggle = go.AddComponent<Sprite3DOutlineToggle>();
+            Sprite3DOutlineToggle outlineToggle =
+                go.AddComponent<Sprite3DOutlineToggle>();
+
             outlineToggle.SetAffectOtherOutlines(crowdAffectOtherOutlines);
             outlineToggle.SetOutlineEnabled(crowdOutlineEnabled);
+
+            Vector3 cellMin = new Vector3(
+                cell.x * cellSize,
+                cell.y * cellSize,
+                cell.z * cellSize
+            );
+
+            Bounds cellBounds = new Bounds(
+                cellMin + Vector3.one * (cellSize * 0.5f),
+                Vector3.one * cellSize
+            );
 
             return new CrowdChunk
             {
                 variantIndex = variantIndex,
+                cell = cell,
+                cellBounds = cellBounds,
+
                 mesh = new Mesh
                 {
                     name = go.name + "_Mesh",
                     indexFormat = IndexFormat.UInt32,
                     hideFlags = HideFlags.DontSaveInEditor
                 },
+
                 renderer = renderer
             };
         }
@@ -681,13 +815,18 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
         {
             int count = chunk.instances.Count;
             int vertexCount = count * 4;
+
             Vector3[] vertices = new Vector3[vertexCount];
             Vector2[] uvs = new Vector2[vertexCount];
-            List<Vector4> breathingData = new List<Vector4>(vertexCount);
+
+            List<Vector4> breathingData =
+                new List<Vector4>(vertexCount);
+
             Color[] vertexColors = new Color[vertexCount];
             int[] indices = new int[count * 6];
 
             Sprite sprite = sprites[chunk.variantIndex].sprite;
+
             Rect rect = sprite.textureRect;
             Texture texture = sprite.texture;
 
@@ -696,15 +835,17 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             float v0 = rect.yMin / texture.height;
             float v1 = rect.yMax / texture.height;
 
-            Bounds localBounds = new Bounds(chunk.instances[0].basePosition, Vector3.zero);
+            Bounds localBounds =
+                new Bounds(chunk.instances[0].basePosition, Vector3.zero);
 
             for (int i = 0; i < count; i++)
             {
                 int v = i * 4;
                 int t = i * 6;
+
                 SpriteInstance instance = chunk.instances[i];
 
-                // Seed the quad; LateUpdate will orient it to the active camera.
+                // LateUpdate will orient the quad toward the active camera.
                 vertices[v] = instance.basePosition;
                 vertices[v + 1] = instance.basePosition;
                 vertices[v + 2] = instance.basePosition;
@@ -724,7 +865,9 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                     instance.basePosition.x,
                     instance.basePosition.y,
                     instance.basePosition.z,
-                    instance.phase);
+                    instance.phase
+                );
+
                 breathingData.Add(spriteBreathingData);
                 breathingData.Add(spriteBreathingData);
                 breathingData.Add(spriteBreathingData);
@@ -733,12 +876,12 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                 indices[t] = v;
                 indices[t + 1] = v + 1;
                 indices[t + 2] = v + 2;
+
                 indices[t + 3] = v;
                 indices[t + 4] = v + 2;
                 indices[t + 5] = v + 3;
 
-                // A sphere around the planting point is conservative for every
-                // billboard orientation, including camera roll and side views.
+                // Conservative sphere around the planting point.
                 float radius = Mathf.Sqrt(
                     instance.halfSize.x * instance.halfSize.x +
                     instance.halfSize.y * instance.halfSize.y
@@ -747,45 +890,193 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                 float maxBreathingAxis = Mathf.Max(
                     Mathf.Abs(breathingDirection.x),
                     Mathf.Abs(breathingDirection.y),
-                    Mathf.Abs(breathingDirection.z));
+                    Mathf.Abs(breathingDirection.z)
+                );
+
                 float breathingExpansion = breathingEnabled
                     ? radius * breathingIntensity * maxBreathingAxis
                     : 0f;
+
                 radius += breathingExpansion + cullingBoundsPadding;
 
                 Bounds spriteBounds = new Bounds(
                     instance.basePosition,
                     Vector3.one * (radius * 2f)
                 );
+
                 localBounds.Encapsulate(spriteBounds);
             }
 
-            localBounds.Expand(cullingBoundsPadding * 2f);
             chunk.localBounds = localBounds;
             chunk.vertices = vertices;
 
             chunk.mesh.Clear();
             chunk.mesh.indexFormat = IndexFormat.UInt32;
+
             chunk.mesh.vertices = vertices;
             chunk.mesh.uv = uvs;
             chunk.mesh.SetUVs(1, breathingData);
             chunk.mesh.colors = vertexColors;
-            chunk.mesh.SetIndices(indices, MeshTopology.Triangles, 0, false);
+
+            chunk.mesh.SetIndices(
+                indices,
+                MeshTopology.Triangles,
+                0,
+                false
+            );
+
             chunk.mesh.bounds = localBounds;
             chunk.mesh.MarkDynamic();
 
-            chunk.renderer.GetComponent<MeshFilter>().sharedMesh = chunk.mesh;
+            MeshFilter filter =
+                chunk.renderer.GetComponent<MeshFilter>();
+
+            filter.sharedMesh = chunk.mesh;
+
             chunk.renderer.localBounds = localBounds;
         }
 
-        private static Bounds TransformBounds(Matrix4x4 matrix, Bounds localBounds)
+        private bool BuildSurfaceTriangleCache(Mesh mesh)
         {
-            Vector3 center = matrix.MultiplyPoint3x4(localBounds.center);
+            if (!mesh.isReadable)
+            {
+                Debug.LogError(
+                    "[SpriteCrowdGenerator] Source mesh '" + mesh.name +
+                    "' is not CPU-readable (Read/Write is disabled in the model importer). " +
+                    "Enable Read/Write on the source asset.",
+                    this
+                );
+
+                return false;
+            }
+
+            Vector3[] vertices = mesh.vertices;
+
+            List<SurfaceTriangle> triangles =
+                new List<SurfaceTriangle>();
+
+            totalSurfaceArea = 0f;
+
+            for (int subMesh = 0; subMesh < mesh.subMeshCount; subMesh++)
+            {
+                if (mesh.GetTopology(subMesh) != MeshTopology.Triangles)
+                    continue;
+
+                int[] indices = mesh.GetIndices(subMesh);
+
+                for (int i = 0; i + 2 < indices.Length; i += 3)
+                {
+                    int ia = indices[i];
+                    int ib = indices[i + 1];
+                    int ic = indices[i + 2];
+
+                    if (ia >= vertices.Length ||
+                        ib >= vertices.Length ||
+                        ic >= vertices.Length)
+                        continue;
+
+                    Vector3 a = vertices[ia];
+                    Vector3 b = vertices[ib];
+                    Vector3 c = vertices[ic];
+
+                    Vector3 worldA = transform.TransformPoint(a);
+                    Vector3 worldB = transform.TransformPoint(b);
+                    Vector3 worldC = transform.TransformPoint(c);
+
+                    Vector3 cross = Vector3.Cross(
+                        worldB - worldA,
+                        worldC - worldA
+                    );
+
+                    float area = cross.magnitude * 0.5f;
+
+                    if (area <= 0.000001f)
+                        continue;
+
+                    totalSurfaceArea += area;
+
+                    triangles.Add(new SurfaceTriangle
+                    {
+                        a = a,
+                        b = b,
+                        c = c,
+
+                        normal = Vector3.Cross(
+                            b - a,
+                            c - a
+                        ).normalized,
+
+                        cumulativeArea = totalSurfaceArea
+                    });
+                }
+            }
+
+            surfaceTriangles = triangles.ToArray();
+
+            return surfaceTriangles.Length > 0 &&
+                   totalSurfaceArea > 0f;
+        }
+
+        private void SampleSurface(
+            System.Random random,
+            out Vector3 localPosition,
+            out Vector3 worldNormal)
+        {
+            float sample =
+                (float)random.NextDouble() * totalSurfaceArea;
+
+            int low = 0;
+            int high = surfaceTriangles.Length - 1;
+
+            while (low < high)
+            {
+                int middle = (low + high) >> 1;
+
+                if (sample <= surfaceTriangles[middle].cumulativeArea)
+                    high = middle;
+                else
+                    low = middle + 1;
+            }
+
+            SurfaceTriangle triangle = surfaceTriangles[low];
+
+            float root = Mathf.Sqrt((float)random.NextDouble());
+            float v = (float)random.NextDouble();
+
+            float wa = 1f - root;
+            float wb = root * (1f - v);
+            float wc = root * v;
+
+            localPosition =
+                triangle.a * wa +
+                triangle.b * wb +
+                triangle.c * wc;
+
+            worldNormal = transform.localToWorldMatrix.inverse.transpose
+                .MultiplyVector(triangle.normal)
+                .normalized;
+        }
+
+        private static Bounds TransformBounds(
+            Matrix4x4 matrix,
+            Bounds localBounds)
+        {
+            Vector3 center =
+                matrix.MultiplyPoint3x4(localBounds.center);
+
             Vector3 extents = localBounds.extents;
 
-            Vector3 axisX = matrix.MultiplyVector(new Vector3(extents.x, 0f, 0f));
-            Vector3 axisY = matrix.MultiplyVector(new Vector3(0f, extents.y, 0f));
-            Vector3 axisZ = matrix.MultiplyVector(new Vector3(0f, 0f, extents.z));
+            Vector3 axisX = matrix.MultiplyVector(
+                new Vector3(extents.x, 0f, 0f)
+            );
+
+            Vector3 axisY = matrix.MultiplyVector(
+                new Vector3(0f, extents.y, 0f)
+            );
+
+            Vector3 axisZ = matrix.MultiplyVector(
+                new Vector3(0f, 0f, extents.z)
+            );
 
             Vector3 worldExtents = new Vector3(
                 Mathf.Abs(axisX.x) + Mathf.Abs(axisY.x) + Mathf.Abs(axisZ.x),
@@ -798,11 +1089,17 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
         private bool HasValidVariant()
         {
+            if (sprites == null)
+                return false;
+
             for (int i = 0; i < sprites.Count; i++)
             {
                 SpriteVariant entry = sprites[i];
-                if (entry != null && entry.sprite != null &&
-                    entry.material != null && entry.weight > 0f)
+
+                if (entry != null &&
+                    entry.sprite != null &&
+                    entry.material != null &&
+                    entry.weight > 0f)
                     return true;
             }
 
@@ -816,8 +1113,13 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             for (int i = 0; i < sprites.Count; i++)
             {
                 SpriteVariant entry = sprites[i];
-                if (entry != null && entry.sprite != null && entry.material != null)
+
+                if (entry != null &&
+                    entry.sprite != null &&
+                    entry.material != null)
+                {
                     total += Mathf.Max(0f, entry.weight);
+                }
             }
 
             if (total <= 0f)
@@ -828,10 +1130,14 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             for (int i = 0; i < sprites.Count; i++)
             {
                 SpriteVariant entry = sprites[i];
-                if (entry == null || entry.sprite == null || entry.material == null)
+
+                if (entry == null ||
+                    entry.sprite == null ||
+                    entry.material == null)
                     continue;
 
                 value -= Mathf.Max(0f, entry.weight);
+
                 if (value <= 0f)
                     return i;
             }
@@ -845,12 +1151,25 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                 return 1f;
 
             ScaleVariation entry = scales[random.Next(scales.Count)];
+
             if (entry == null)
                 return 1f;
 
-            float min = Mathf.Max(0.001f, Mathf.Min(entry.min, entry.max));
-            float max = Mathf.Max(min, Mathf.Max(entry.min, entry.max));
-            return Mathf.Lerp(min, max, (float)random.NextDouble());
+            float min = Mathf.Max(
+                0.001f,
+                Mathf.Min(entry.min, entry.max)
+            );
+
+            float max = Mathf.Max(
+                min,
+                Mathf.Max(entry.min, entry.max)
+            );
+
+            return Mathf.Lerp(
+                min,
+                max,
+                (float)random.NextDouble()
+            );
         }
 
         private Color PickColor(System.Random random)
@@ -859,26 +1178,50 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                 return Color.white;
 
             float total = 0f;
+
             for (int i = 0; i < colors.Count; i++)
+            {
                 if (colors[i] != null)
                     total += Mathf.Max(0f, colors[i].weight);
+            }
 
             if (total <= 0f)
                 return Color.white;
 
             float value = (float)random.NextDouble() * total;
+
             for (int i = 0; i < colors.Count; i++)
             {
                 ColorVariation entry = colors[i];
+
                 if (entry == null)
                     continue;
 
                 value -= Mathf.Max(0f, entry.weight);
+
                 if (value <= 0f)
                     return entry.color;
             }
 
             return Color.white;
+        }
+
+        public int GetChunkCount()
+        {
+            return chunks.Count;
+        }
+
+        public int GetGeneratedInstanceCount()
+        {
+            int total = 0;
+
+            for (int i = 0; i < chunks.Count; i++)
+            {
+                if (chunks[i] != null)
+                    total += chunks[i].instances.Count;
+            }
+
+            return total;
         }
 
         [ContextMenu("Clear Generated Crowd")]
@@ -888,6 +1231,10 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                 return;
 
             ClearGeneratedInternal();
+
+            generatedChunkSize = -1f;
+            generatedInstanceCount = -1;
+            generatedSeed = int.MinValue;
         }
 
         private void ClearGeneratedInternal()
@@ -898,14 +1245,19 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
         private void ClearGeneratedImmediate()
         {
             ClearGeneratedObjects(true);
+
+            generatedChunkSize = -1f;
+            generatedInstanceCount = -1;
+            generatedSeed = int.MinValue;
         }
 
         private void ClearGeneratedObjects(bool immediate)
         {
-            // Recover the root after a domain reload or if the cached Transform was lost.
+            // Recover the root after a domain reload.
             if (generatedRoot == null)
             {
                 Transform existing = transform.Find(generatedRootName);
+
                 if (existing != null)
                     generatedRoot = existing;
             }
@@ -913,13 +1265,14 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             for (int i = 0; i < chunks.Count; i++)
             {
                 CrowdChunk chunk = chunks[i];
-                if (chunk != null && chunk.mesh != null)
-                {
-                    if (immediate)
-                        DestroyImmediate(chunk.mesh);
-                    else
-                        Destroy(chunk.mesh);
-                }
+
+                if (chunk == null || chunk.mesh == null)
+                    continue;
+
+                if (immediate)
+                    DestroyImmediate(chunk.mesh);
+                else
+                    Destroy(chunk.mesh);
             }
 
             chunks.Clear();
