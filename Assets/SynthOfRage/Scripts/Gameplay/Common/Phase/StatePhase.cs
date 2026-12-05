@@ -48,6 +48,9 @@ namespace SynthOfRage.Scripts.Gameplay.Common.Phase
 
         public EPhaseType GetCurrentPhase(int currentFrame)
         {
+            if (Phases == null)
+                return EPhaseType.None;
+
             foreach (KeyValuePair<EPhaseType, FrameInterval> entry in Phases)
             {
                 if (currentFrame >= entry.Value.Start && currentFrame <= entry.Value.End)

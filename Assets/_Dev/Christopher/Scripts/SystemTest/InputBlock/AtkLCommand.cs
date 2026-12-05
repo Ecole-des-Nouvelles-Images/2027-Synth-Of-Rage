@@ -3,13 +3,13 @@ using UnityEngine;
 
 namespace _Dev.Christopher.Scripts.SystemTest.InputBlock
 {
-    public class AtkLCommand : ICommand
+    /*public class AtkLCommand : ICommand
     {
         private static readonly int LightAttack01 = Animator.StringToHash("LightAttack01");
         private static readonly int LightAttack02 = Animator.StringToHash("LightAttack02");
         private static readonly int LightAttack03 = Animator.StringToHash("LightAttack03");
         private static readonly int LightAttack04 = Animator.StringToHash("LightAttack04");
-        
+
         public CustomEnumLib.Priority Priority { get; } = CustomEnumLib.Priority.MinorHigh;
         private int _comboCounter;
 
@@ -17,7 +17,7 @@ namespace _Dev.Christopher.Scripts.SystemTest.InputBlock
         {
             _comboCounter = comboCounter;
         }
-        
+
         public void Execute()
         {
             switch (_comboCounter)
@@ -39,5 +39,5 @@ namespace _Dev.Christopher.Scripts.SystemTest.InputBlock
                     return;
             }
         }
-    }
+    }*/
 }

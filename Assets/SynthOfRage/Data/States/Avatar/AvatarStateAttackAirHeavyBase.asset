@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 636567660b864df8bbb49300133f70ea, type: 3}
   m_Name: AvatarStateAttackAirHeavyBase
   m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.Gameplay.SO.States.AttackMeleeStateSO
-  _isBlankState: 0
-  _statePhases:
+  BlankState: 0
+  StatePhases:
     _sequence:
     - key: 1
       value:
@@ -22,11 +22,24 @@ MonoBehaviour:
     - key: 2
       value:
         Start: 2
-        End: 4
-  _isCancellable: 0
-  _colliderMesh: {fileID: 0}
-  _colliderSize: {x: 0, y: 0, z: 0}
-  _colliderOffset: {x: 0, y: 0, z: 0}
-  _damage: 0
-  _hasRhythmEffects: 0
-  _boostedDamage: 0
+        End: 28
+    - key: 3
+      value:
+        Start: 29
+        End: 39
+    - key: 4
+      value:
+        Start: 40
+        End: 60
+  CanBeCancellable: 0
+  _damage: 20
+  _chainable: 0
+  _chain:
+    _entries: []
+  _routeable: 0
+  _route:
+    _variants: []
+    _fallback: {fileID: 0}
+  _hitboxMesh: {fileID: -5495902117074765545, guid: 4b7f8900f7bf201449374292ba6e6d3f, type: 3}
+  _hasRhythmEffects: 1
+  _rhythmDamageMultiplier: 1.2

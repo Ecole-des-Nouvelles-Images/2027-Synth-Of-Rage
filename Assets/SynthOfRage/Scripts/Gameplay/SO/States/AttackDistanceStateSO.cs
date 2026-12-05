@@ -4,13 +4,11 @@ using UnityEngine;
 namespace SynthOfRage.Scripts.Gameplay.SO.States
 {
     [CreateAssetMenu(fileName = "New Distance AttackState", menuName = "SO/States/Attack/Distance", order = 0)]
-    public class AttackDistanceStateSO : StateSO
+    public class AttackDistanceStateSO : AttackStateSO
     {
-        [Header("Base properties")]
+        [Header("Distance properties")]
         [SerializeField] private GameObject _projectile;
         public GameObject Projectile => _projectile;
-        [SerializeField] private float _damage;
-        public float Damage => _damage;
         [SerializeField] private float _lifeTime;
         public float LifeTime => _lifeTime;
 

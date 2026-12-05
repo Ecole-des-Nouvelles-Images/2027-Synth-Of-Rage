@@ -2,7 +2,7 @@ using SynthOfRage.Scripts.Utilities;
 
 namespace _Dev.Christopher.Scripts.SystemTest.InputBlock
 {
-    public class MoveCommand : ICommand
+    /*public class MoveCommand : ICommand
     {
         public CustomEnumLib.Priority Priority { get; } = CustomEnumLib.Priority.MinorLow;
 
@@ -11,5 +11,5 @@ namespace _Dev.Christopher.Scripts.SystemTest.InputBlock
         {
             throw new System.NotImplementedException();
         }
-    }
+    }*/
 }

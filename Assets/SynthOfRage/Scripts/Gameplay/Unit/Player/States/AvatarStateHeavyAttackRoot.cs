@@ -1,27 +1,18 @@
-using SynthOfRage.Scripts.Debug;
+using SynthOfRage.Scripts.Gameplay.Common.Data;
 using SynthOfRage.Scripts.Gameplay.Common.StateMachine;
+using SynthOfRage.Scripts.Gameplay.Common.StateMachine.States;
 using UnityEngine.Scripting;
 
 namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
 {
+    /// <summary>
+    /// Root state for heavy attacks: besides combo chaining (inherited from <see cref="ChainableState"/>),
+    /// resolves <see cref="SynthOfRage.Scripts.Gameplay.Common.InputCommands.InputCommand.OutputStateID"/> payloads through the <see cref="RouteTable"/> of its data asset
+    /// (see <see cref="RoutedState.ResolveOutput"/>).
+    /// </summary>
     [Preserve]
-    public class AvatarStateHeavyAttackRoot : BaseState
+    public class AvatarStateHeavyAttackRoot : RoutedState
     {
-        public AvatarStateHeavyAttackRoot(FSM context) : base(context) {}
-
-        public override void EnterState()
-        {
-            Log.Info($"{GetType().Name} - EnterState executed");
-        }
-
-        public override void UpdateState()
-        {
-            Log.Info($"{GetType().Name} - UpdateState executed");
-        }
-
-        public override void ExitState()
-        {
-            Log.Info($"{GetType().Name} - ExitState executed");
-        }
+        public AvatarStateHeavyAttackRoot(FSM context) : base(context) { }
     }
 }

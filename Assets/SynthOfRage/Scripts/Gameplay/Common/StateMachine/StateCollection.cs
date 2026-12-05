@@ -1,69 +1,67 @@
 using System;
 using System.Collections.Generic;
-using SynthOfRage.Scripts.Debug;
+
 using SynthOfRage.Scripts.Gameplay.Common.InputCommands;
+using SynthOfRage.Scripts.Gameplay.SO.States;
+using SynthOfRage.Scripts.Gameplay.Unit;
 
 namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
 {
     /// <summary>
-    /// <c>StateCollection</c> purpose is to generically encapsulate all states within a single object for all entities
-    /// sharing an <see cref="FSM"/> and requiring a <c>StateCollection</c>.
+    /// All states of a <see cref="UnitBase"/>'s <see cref="FSM"/>, indexed three ways:
+    /// <list type="bullet">
+    /// <item><see cref="_all"/>: every registered state instance, in registration order.</item>
+    /// <item><see cref="_byCommand"/>: only the states directly triggerable by a command (inspector entries whose Command != None).</item>
+    /// <item><see cref="_byData"/>: StateSO asset → state instance, used to resolve chained/routed target assets.</item>
+    /// </list>
     /// </summary>
+    /// <remarks>All lookups are Try-pattern (no exceptions).</remarks>
     public class StateCollection
     {
-        private readonly Dictionary<ECommandType, BaseState> _states;
+        private readonly List<BaseState> _all = new();
+        private readonly Dictionary<ECommandType, BaseState> _byCommand = new();
+        private readonly Dictionary<StateSO, BaseState> _byData = new();
 
-        /// <summary>Construct a <c>StateCollection</c> from an existing collection</summary>
-        /// <param name="existingCollection">An existing <see cref="Dictionary{TKey,TValue}"/>
-        /// where <c>TValue</c> is a <see cref="BaseState"/> mapped to a <see cref="ECommandType"/> <c>TKey</c>.</param>
-        public StateCollection(Dictionary<ECommandType, BaseState> existingCollection)
+        /// <summary>Every registered state instance, in registration order.</summary>
+        public IReadOnlyList<BaseState> All => _all;
+
+        /// <summary>Register a state instance. If it already carries <see cref="BaseState.StateData"/>, also index it by data asset.</summary>
+        public void Add(BaseState state)
         {
-            _states = existingCollection;
+            if (state == null) throw new ArgumentNullException(nameof(state));
+
+            _all.Add(state);
+            if (state.StateData != null)
+                _byData[state.StateData] = state;
         }
 
-        /// <summary>Construct a <c>StateCollection</c> manually.</summary>
-        /// <param name="mappingList">A list of (<see cref="ECommandType"/>, <see cref="BaseState"/>) pair.</param>
-        public StateCollection(List<(ECommandType cmdType, BaseState stateInstance)> mappingList)
+        /// <summary>Map a command to a state instance (directly triggerable).<br/>
+        /// Overwrites any previous mapping for the command.</summary>
+        public void MapCommand(ECommandType cmdType, BaseState state)
         {
-            _states = new Dictionary<ECommandType, BaseState>();
+            _byCommand[cmdType] = state ?? throw new ArgumentNullException(nameof(state));
+        }
 
-            foreach ((ECommandType cmdType, BaseState stateInstance) tuple in mappingList)
+        /// <summary>Get the state directly mapped to a command, if any.</summary>
+        public bool TryGet(ECommandType cmdType, out BaseState state) => _byCommand.TryGetValue(cmdType, out state);
+
+        /// <summary>Get the state instance bound to a data asset, if any (used for chained/routed targets).</summary>
+        public bool TryGetByData(StateSO data, out BaseState state) => _byData.TryGetValue(data, out state);
+
+        /// <summary>Find the first registered state of type <typeparamref name="TState"/>, if any.</summary>
+        public bool TryGet<TState>(out TState state) where TState : BaseState
+        {
+            foreach (BaseState candidate in _all)
             {
-                Add(tuple.cmdType, tuple.stateInstance);
-            }
-        }
-
-        public void Add(ECommandType cmdType, BaseState state)
-        {
-            _states[cmdType] = state ?? throw new ArgumentNullException(nameof(state));
-        }
-
-        public bool Remove(ECommandType cmdType) => _states.Remove(cmdType);
-
-        public bool Contains(ECommandType cmdType) => _states.ContainsKey(cmdType);
-
-        /// <summary>Get a <see cref="BaseState"/> instance mapped for a specific <see cref="ECommandType"/> in a <see cref="Unit"/>'s <see cref="StateCollection"/>.</summary>
-        /// <param name="cmdType">The type of the <see cref="InputCommand"/> to look for.</param>
-        /// <returns>The <see cref="BaseState"/> instance mapped to the <see cref="ECommandType"/>.</returns>
-        public BaseState GetByKey(ECommandType cmdType) => _states[cmdType];
-
-        /// <summary>Find a specific <see cref="BaseState"/> instance in the <see cref="StateCollection"/> of a <see cref="Unit"/>.</summary>
-        /// <typeparam name="TState">The type derived of the desired <see cref="BaseState"/> instance to get.</typeparam>
-        /// <returns>The instance of the desired state if registered by the <see cref="Unit"/> and present in its <see cref="StateCollection"/>.
-        ///  Generates an error and returns <c>null</c> otherwise.</returns>
-        /// <remarks>⚠️ Warning: more expensive than <see cref="GetByKey"/>.</remarks>
-        public BaseState GetByValue<TState>() where TState : BaseState
-        {
-            foreach (KeyValuePair<ECommandType, BaseState> pair in _states)
-            {
-                if (pair.Value.GetType() == typeof(TState))
-                    return pair.Value;
+                if (candidate is TState match)
+                {
+                    state = match;
+                    return true;
+                }
             }
 
-            Log.Error($"No {nameof(TState)} mapped in collection");
-            return null;
+            state = null;
+            return false;
         }
-
-        public bool TryGet(ECommandType cmdType, out BaseState state) => _states.TryGetValue(cmdType, out state);
     }
 }

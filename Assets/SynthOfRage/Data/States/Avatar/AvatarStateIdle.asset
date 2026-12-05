@@ -9,10 +9,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 33eeee96c4bbb2f4590e01fd73ba82be, type: 3}
+  m_Script: {fileID: 11500000, guid: 3372a72dc9ec4c4ca3cd3b1480cdb726, type: 3}
   m_Name: AvatarStateIdle
-  m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.Gameplay.SO.States.MovementStateSO
-  _isBlankState: 1
-  _statePhases:
+  m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.Gameplay.SO.States.IdleStateSO
+  BlankState: 1
+  StatePhases:
     _sequence: []
-  _isCancellable: 0
+  CanBeCancellable: 1

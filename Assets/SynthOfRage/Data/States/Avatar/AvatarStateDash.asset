@@ -9,11 +9,17 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 60ba87a8b34c4bf8b490a860220ecd0a, type: 3}
+  m_Script: {fileID: 11500000, guid: 197958ccdbfe461cb2ea4476ce132216, type: 3}
   m_Name: AvatarStateDash
-  m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.Gameplay.SO.States.MovementStateSO
-  _isBlankState: 0
-  _statePhases:
-    _sequence: []
-  _isCancellable: 0
-  MainValue: 0
+  m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.Gameplay.SO.States.DashStateSO
+  BlankState: 0
+  StatePhases:
+    _sequence:
+    - key: 3
+      value:
+        Start: 0
+        End: 30
+  CanBeCancellable: 0
+  _dashDistance: 20
+  _dashDuration: 30
+  _cooldown: 30

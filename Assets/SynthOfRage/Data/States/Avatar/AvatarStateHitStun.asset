@@ -9,10 +9,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 33eeee96c4bbb2f4590e01fd73ba82be, type: 3}
+  m_Script: {fileID: 11500000, guid: 7d95578359e84160947219730587db7c, type: 3}
   m_Name: AvatarStateHitStun
-  m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.Gameplay.SO.States.BaseStateSO
-  _isBlankState: 0
-  _statePhases:
+  m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.Gameplay.SO.States.HitStunStateSO
+  BlankState: 1
+  StatePhases:
     _sequence: []
-  _isCancellable: 0
+  CanBeCancellable: 0

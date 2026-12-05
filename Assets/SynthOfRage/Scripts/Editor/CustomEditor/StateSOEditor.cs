@@ -15,7 +15,7 @@ namespace SynthOfRage.Scripts.Editor.CustomEditor
     public class StateSOEditor : UnityEditor.Editor
     {
         private const string ScriptProperty = "m_Script";
-        private const string BlankStateProperty = "_isBlankState";
+        private const string BlankStateProperty = "BlankState";
 
         public override void OnInspectorGUI()
         {

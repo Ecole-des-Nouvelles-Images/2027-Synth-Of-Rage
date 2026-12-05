@@ -4,13 +4,11 @@ using UnityEngine;
 namespace SynthOfRage.Scripts.Gameplay.SO.States
 {
     [CreateAssetMenu(fileName = "New Melee AttackState", menuName = "SO/States/Attack/Melee", order = 0)]
-    public class AttackMeleeStateSO : StateSO
+    public class AttackMeleeStateSO : AttackStateSO
     {
-        [Header("Base properties")]
+        [Header("Melee properties")]
         [SerializeField] private Mesh _hitboxMesh;
         public Mesh HitboxMesh => _hitboxMesh;
-        [SerializeField] private int _damage;
-        public int Damage => _damage;
 
         [Header("In-Rhythm overrides")]
         [SerializeField] private bool _hasRhythmEffects;

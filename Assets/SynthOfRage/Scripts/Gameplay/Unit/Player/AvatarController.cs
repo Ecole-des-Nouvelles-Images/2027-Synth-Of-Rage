@@ -16,7 +16,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
 #if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
 
         /// <summary>Controls whenever <c>PlayerControllers</c> should log the input events for debugging.</summary>
-        /// <seealso cref="DebugController"/>
+        /// <seealso cref="T:SynthOfRage.Scripts.Debug.Console.DebugController"/>
         [AutoStaticsCleanup] private static bool _debugInputEvent = false;
 
         /// <summary>
@@ -65,7 +65,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         private InputAction _special;
         private InputAction _interaction;
 
-        /// <summary>An <c>InputAction</c> wrapper that also hold callbacks for the event subscription process</summary>
+        /// <summary>An <see cref="InputAction"/> wrapper that also hold callbacks for the event subscription process</summary>
         private struct InputActionSubscription
         {
             public InputAction Action;

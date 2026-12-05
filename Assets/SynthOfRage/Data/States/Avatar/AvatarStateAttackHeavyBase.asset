@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 636567660b864df8bbb49300133f70ea, type: 3}
   m_Name: AvatarStateAttackHeavyBase
   m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.Gameplay.SO.States.AttackMeleeStateSO
-  _isBlankState: 0
-  _statePhases:
+  BlankState: 0
+  StatePhases:
     _sequence:
     - key: 1
       value:
@@ -22,17 +22,24 @@ MonoBehaviour:
     - key: 2
       value:
         Start: 2
-        End: 4
+        End: 44
     - key: 3
       value:
-        Start: 5
-        End: 6
+        Start: 45
+        End: 59
     - key: 4
       value:
-        Start: 7
-        End: 8
-  _isCancellable: 0
-  _hitboxMesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+        Start: 60
+        End: 90
+  CanBeCancellable: 0
   _damage: 35
+  _chainable: 0
+  _chain:
+    _entries: []
+  _routeable: 0
+  _route:
+    _variants: []
+    _fallback: {fileID: 0}
+  _hitboxMesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
   _hasRhythmEffects: 1
   _rhythmDamageMultiplier: 1.2
