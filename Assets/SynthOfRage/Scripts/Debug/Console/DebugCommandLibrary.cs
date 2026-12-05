@@ -3,13 +3,15 @@
 using System.Collections.Generic;
 using Unity.Scripting.LifecycleManagement;
 
+using SynthOfRage.Scripts.Debug.FSMMonitor;
+using SynthOfRage.Scripts.Debug.Performance;
 using SynthOfRage.Scripts.Utilities;
 using AvatarController = _Old.Gameplay.Unit.Player.AvatarController;
 
-namespace SynthOfRage.Scripts.Debug
+namespace SynthOfRage.Scripts.Debug.Console
 {
     /// <summary>
-    /// A static container of <c>DebugCommand</c> that will be available to the runtime debug console.
+    /// A static container of <see cref="DebugCommand"/> that will be available to the runtime debug console.
     /// </summary>
     /// <remarks>⚠️ Only relevant inside development build (requires <c>UNITY_INCLUDE_INSTRUMENTATION</c>).</remarks>
     /// <seealso cref="DebugController"/>
@@ -53,6 +55,12 @@ namespace SynthOfRage.Scripts.Debug
                 "Toggle the runtime performance monitor overlay (FPS & FixedUpdate frequency)",
                 "perf-monitor",
                 _ => PerformanceMonitor.Toggle()
+            ),
+            new DebugCommand(
+                "fsm-monitor",
+                "Toggle the FSM monitor panel (current state, frame progression, run history)",
+                "fsm-monitor [avatar|foe <index>|off]",
+                args => FSMMonitorPanel.HandleCommand(args)
             ),
             new DebugCommand(
                 "set-property",

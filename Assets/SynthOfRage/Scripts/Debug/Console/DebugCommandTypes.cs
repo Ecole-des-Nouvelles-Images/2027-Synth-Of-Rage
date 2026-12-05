@@ -2,7 +2,7 @@
 
 using System;
 
-namespace SynthOfRage.Scripts.Debug
+namespace SynthOfRage.Scripts.Debug.Console
 {
     public abstract class DebugCommandBase
     {

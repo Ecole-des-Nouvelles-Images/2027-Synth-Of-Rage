@@ -1,0 +1,149 @@
+/* Stylesheet for the runtime debug UI (loaded through Addressables by DebugUI and added to the debug-root element).
+   Panels are absolutely positioned so they can be dragged at runtime by their header.
+   NOTE: 'pointer-events' is not a recognized USS property in this Unity build (USS warning) —
+   pointer pass-through is set in code instead (VisualElement.pickingMode: Ignore on the root, Position on panels).
+   Default sizes here are mirrored by the layout fields on DebugController (applied at startup). */
+
+.debug-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    /* Inherited by every Label/TextField: without an explicit color the runtime theme defaults to
+       dark text, which is unreadable on the panels' dark overlay. */
+    color: #e8e8e8;
+}
+
+.panel {
+    position: absolute;
+    min-width: 420px;
+    padding: 6px;
+    background-color: rgba(0, 0, 0, 0.78);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.3);
+    border-radius: 8px;
+}
+
+/* Console: full-width bar pinned to the top (like the old IMGUI one) */
+#panel-console {
+    left: 0;
+    top: 0;
+    width: 100%;
+    border-radius: 0;
+    display: none;
+}
+
+/* Perf monitor: floating panel in the top-right corner */
+#panel-perf {
+    top: 12px;
+    right: 12px;
+    width: 400px;
+    display: none;
+}
+
+/* FSM monitor: floating panel in the top-left corner */
+#panel-fsm {
+    top: 12px;
+    left: 12px;
+    width: 520px;
+    display: none;
+}
+
+#panel-fsm Label {
+    font-size: 15px;
+    height: 24px;
+}
+
+#fsm-flags {
+    color: #b0b0b0;
+}
+
+.progress {
+    height: 14px;
+    margin: 4px 0;
+    background-color: rgba(255, 255, 255, 0.15);
+    border-radius: 7px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background-color: #4caf50;
+    border-radius: 7px;
+}
+
+#fsm-progress-fill.bad {
+    background-color: #f44336;
+}
+
+.history-scroll {
+    max-height: 260px;
+    margin-top: 6px;
+    background-color: rgba(0, 0, 0, 0.5);
+    border-radius: 4px;
+}
+
+.history-list Label {
+    color: #bbbbbb;
+    font-size: 14px;
+    height: 22px;
+    padding-left: 4px;
+}
+
+/* Drag handle of every panel (PanelDragManipulator is attached here) */
+.panel-header {
+    height: 28px;
+    margin: -6px -6px 6px -6px;
+    padding: 4px 8px;
+    background-color: rgba(255, 255, 255, 0.12);
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+}
+
+/* Titles are deliberately larger than the body text (15px) */
+.panel-title {
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: bold;
+    height: 24px;
+}
+
+.help-scroll {
+    display: none;
+    max-height: 280px;
+    margin-bottom: 6px;
+    background-color: rgba(0, 0, 0, 0.5);
+    border-radius: 4px;
+}
+
+.help-list Label {
+    color: #bbbbbb;
+    font-size: 15px;
+    height: 24px;
+    padding-left: 4px;
+}
+
+.console-input {
+    font-size: 16px;
+    color: #e8e8e8;
+    background-color: rgba(255, 255, 255, 0.08);
+    border-radius: 4px;
+}
+
+#panel-perf Label {
+    font-size: 15px;
+    height: 24px;
+}
+
+#perf-fixed.ok {
+    color: #4caf50;
+}
+
+#perf-fixed.bad {
+    color: #f44336;
+}
+
+#perf-detail {
+    color: #b0b0b0;
+}

@@ -91,6 +91,10 @@ MonoBehaviour:
     m_SingletonActionBindings: []
     m_Flags: 0
     m_Priority: 0
+  _fsmPanelWidth: 520
+  _perfPanelWidth: 400
+  _fontSize: 20
+  _titleFontSize: 24
 --- !u!114 &501509069412486793
 MonoBehaviour:
   m_ObjectHideFlags: 0
