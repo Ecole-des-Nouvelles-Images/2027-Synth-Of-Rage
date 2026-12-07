@@ -100,7 +100,7 @@ Material:
     - _AdditionalLightStrength: 1
     - _AlphaClip: 0
     - _AlphaToMask: 0
-    - _AmbientStrength: 0.25
+    - _AmbientStrength: 0.5
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
     - _BreathingEnabled: 0
@@ -135,7 +135,7 @@ Material:
     - _HalftoneWorldProjectionBlend: 1
     - _HalftoneWorldScale: 3
     - _HalftoneWorldSpace: 1
-    - _LightBands: 5
+    - _LightBands: 32
     - _LightBias: 0
     - _Metallic: 0
     - _NormalStrength: 0.45
