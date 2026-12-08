@@ -16,13 +16,5 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
                 other.GetComponent<IDamageable>().TakeDamage(Damage);
             }
         }
-
-        [ContextMenu("Play Timeline")]
-        public void PlayTimeline()
-        {
-            PlayableDirector playableDirector = gameObject.GetComponent<PlayableDirector>();
-
-            playableDirector.Play();
-        }
     }
 }
