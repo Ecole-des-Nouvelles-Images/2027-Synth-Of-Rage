@@ -27,7 +27,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: fd9442e61b53005488d1e2c71e79090a, type: 3}
+        m_Texture: {fileID: 2800000, guid: dafd5cac58c85d94492f5ad2a24fb427, type: 3}
         m_Scale: {x: 2, y: 2}
         m_Offset: {x: 0, y: 0}
     - _EmissionIDMap:
@@ -49,19 +49,19 @@ Material:
     - _DirectLightStrength: 3
     - _EmissionStrength: 1
     - _HalftoneAngle: 127
-    - _HalftoneLevels: 3
+    - _HalftoneLevels: 5.63
     - _HalftoneMaxRadius: 0.5
     - _HalftoneMinRadius: 0
-    - _HalftoneSize: 15
+    - _HalftoneSize: 8.4
     - _HalftoneStrength: 0.377
     - _HalftoneWorldProjectionBlend: 16
-    - _HalftoneWorldScale: 0.7
+    - _HalftoneWorldScale: 3.5
     - _HalftoneWorldSpace: 1
     - _LightBands: 32
     - _LightBias: 0
     - _NormalStrength: 2
     - _PosterizeSteps: 32
-    - _PosterizeStrength: 0.5
+    - _PosterizeStrength: 0.205
     - _ReceiveShadowStrength: 1
     - _RimPatternStrength: 0.08
     - _RimPower: 0.1
@@ -74,10 +74,10 @@ Material:
     - _StepPatternInvert: 1
     - _StepPatternProjectionBlend: 4
     - _StepPatternStrength: 0.5
-    - _StepPatternWorldScale: 0.05
+    - _StepPatternWorldScale: 0.01
     - _UseStepPattern: 1
     m_Colors:
-    - _BaseColor: {r: 0.6408067, g: 0.3726415, b: 1, a: 1}
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _EmissionColor1: {r: 0, g: 0, b: 0, a: 1}
     - _EmissionColor2: {r: 0, g: 0, b: 0, a: 1}
     - _EmissionColor3: {r: 0, g: 0, b: 0, a: 1}

@@ -381,6 +381,8 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
         {
             if (!Application.isPlaying || combatMode)
                 return;
+            
+            
 
             CollectAllPlayers();
 
@@ -1708,6 +1710,8 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
                 !HasValidPlayerMovement())
                 return;
 
+            
+            
             if (!cameraReferenceInitialized)
                 InitializeCameraReference();
 
