@@ -1,5 +1,6 @@
 using SynthOfRage.Scripts.Gameplay.Interfaces;
 using UnityEngine;
+using UnityEngine.Playables;
 
 namespace SynthOfRage.Scripts.Gameplay.Unit.Player
 {
@@ -14,6 +15,14 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
                 UnityEngine.Debug.Log("Hurtbox collided with " + other.transform.name);
                 other.GetComponent<IDamageable>().TakeDamage(Damage);
             }
+        }
+
+        [ContextMenu("Play Timeline")]
+        public void PlayTimeline()
+        {
+            PlayableDirector playableDirector = gameObject.GetComponent<PlayableDirector>();
+
+            playableDirector.Play();
         }
     }
 }
