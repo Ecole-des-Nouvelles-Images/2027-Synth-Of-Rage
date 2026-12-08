@@ -186,16 +186,32 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.MovementSpaces
                     continue;
                 }
 
+                IMovementSpaceRotationReceiver rotationReceiver =
+                    player.GetComponent(typeof(IMovementSpaceRotationReceiver)) as IMovementSpaceRotationReceiver;
+
                 if (!TryGetOrBeginTransition(
                         player,
                         out MovementSpaceTransitionBlender.BlendResult blendResult))
+                {
+                    // A connection without a usable blend remains traversable.
+                    // Wait until the pawn has crossed the source opening AND
+                    // entered the target's other hard bounds before transferring
+                    // ownership. This avoids handing control to a target that
+                    // would immediately clamp the pawn back out of its volume.
+                    if (TryGetDirectConnectionCrossing(player, out MovementSpace directTarget))
+                    {
+                        rotationReceiver?.SetMovementSpaceRotation(directTarget.transform.rotation);
+                        UnregisterPlayer(player);
+                        participant?.OnMovementSpaceChanged(directTarget);
+                        directTarget.RegisterPlayer(player);
+                    }
+
                     continue;
+                }
 
                 // Rotation is calculated by the blender but applied by the
                 // player controller through its dedicated receiver contract.
                 // MovementSpace only orchestrates ownership and transition timing.
-                IMovementSpaceRotationReceiver rotationReceiver =
-                    player.GetComponent(typeof(IMovementSpaceRotationReceiver)) as IMovementSpaceRotationReceiver;
 
                 rotationReceiver?.ApplyMovementSpaceRotation(
                     blendResult.Source.transform.rotation,
@@ -264,6 +280,12 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.MovementSpaces
                 blendResult.Target != null)
                 return;
 
+            // Trigger exit may happen before FixedUpdate gets a chance to
+            // complete a non-blended direct handoff. Retain source ownership
+            // while the pawn is beyond a configured, passable connection.
+            if (TryGetDirectConnectionCrossing(playerObject, out _, requireTargetBounds: false))
+                return;
+
             UnregisterPlayer(playerObject);
         }
 
@@ -294,6 +316,65 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.MovementSpaces
 
             internalPlayer.Add(player);
             PlayerOwners[player] = this;
+        }
+
+        /// <summary>
+        /// Finds a configured outgoing connection crossed by the pawn when no
+        /// blend corridor is active. Ownership is transferred only once the pawn
+        /// is also inside the target's hard bounds (with its entry side open).
+        /// </summary>
+        private bool TryGetDirectConnectionCrossing(
+            GameObject player,
+            out MovementSpace target,
+            bool requireTargetBounds = true)
+        {
+            target = null;
+            if (player == null)
+                return false;
+
+            Vector3 localPosition = WorldToLocalPointCached(player.transform.position);
+
+            // Match the same deterministic boundary priority used by blend discovery.
+            if (TryGetDirectConnectionCrossing(Boundary.DepthMin, localPosition, player.transform.position, requireTargetBounds, out target))
+                return true;
+            if (TryGetDirectConnectionCrossing(Boundary.DepthMax, localPosition, player.transform.position, requireTargetBounds, out target))
+                return true;
+            if (TryGetDirectConnectionCrossing(Boundary.SideLeft, localPosition, player.transform.position, requireTargetBounds, out target))
+                return true;
+            if (TryGetDirectConnectionCrossing(Boundary.SideRight, localPosition, player.transform.position, requireTargetBounds, out target))
+                return true;
+
+            return false;
+        }
+
+        private bool TryGetDirectConnectionCrossing(
+            Boundary boundary,
+            Vector3 localPosition,
+            Vector3 worldPosition,
+            bool requireTargetBounds,
+            out MovementSpace target)
+        {
+            target = null;
+
+            // A hard source boundary is never a traversable connection.
+            if (boundaries.GetSide(boundary).IsLimit ||
+                !IsPastBoundary(localPosition, boundary))
+                return false;
+
+            MovementSpaceConnection connection = GetConnection(boundary);
+            MovementSpace candidate = connection != null ? connection.Target : null;
+            if (candidate == null || candidate == this)
+                return false;
+
+            // The target entry boundary is temporarily treated as an opening.
+            // Its remaining hard bounds must already contain the pawn; otherwise
+            // the target's constraints could push the pawn back toward the source.
+            if (requireTargetBounds &&
+                !candidate.IsInsideHardBounds(worldPosition, connection.TargetEntryBoundary))
+                return false;
+
+            target = candidate;
+            return true;
         }
 
         public void UnregisterPlayer(GameObject player)

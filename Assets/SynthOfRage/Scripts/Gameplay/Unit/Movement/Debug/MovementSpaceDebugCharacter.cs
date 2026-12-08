@@ -34,7 +34,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.MovementSpaces.Debug
         [SerializeField] private Color gizmoColor = Color.cyan;
 
         private CharacterController characterController;
-        private MovementSpace currentMovementSpace;
+        [SerializeField] private MovementSpace currentMovementSpace;
         private InputAction moveAction;
         private InputAction sprintAction;
         private InputAction jumpAction;
