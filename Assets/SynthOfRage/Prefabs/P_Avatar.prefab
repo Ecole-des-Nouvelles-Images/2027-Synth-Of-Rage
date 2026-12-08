@@ -173,6 +173,7 @@ GameObject:
   - component: {fileID: 3654916729331749079}
   - component: {fileID: 9221220167944191655}
   - component: {fileID: 994324724147437911}
+  - component: {fileID: 4429248120275836434}
   m_Layer: 0
   m_Name: P_Avatar
   m_TagString: Player
@@ -290,3 +291,25 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.Gameplay.Unit.Player.Avatar
   _bufferResetDelay: 1.5
+--- !u!95 &4429248120275836434
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9001728167341755919}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 9995930f1d15c0143b357cbfd553601e, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 1
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 1
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0

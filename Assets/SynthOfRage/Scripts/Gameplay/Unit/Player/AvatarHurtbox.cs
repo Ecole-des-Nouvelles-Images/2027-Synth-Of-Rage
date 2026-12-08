@@ -1,5 +1,6 @@
 using SynthOfRage.Scripts.Gameplay.Interfaces;
 using UnityEngine;
+using UnityEngine.Playables;
 
 namespace SynthOfRage.Scripts.Gameplay.Unit.Player
 {
