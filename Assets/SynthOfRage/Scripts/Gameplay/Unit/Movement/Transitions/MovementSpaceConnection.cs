@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace SynthOfRage.Scripts.Gameplay.Unit.MovementSpaces.Transitions
+namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Transitions
 {
     /// <summary>
     /// Directional connection settings between two MovementSpaces.

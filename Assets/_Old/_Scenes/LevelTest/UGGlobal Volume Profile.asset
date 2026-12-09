@@ -24,7 +24,7 @@ MonoBehaviour:
     m_Value: 1
   accentColor:
     m_OverrideState: 1
-    m_Value: {r: 0, g: 1, b: 0.05708015, a: 1}
+    m_Value: {r: 0, g: 1, b: 0.058823586, a: 1}
 --- !u!114 &-5524554077854922864
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -55,7 +55,7 @@ MonoBehaviour:
     m_Value: 65472
   tint:
     m_OverrideState: 1
-    m_Value: {r: 0, g: 0.2924528, b: 0.0073711034, a: 1}
+    m_Value: {r: 0, g: 0.4528302, b: 0.0120754335, a: 1}
   highQualityFiltering:
     m_OverrideState: 0
     m_Value: 0
@@ -96,7 +96,7 @@ MonoBehaviour:
     m_Value: {x: 0.5, y: 0.5}
   intensity:
     m_OverrideState: 1
-    m_Value: 0.35
+    m_Value: 0.15
   smoothness:
     m_OverrideState: 0
     m_Value: 0.2
@@ -118,10 +118,10 @@ MonoBehaviour:
   active: 1
   shadows:
     m_OverrideState: 1
-    m_Value: {x: 0.6158309, y: 1, z: 0.30349588, w: -0.2691218}
+    m_Value: {x: 0.6158309, y: 1, z: 0.30349588, w: 0.014789904}
   midtones:
     m_OverrideState: 1
-    m_Value: {x: 1, y: 0.95929813, z: 0.905287, w: 0.056657203}
+    m_Value: {x: 1, y: 0.95929813, z: 0.905287, w: 0.15772872}
   highlights:
     m_OverrideState: 1
     m_Value: {x: 0.50071454, y: 1, z: 0.019378543, w: 0.11331468}

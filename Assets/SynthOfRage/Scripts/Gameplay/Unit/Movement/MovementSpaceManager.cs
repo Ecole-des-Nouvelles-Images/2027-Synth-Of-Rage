@@ -1,11 +1,8 @@
-#if UNITY_EDITOR
+using SynthOfRage.Scripts.Gameplay.Unit.Movement.Transitions;
 using UnityEditor;
-#endif
-using SynthOfRage.Scripts.Debug;
-using SynthOfRage.Scripts.Gameplay.Unit.MovementSpaces.Transitions;
 using UnityEngine;
 
-namespace SynthOfRage.Scripts.Gameplay.Unit.MovementSpaces
+namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
 {
     /// <summary>
     /// Scene-level visualization component for MovementSpaces.

@@ -1,9 +1,8 @@
 #if UNITY_EDITOR
-using SynthOfRage.Scripts.Gameplay.Unit.MovementSpaces;
 using UnityEditor;
 using UnityEngine;
 
-namespace SynthOfRage.Scripts.Gameplay.Unit.Player.Movement.Utils
+namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Editor
 {
     [CustomEditor(typeof(MovementSpaceManager))]
     public sealed class MovementSpaceManagerEditor : UnityEditor.Editor

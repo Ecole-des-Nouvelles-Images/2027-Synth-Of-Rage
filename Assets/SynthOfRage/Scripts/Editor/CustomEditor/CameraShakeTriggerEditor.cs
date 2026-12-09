@@ -1,10 +1,11 @@
 #if UNITY_EDITOR
 
+using _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem.CameraShakes;
 using UnityEditor;
 
-namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem.CameraShakes.Editor
+namespace SynthOfRage.Scripts.Editor.CustomEditor
 {
-    [CustomEditor(typeof(CameraShakeTrigger))]
+    [UnityEditor.CustomEditor(typeof(CameraShakeTrigger))]
     public class CameraShakeTriggerEditor : UnityEditor.Editor
     {
         private SerializedProperty preset;
