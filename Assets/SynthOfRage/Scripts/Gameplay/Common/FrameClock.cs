@@ -1,16 +1,13 @@
-using UnityEngine;
-using Unity.Scripting.LifecycleManagement;
-
 namespace SynthOfRage.Scripts.Gameplay.Common
 {
     /// <summary>
     /// This object sole role is to keep track of the passing frames for advanced timing management in animations.
     /// It also statically hold and manage frame rate data to maintain 60 FPS for all the underlying gameplay logic.
     /// </summary>
-    public partial class FrameClock
+    public class FrameClock
     {
         /// <summary>The frame count of the current clock instance.</summary>
-        public int Count { get; private set; } = 0;
+        public int Count { get; private set; }
 
         /// <summary>Progress the clock instance's <see cref="Count"/> by 1.</summary>
         public void Tick()

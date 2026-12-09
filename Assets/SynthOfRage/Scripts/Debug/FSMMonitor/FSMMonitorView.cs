@@ -37,6 +37,14 @@ namespace SynthOfRage.Scripts.Debug.FSMMonitor
         public static FSMMonitorView Idle(string target, string state)
             => new(target, state, "Frame: -", "Phase: -", "", 0f, false);
 
+        /// <summary>
+        /// Display name of a state for the monitor: the data asset name when one is assigned (e.g.
+        /// "AvatarStateAttackLightComboA1" — attack/routed states all share the ChainableState/RoutedState behavior
+        /// classes, so the class name alone would be ambiguous); otherwise just the class name.
+        /// </summary>
+        public static string DisplayNameOf(BaseState state)
+            => state.StateData ? state.StateData.name : state.GetType().Name;
+
         /// <summary>Snapshot of a running FSM's current state.</summary>
         public static FSMMonitorView For(FSM fsm, string target)
         {
@@ -46,7 +54,7 @@ namespace SynthOfRage.Scripts.Debug.FSMMonitor
 
             return new FSMMonitorView(
                 target,
-                $"State: {state.GetType().Name}",
+                $"State: {DisplayNameOf(state)}",
                 FormatFrame(frame, state.ExecDuration, expected),
                 $"Phase: {CurrentPhaseOf(state, frame)}",
                 FormatFlags(state, frame),
@@ -64,7 +72,7 @@ namespace SynthOfRage.Scripts.Debug.FSMMonitor
 
         private static string FormatFlags(BaseState state, int frame)
             => state.StateData
-                ? $"cancellable: {state.StateData.IsCancellableAt(frame)} · blank: {state.StateData.IsBlankState}"
+                ? $"cancellable: {state.StateData.IsCancellableAt(frame)} · data-independent: {state.StateData.BlankDatalessState}"
                 : "no StateSO assigned";
 
         private static float ProgressOf(int frame, int expected)

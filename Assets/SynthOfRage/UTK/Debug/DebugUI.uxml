@@ -36,6 +36,8 @@
             <Label name="fsm-frame" text="Frame: -" />
             <Label name="fsm-phase" text="Phase: -" />
             <Label name="fsm-flags" text="" />
+            <VisualElement name="fsm-history-separator" class="fsm-separator" />
+            <Label name="fsm-history-title" text="State history" class="history-title" />
             <ScrollView name="fsm-history" class="history-scroll">
                 <VisualElement name="fsm-history-list" class="history-list" />
             </ScrollView>

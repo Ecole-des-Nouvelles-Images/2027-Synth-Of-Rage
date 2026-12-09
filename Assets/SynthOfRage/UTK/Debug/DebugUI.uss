@@ -68,7 +68,7 @@
 
 .progress-fill {
     height: 100%;
-    width: 0%;
+    width: 0;
     background-color: #4caf50;
     border-radius: 7px;
 }
@@ -84,11 +84,50 @@
     border-radius: 4px;
 }
 
+/* Thin divider between the live state block and the history block */
+.fsm-separator {
+    height: 1px;
+    margin: 10px 0 4px 0;
+    background-color: rgba(255, 255, 255, 0.25);
+}
+
+/* Specificity note: "#panel-fsm Label" (id + type) would win over a bare class, so scope with the panel id */
+#panel-fsm .history-title {
+    color: #b0b0b0;
+    font-size: 13px;
+    -unity-font-style: bold;
+    height: 18px;
+    margin-top: 2px;
+}
+
 .history-list Label {
     color: #bbbbbb;
     font-size: 14px;
     height: 22px;
     padding-left: 4px;
+}
+
+/* Newest history record (index 0): brighter + bold, marked with a '→' selector in code */
+/* Newest history record (index 0): bold, marked with a '→' selector in code */
+.history-list Label.history-latest {
+    -unity-font-style: bold;
+}
+
+/* End result coloring (whole line): green=completed, yellow=cancelled, red=overrun, orange=forced bypass */
+.history-list Label.history-completed {
+    color: #4caf50;
+}
+
+.history-list Label.history-cancelled {
+    color: #f5c71a;
+}
+
+.history-list Label.history-overrun {
+    color: #f44336;
+}
+
+.history-list Label.history-bypass {
+    color: #ff9800;
 }
 
 /* Drag handle of every panel (PanelDragManipulator is attached here) */
@@ -105,7 +144,7 @@
 .panel-title {
     color: #ffffff;
     font-size: 18px;
-    font-weight: bold;
+    -unity-font-style: bold;
     height: 24px;
 }
 

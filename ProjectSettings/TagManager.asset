@@ -8,6 +8,7 @@ TagManager:
   - DynamicInstances
   - PlayerHitbox
   - HitBox
+  - RenderCam
   layers:
   - Default
   - TransparentFX

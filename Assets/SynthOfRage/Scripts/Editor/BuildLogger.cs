@@ -26,8 +26,8 @@ namespace SynthOfRage.Scripts.Editor
         private const string LogFilePrefix = "Build";
         private const string MenuPath = DebugUtils.MenuRoot + "Build Logs/";
 
-        private static readonly object BufferLock = new object();
-        private static readonly List<string> ConsoleBuffer = new List<string>();
+        private static readonly object _bufferLock = new object();
+        private static readonly List<string> _consoleBuffer = new List<string>();
 
         static BuildLogger()
         {
@@ -45,14 +45,14 @@ namespace SynthOfRage.Scripts.Editor
         /// <summary>Capture every console entry: shader warnings and special notices are logged as plain Log entries.</summary>
         private static void OnLogMessageReceived(string condition, string stackTrace, LogType type)
         {
-            lock (BufferLock)
+            lock (_bufferLock)
             {
                 var entry = new StringBuilder();
                 entry.Append("- [").Append(type).Append("] ");
                 entry.AppendLine(Indent(condition, "  "));
                 if (!string.IsNullOrEmpty(stackTrace))
                     entry.Append(Indent(stackTrace.TrimEnd(), "  "));
-                ConsoleBuffer.Add(entry.ToString().TrimEnd());
+                _consoleBuffer.Add(entry.ToString().TrimEnd());
             }
         }
 
@@ -62,9 +62,9 @@ namespace SynthOfRage.Scripts.Editor
         private static void FlushBuildLog()
         {
             List<string> consoleEntries;
-            lock (BufferLock)
+            lock (_bufferLock)
             {
-                consoleEntries = new List<string>(ConsoleBuffer);
+                consoleEntries = new List<string>(_consoleBuffer);
             }
             ClearBuffers();
 
@@ -97,9 +97,9 @@ namespace SynthOfRage.Scripts.Editor
 
         internal static void ClearBuffers()
         {
-            lock (BufferLock)
+            lock (_bufferLock)
             {
-                ConsoleBuffer.Clear();
+                _consoleBuffer.Clear();
             }
         }
 

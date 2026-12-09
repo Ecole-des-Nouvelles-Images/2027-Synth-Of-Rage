@@ -38,9 +38,13 @@ namespace SynthOfRage.Scripts.Debug.FSMMonitor
         }
 
         [AutoStaticsCleanup] private static readonly List<RunRecord> _history = new();
+        [AutoStaticsCleanup] private static int _version;
 
         /// <summary>Rolling history of finished state runs, newest first.</summary>
         public static IReadOnlyList<RunRecord> History => _history;
+
+        /// <summary>Monotonic version of <see cref="History"/>, incremented on every record and on <see cref="Clear"/>. Consumers rebuild on version change — once the rolling list is full, its Count no longer changes, so Count alone can't signal updates.</summary>
+        public static int Version => _version;
 
         /// <summary>Record the exit of a state. Called by <see cref="FSM.SwitchState"/> (guarded) before the counter reset.</summary>
         public static void RecordStateExit(FSM fsm, BaseState state, EStateEndCause cause)
@@ -52,16 +56,22 @@ namespace SynthOfRage.Scripts.Debug.FSMMonitor
 
             _history.Insert(0, new RunRecord(
                 fsm.Context != null ? fsm.Context.GetType().Name : "?",
-                state.GetType().Name,
+                FSMMonitorView.DisplayNameOf(state),
                 actual,
                 expected,
                 cause));
 
             if (_history.Count > HistoryCapacity)
                 _history.RemoveAt(_history.Count - 1);
+
+            _version++;
         }
 
-        public static void Clear() => _history.Clear();
+        public static void Clear()
+        {
+            _history.Clear();
+            _version++;
+        }
     }
 }
 

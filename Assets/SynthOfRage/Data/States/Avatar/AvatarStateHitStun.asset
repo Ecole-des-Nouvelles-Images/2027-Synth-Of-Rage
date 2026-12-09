@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7d95578359e84160947219730587db7c, type: 3}
   m_Name: AvatarStateHitStun
   m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.Gameplay.SO.States.HitStunStateSO
-  BlankState: 1
+  _isIndependentFromData: 1
   StatePhases:
     _sequence: []
   CanBeCancellable: 0

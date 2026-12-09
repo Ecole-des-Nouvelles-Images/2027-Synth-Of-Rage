@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e4747c77f7e64f1990747f6ba0bd62fa, type: 3}
   m_Name: AvatarStateMove
   m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.Gameplay.SO.States.MoveStateSO
-  BlankState: 0
+  _isIndependentFromData: 1
   StatePhases:
     _sequence: []
   CanBeCancellable: 1

@@ -7,7 +7,7 @@ namespace SynthOfRage.Scripts.Gameplay.Common.InputCommands
     {
         public static InputCommand CreateMoveCommand()          => new(ECommandType.Move, 0);
         public static InputCommand CreateJumpCommand()          => new(ECommandType.Jump, 1);
-        public static InputCommand CreateDashCommand()          => new(ECommandType.Dash, 2);
+        public static InputCommand CreateDashCommand()          => new(ECommandType.Dash);
         public static InputCommand CreateLightAttackCommand()   => new(ECommandType.LightAttack, 1);
         public static InputCommand CreateHeavyAttackCommand()   => new(ECommandType.HeavyAttack, 5);
         public static InputCommand CreateSpecialCommand()       => new(ECommandType.Special, 10);

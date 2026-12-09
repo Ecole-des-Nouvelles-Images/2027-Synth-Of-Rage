@@ -30,18 +30,6 @@ namespace SynthOfRage.Scripts.Gameplay.Unit
         public InputBuffer InputBuffer { get; private set; }
         public FSM FSM { get; protected set; }
 
-        /// <summary>
-        /// Serializable entry mapping one state of this unit: its data asset, and the command that triggers it
-        /// directly. <see cref="ECommandType.None"/> = not command-triggered: the state is still registered (and
-        /// gets its data), but can only be reached through routing (combo chains, routed payloads).
-        /// </summary>
-        [Serializable]
-        public class StateEntry
-        {
-            public StateSO Data;
-            public ECommandType Command = ECommandType.None;
-        }
-
         [Header("State data")]
         [Tooltip("Every state this unit can enter, with its data asset. Command marks the states directly triggerable by a command; None = reachable only via routing.")]
         [SerializeField] private List<StateEntry> _stateEntries = new();

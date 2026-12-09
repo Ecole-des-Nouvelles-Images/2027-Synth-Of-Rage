@@ -50,6 +50,9 @@ namespace SynthOfRage.Scripts.Gameplay.Common.Data
 
         public IReadOnlyList<Variant> Variants => _variants;
 
+        /// <summary>State used when no variant matches the requested output id; <c>null</c> = stay on the root state itself.</summary>
+        public StateSO Fallback => _fallback;
+
         public StateSO Resolve(int outputId)
         {
             foreach (Variant variant in _variants)

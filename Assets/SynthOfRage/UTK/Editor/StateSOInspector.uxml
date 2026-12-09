@@ -1,0 +1,25 @@
+<UXML xmlns="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <!-- StateSO inspector shell, in order:
+           - field-script      : disabled m_Script PropertyField
+           - toggle-dataless  : <see cref="DatalessState">DatalessState</see> toggle (bound manually in code, no bindingPath)
+           - help-blank        : warning shown only for data-independent (blank) states
+           - section-cancellable: the read-only CanBeCancellable field (its [Header] renders natively),
+                                 between the dataless toggle and the dictionary to match StateSO field order
+           - mount-dictionary  : mount point of the phase dictionary — default IMGUI dictionary inside an
+                                 IMGUIContainer over StatePhases._sequence
+           - mount-timeline    : mount point of the StatePhaseTimelineElement (custom timeline)
+           - section-rest      : one bound PropertyField per remaining serialized property, with [ReadOnly]
+                                 and [ShowIf] applied by UXMLAttributes
+         When the state is blank, everything below help-blank is hidden (see StateSOInspectorBuilder). -->
+    <ScrollView name="state-so-inspector" class="state-so-inspector">
+        <uie:PropertyField name="field-script" label="Script" bindingPath="m_Script" />
+        <Toggle name="toggle-dataless" label="Dataless State" />
+        <!-- HelpBox lives in the default UnityEngine.UIElements namespace on 6000.7.0b2
+             (UnityEditor.UIElements.HelpBox was removed in this beta). -->
+        <HelpBox name="help-blank" message-type="Warning" text="Data-independent state: phase/duration data should remain unused for this state !" />
+        <VisualElement name="section-cancellable" class="section-cancellable" />
+        <VisualElement name="mount-dictionary" class="mount-dictionary" />
+        <VisualElement name="mount-timeline" class="mount-timeline" />
+        <VisualElement name="section-rest" class="section-rest" />
+    </ScrollView>
+</UXML>

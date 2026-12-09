@@ -7,8 +7,8 @@ namespace SynthOfRage.Scripts.Gameplay.Common.Phase
     [Serializable]
     public class StatePhase
     {
-        [SerializeField] Dictionary<EPhaseType, FrameInterval> _sequence;
-
+        [DictionaryDisplay(keyLabel = "Phase", valueLabel = "Interval", keyColumnFraction = 0.3f)]
+        [SerializeField] private Dictionary<EPhaseType, FrameInterval> _sequence;
         public Dictionary<EPhaseType, FrameInterval> Phases => _sequence;
 
         private Dictionary<EPhaseType, FrameInterval> _cachedSource;
@@ -48,15 +48,32 @@ namespace SynthOfRage.Scripts.Gameplay.Common.Phase
 
         public EPhaseType GetCurrentPhase(int currentFrame)
         {
-            if (Phases == null)
-                return EPhaseType.None;
+            return TryGetIntervalAt(currentFrame, out FrameInterval interval) ? GetKeyOf(interval) : EPhaseType.None;
+        }
 
+        /// <summary>Finds the phase interval covering <paramref name="currentFrame"/> ([Start, End] inclusive), if any.</summary>
+        public bool TryGetIntervalAt(int currentFrame, out FrameInterval interval)
+        {
+            if (Phases != null)
+                foreach (KeyValuePair<EPhaseType, FrameInterval> entry in Phases)
+                {
+                    if (currentFrame >= entry.Value.Start && currentFrame <= entry.Value.End)
+                    {
+                        interval = entry.Value;
+                        return true;
+                    }
+                }
+
+            interval = default;
+            return false;
+        }
+
+        private EPhaseType GetKeyOf(FrameInterval interval)
+        {
             foreach (KeyValuePair<EPhaseType, FrameInterval> entry in Phases)
             {
-                if (currentFrame >= entry.Value.Start && currentFrame <= entry.Value.End)
-                {
+                if (entry.Value.Equals(interval))
                     return entry.Key;
-                }
             }
             return EPhaseType.None;
         }

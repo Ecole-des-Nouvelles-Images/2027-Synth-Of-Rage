@@ -1,8 +1,6 @@
 using SynthOfRage.Scripts.Gameplay.Common.Data;
 using SynthOfRage.Scripts.Utilities.Attributes;
 using UnityEngine;
-
-using SynthOfRage.Scripts.Gameplay.Common.StateMachine;
 using SynthOfRage.Scripts.Gameplay.Common.StateMachine.States;
 using UnityEngine.Serialization;
 
@@ -41,6 +39,9 @@ namespace SynthOfRage.Scripts.Gameplay.SO.States
         [ShowIf(nameof(_routeable))]
         [SerializeField] private RouteTable _route;
         public RouteTable Route => _routeable ? _route : null;
+
+        /// <summary>Whether the route block is enabled at all (regardless of the table's content).</summary>
+        public bool RouteEnabled => _routeable;
 
         /// <summary>Whether an enabled route table with at least one variant is present (drives RoutedState vs ChainableState in the unit's factory).</summary>
         public bool HasRoute => Route != null && Route.Variants.Count > 0;

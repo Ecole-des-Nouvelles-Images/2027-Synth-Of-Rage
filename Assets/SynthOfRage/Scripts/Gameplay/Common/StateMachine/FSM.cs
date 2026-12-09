@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 using SynthOfRage.Scripts.Debug;
+using SynthOfRage.Scripts.Gameplay.Common.Data;
 using SynthOfRage.Scripts.Gameplay.Common.InputCommands;
 using SynthOfRage.Scripts.Gameplay.SO.States;
 using SynthOfRage.Scripts.Gameplay.Unit;
@@ -16,7 +17,8 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
     /// Finite state machine driving a <see cref="UnitBase"/>: every <see cref="FixedUpdate"/> is one logical
     /// frame (see <see cref="FrameClock"/>) that consumes one buffered input command and runs the matching state.<br/>
     /// Per frame, the resolved target state either replaces <see cref="CurrentState"/> right away (when the current
-    /// state is cancellable) or only once it is over; timed states end on their own and fall back to
+    /// state is cancellable at this frame and the incoming command's priority reaches the current state's entering
+    /// priority) or only once it is over; timed states end on their own and fall back to
     /// <see cref="DefaultState"/>.
     /// </summary>
     public class FSM : MonoBehaviour
@@ -38,6 +40,9 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
         private InputBuffer InputBuffer => Context.InputBuffer;
         private bool _isRunning;
 
+        /// <summary>Priority of the command that entered <see cref="CurrentState"/> (0 for the default state, <see cref="int.MaxValue"/> for a forced state). Used to gate input cancels: an incoming command only preempts the current state if its priority reaches this value.</summary>
+        private int _currentCommandPriority;
+
         #endregion
 
         #region Initialization
@@ -49,14 +54,31 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
         /// <param name="context">The <see cref="UnitBase"/> this FSM runs alongside.</param>
         /// <param name="entries">One data asset per state, plus the optional command that triggers it directly.</param>
         /// <remarks>Entries without a data asset are skipped (warning); without an <see cref="ECommandType.Idle"/> entry the FSM stays halted.</remarks>
-        public void Init(UnitBase context, IReadOnlyList<UnitBase.StateEntry> entries)
+        public void Init(UnitBase context, IReadOnlyList<StateEntry> entries)
         {
             Context = context;
             States = new StateCollection();
 
-            foreach (UnitBase.StateEntry entry in entries)
+            SetupStatesFromData(context, entries);
+
+            ValidateRouting();
+
+            if (!States.TryGet(ECommandType.Idle, out BaseState idle))
             {
-                if (entry.Data == null)
+                Log.Error($"{context.name}: no state entry mapped to {ECommandType.Idle}, the FSM cannot run");
+                return;
+            }
+
+            DefaultState = idle;
+            CurrentState = idle;
+            SetRunning(true);
+        }
+
+        private void SetupStatesFromData(UnitBase context, IReadOnlyList<StateEntry> entries)
+        {
+            foreach (StateEntry entry in entries)
+            {
+                if (!entry.Data)
                 {
                     Log.Error($"{context.name}: state entry (Command={entry.Command}) has no data asset, skipped");
                     continue;
@@ -70,6 +92,10 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
                 }
 
                 state.StateData = entry.Data;
+
+                if (States.TryGetByData(entry.Data, out BaseState duplicate))
+                    Log.Warn($"{context.name}: duplicate state asset '{entry.Data.name}' (already bound to {duplicate.GetType().Name}); chain/route data lookups resolve to the last registration");
+
                 States.Add(state);
 
                 if (entry.Command == ECommandType.None)
@@ -80,16 +106,60 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
 
                 States.MapCommand(entry.Command, state);
             }
+        }
 
-            if (!States.TryGet(ECommandType.Idle, out BaseState idle))
+        /// <summary>
+        /// One-time validation of the routing data, run once every state is registered:
+        /// <list type="bullet">
+        /// <item><b>P2</b>: every combo-chain entry and route-table variant/fallback must point at a state asset
+        /// registered on this unit — otherwise <see cref="ChainableState.TryChain"/>/<see cref="RoutedState.ResolveOutput"/>
+        /// silently fail and the combo/route is dead.</item>
+        /// <item><b>P4</b>: an attack state with routing enabled but no usable variant cannot resolve payload commands
+        /// (<see cref="InputCommand.HasMultipleOutputs"/>), which then resolve to the state itself.</item>
+        /// <item><b>P4 (soft-lock)</b>: a state that is open-ended (<see cref="StateSO.Duration"/> 0) AND not cancellable
+        /// can never be interrupted by an incoming command — only <see cref="ForceState(BaseState)"/> can exit it.</item>
+        /// </list>
+        /// </summary>
+        private void ValidateRouting()
+        {
+            foreach (BaseState state in States.All)
             {
-                Log.Error($"{context.name}: no state entry mapped to {ECommandType.Idle}, the FSM cannot run");
-                return;
-            }
+                StateSO data = state.StateData;
+                if (!data)
+                    continue;
 
-            DefaultState = idle;
-            CurrentState = idle;
-            SetRunning(true);
+                if (data is IChainable { Chain: not null } chainable)
+                    foreach (ChainEntry entry in chainable.Chain.Entries)
+                    {
+                        if (!entry.Next)
+                            Log.Warn($"{Context.name}: '{data.name}' chain entry ({entry.Command}) has no target asset");
+                        else if (!States.TryGetByData(entry.Next, out _))
+                            Log.Warn($"{Context.name}: '{data.name}' chain target '{entry.Next.name}' ({entry.Command}) is not registered on this unit");
+                    }
+
+                if (data is IRoutable { Route: not null } routable)
+                {
+                    foreach (Variant variant in routable.Route.Variants)
+                    {
+                        if (!variant.State)
+                            Log.Warn($"{Context.name}: '{data.name}' route variant (id {variant.OutputID}) has no target asset");
+                        else if (!States.TryGetByData(variant.State, out _))
+                            Log.Warn($"{Context.name}: '{data.name}' route target '{variant.State.name}' (id {variant.OutputID}) is not registered on this unit");
+                    }
+
+                    if (routable.Route.Fallback && !States.TryGetByData(routable.Route.Fallback, out _))
+                        Log.Warn($"{Context.name}: '{data.name}' route fallback '{routable.Route.Fallback.name}' is not registered on this unit");
+                }
+
+                if (data is AttackStateSO attack && attack.RouteEnabled && !attack.HasRoute)
+                    Log.Warn($"{Context.name}: attack state '{data.name}' has routing enabled but an empty route table; payload commands (HasMultipleOutputs) resolve to the state itself");
+
+                // TODO: airborne states (Jump, air attacks) are intentionally open-ended + non-cancellable: air attacks can
+                // extend air time, so no fixed Duration fits, and landing exits via ForceState. Revisit/remove this
+                // warning once the air-time design is settled.
+                if (data.Duration <= 0 && !data.IsCancellable)
+                    Log.Warn($"{Context.name}: state '{data.name}' ({state.GetType().Name}) is open-ended (Duration 0) and not cancellable — no command can interrupt it (soft-lock; only ForceState can exit)");
+            }
         }
 
         private void SetRunning(bool value)
@@ -118,17 +188,17 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
 
             FrameClock.Tick();
 
-            BaseState target = ResolveTargetState();
+            InputCommand command = InputBuffer.Consume();
+            BaseState target = ResolveTargetState(command);
             if (target == CurrentState)
                 UpdateCurrentState();
             else
-                SwitchOrHold(target);
+                SwitchOrHold(target, command);
         }
 
-        /// <summary>Consume one buffered command and resolve it to the state it asks for.<br/>A null resolution means "no command": stay in <see cref="CurrentState"/>.</summary>
-        private BaseState ResolveTargetState()
+        /// <summary>Resolve a consumed command to the state it asks for.<br/>A null resolution means "no command": stay in <see cref="CurrentState"/>.</summary>
+        private BaseState ResolveTargetState(InputCommand command)
         {
-            InputCommand command = InputBuffer.Consume();
             return Context.ProcessCommand(command) ?? CurrentState;
         }
 
@@ -142,21 +212,28 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
         }
 
         /// <summary>Switch to <paramref name="target"/> if the current state yields to it, otherwise keep updating the current state (the incoming command waits).</summary>
-        private void SwitchOrHold(BaseState target)
+        private void SwitchOrHold(BaseState target, InputCommand command)
         {
-            if (CanCancelCurrentState())
-                SwitchState(target, cancelledByInput: true); // Input cancel: skip the remaining frames (e.g. recovery)
+            if (CanCancelCurrentState(command))
+                SwitchState(target, cancelledByInput: true, enteringPriority: command.Priority); // Input cancel: skip the remaining frames (e.g. recovery)
             else if (IsOver(CurrentState))
-                SwitchState(target, cancelledByInput: false); // State already over: the queued command takes the slot
+                SwitchState(target, cancelledByInput: false, enteringPriority: command.Priority); // State already over: the queued command takes the slot
             else
                 CurrentState.UpdateState(); // Not cancellable and not over: the incoming command is ignored this frame
         }
 
-        /// <summary>Whether the current state can be interrupted by a new command right now (cancellable at this frame and not over).</summary>
-        private bool CanCancelCurrentState() =>
+        /// <summary>
+        /// Whether the current state can be interrupted by <paramref name="command"/> right now: the state must be
+        /// cancellable at this frame, not over, AND the incoming command's priority must reach the priority of the
+        /// command that entered the current state. A low-priority command (e.g. a held Move, priority 0) never
+        /// preempts a higher-priority state (e.g. an attack, priority 1+): it is re-buffered and takes the slot
+        /// once the current state is over.
+        /// </summary>
+        private bool CanCancelCurrentState(InputCommand command) =>
             CurrentState.StateData
             && CurrentState.StateData.IsCancellableAt(FrameClock.Count)
-            && !IsOver(CurrentState);
+            && !IsOver(CurrentState)
+            && command.Priority >= _currentCommandPriority;
 
         #endregion
 
@@ -188,8 +265,9 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
         /// </summary>
         /// <param name="newActiveState">The state to enter.</param>
         /// <param name="cancelledByInput">Whether an incoming command forced this switch (input cancel) rather than the state ending on its own.</param>
+        /// <param name="enteringPriority">Priority of the command that caused this switch; becomes the bar for future input cancels (see <see cref="CanCancelCurrentState"/>).</param>
         /// <param name="bypassed">Whether an external <see cref="ForceState(BaseState)"/> forced this switch (bypass), regardless of cancellability.</param>
-        private void SwitchState(BaseState newActiveState, bool cancelledByInput, bool bypassed = false)
+        private void SwitchState(BaseState newActiveState, bool cancelledByInput, int enteringPriority, bool bypassed = false)
         {
             BaseState previous = CurrentState;
             previous.ExitState();
@@ -202,6 +280,7 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
 #endif
 
             CurrentState = newActiveState;
+            _currentCommandPriority = enteringPriority;
             FrameClock.ResetCount();
             CurrentState.ResetExecDuration();
             CurrentState.EnterState();
@@ -210,7 +289,7 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
         /// <summary>End the current (timed-out) state and fall back to <see cref="DefaultState"/>.</summary>
         private void EndState()
         {
-            SwitchState(DefaultState, cancelledByInput: false);
+            SwitchState(DefaultState, cancelledByInput: false, enteringPriority: InputCommand.Empty.Priority);
         }
 
         /// <summary>
@@ -220,10 +299,14 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
         /// </summary>
         public void ForceState(BaseState state)
         {
-            if (!IsRunning || state == null || state == CurrentState)
+            if (state == null)
                 return;
 
-            SwitchState(state, cancelledByInput: false, bypassed: true);
+            if (!IsRunning || state == CurrentState)
+                return;
+
+            // Forced states get the highest entering priority: no buffered command can preempt them by priority.
+            SwitchState(state, cancelledByInput: false, enteringPriority: int.MaxValue, bypassed: true);
         }
 
         /// <summary>Force the state bound to <paramref name="data"/>, if registered (see <see cref="StateCollection.TryGetByData"/>).</summary>

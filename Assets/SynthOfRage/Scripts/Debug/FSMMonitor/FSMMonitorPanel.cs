@@ -9,7 +9,6 @@ using UnityEngine.UIElements;
 
 using SynthOfRage.Scripts.Debug.UI;
 using SynthOfRage.Scripts.Gameplay.Common.StateMachine;
-using SynthOfRage.Scripts.Gameplay.Unit;
 
 namespace SynthOfRage.Scripts.Debug.FSMMonitor
 {
@@ -111,14 +110,14 @@ namespace SynthOfRage.Scripts.Debug.FSMMonitor
 
         private static FSMMonitorView BuildView()
         {
-            UnitBase unit = Target.Resolve();
+            var unit = Target.Resolve();
             if (!unit)
                 return FSMMonitorView.Idle($"Target: no {Target.Describe()} in scene", "State: -");
 
             string targetText = $"Target: {Target.Describe()} ({unit.name})";
 
             FSM fsm = unit.FSM;
-            if (fsm == null || !fsm.IsRunning || fsm.CurrentState == null)
+            if (!fsm || !fsm.IsRunning || fsm.CurrentState == null)
                 return FSMMonitorView.Idle(targetText, "State: FSM not running");
 
             return FSMMonitorView.For(fsm, targetText);

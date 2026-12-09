@@ -16,10 +16,10 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
     [RequireComponent(typeof(AvatarController))]
     public class Avatar : UnitBase
     {
-        protected override void Awake()
-        {
-            base.Awake();
-        }
+        // protected override void Awake()
+        // {
+        //     base.Awake();
+        // }
 
         protected override void Start()
         {
@@ -46,15 +46,15 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
             MoveStateSO => new AvatarStateMove(fsm),
             JumpStateSO => new AvatarStateJump(fsm),
             DashStateSO => new AvatarStateDash(fsm),
-            AttackStateSO attack when attack.HasRoute => new RoutedState(fsm),
+            AttackStateSO { HasRoute: true } => new RoutedState(fsm),
             AttackStateSO => new ChainableState(fsm),
             GenericStateSO => new GenericState(fsm),
             _ => null
         };
 
-        protected override void Update()
-        {
-            base.Update();
-        }
+        // protected override void Update()
+        // {
+        //     base.Update();
+        // }
     }
 }
