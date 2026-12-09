@@ -4,9 +4,9 @@ using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEngine;
 
-namespace _Dev.Vincent.ToonShaders.Editor
+namespace SynthOfRage.Scripts.Editor.ShaderGUI
 {
-    public sealed partial class SORShaderGUI : ShaderGUI
+    public sealed partial class SORShaderGUI : UnityEditor.ShaderGUI
     {
         private const float HelpWidth = 22f;
 

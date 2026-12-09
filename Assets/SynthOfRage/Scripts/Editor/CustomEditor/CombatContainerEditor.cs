@@ -1,12 +1,11 @@
 #if UNITY_EDITOR
-using SynthOfRage.Scripts.Gameplay.Combat;
 using SynthOfRage.Scripts.Gameplay.Unit.CombatContainer;
 using UnityEditor;
 using UnityEngine;
 
-namespace SynthOfRage.Scripts.Gameplay.Combat.Editor
+namespace SynthOfRage.Scripts.Editor.CustomEditor
 {
-    [CustomEditor(typeof(CombatContainer))]
+    [UnityEditor.CustomEditor(typeof(CombatContainer))]
     public sealed class CombatContainerEditor : UnityEditor.Editor
     {
         private static readonly Color ActiveColor = new Color(0.20f, 0.72f, 0.48f);
