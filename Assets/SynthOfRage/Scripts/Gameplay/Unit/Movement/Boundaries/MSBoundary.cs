@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace SynthOfRage.Scripts.Gameplay.Unit.MovementSpaces.Boundaries
+namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Boundaries
 {
     /// <summary>
     /// Describes the four local-space sides of a MovementSpace.

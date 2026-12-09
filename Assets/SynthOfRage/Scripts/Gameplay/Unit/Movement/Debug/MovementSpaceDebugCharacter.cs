@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace SynthOfRage.Scripts.Gameplay.Unit.MovementSpaces.Debug
+namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Debug
 {
     /// <summary>
     /// Standalone CharacterController pawn for testing MovementSpace volumes,

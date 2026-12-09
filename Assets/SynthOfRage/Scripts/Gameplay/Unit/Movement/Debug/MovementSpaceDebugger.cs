@@ -1,12 +1,10 @@
 using System;
-using SynthOfRage.Scripts.Gameplay.Unit.MovementSpaces.Boundaries;
-using SynthOfRage.Scripts.Gameplay.Unit.MovementSpaces.Transitions;
-using UnityEngine;
-#if UNITY_EDITOR
+using SynthOfRage.Scripts.Gameplay.Unit.Movement.Boundaries;
+using SynthOfRage.Scripts.Gameplay.Unit.Movement.Transitions;
 using UnityEditor;
-#endif
+using UnityEngine;
 
-namespace SynthOfRage.Scripts.Gameplay.Unit.MovementSpaces.Debug
+namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Debug
 {
     /// <summary>
     /// Scene visualization only. It contains no gameplay state or update loop.

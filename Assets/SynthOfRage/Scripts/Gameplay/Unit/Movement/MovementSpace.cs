@@ -1,10 +1,10 @@
 using System.Collections.Generic;
-using SynthOfRage.Scripts.Gameplay.Unit.MovementSpaces.Boundaries;
-using SynthOfRage.Scripts.Gameplay.Unit.MovementSpaces.Debug;
-using SynthOfRage.Scripts.Gameplay.Unit.MovementSpaces.Transitions;
+using SynthOfRage.Scripts.Gameplay.Unit.Movement.Boundaries;
+using SynthOfRage.Scripts.Gameplay.Unit.Movement.Debug;
+using SynthOfRage.Scripts.Gameplay.Unit.Movement.Transitions;
 using UnityEngine;
 
-namespace SynthOfRage.Scripts.Gameplay.Unit.MovementSpaces
+namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
 {
     [DisallowMultipleComponent]
     public sealed class MovementSpace : MonoBehaviour

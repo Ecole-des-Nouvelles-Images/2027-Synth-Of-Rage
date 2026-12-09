@@ -1,5 +1,5 @@
 #if UNITY_EDITOR
-using SynthOfRage.Scripts.Gameplay.Unit.MovementSpaces;
+using SynthOfRage.Scripts.Gameplay.Unit.Movement;
 using UnityEditor;
 using UnityEngine;
 

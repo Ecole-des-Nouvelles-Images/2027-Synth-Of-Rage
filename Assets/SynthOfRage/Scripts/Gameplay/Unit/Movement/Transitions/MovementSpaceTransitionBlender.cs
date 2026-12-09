@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace SynthOfRage.Scripts.Gameplay.Unit.MovementSpaces.Transitions
+namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Transitions
 {
     /// <summary>
     /// Calculates an orthogonal, outside-corner transition path between two MovementSpaces.

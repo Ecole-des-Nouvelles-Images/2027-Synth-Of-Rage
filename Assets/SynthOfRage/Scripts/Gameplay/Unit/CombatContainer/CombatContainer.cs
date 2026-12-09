@@ -1,14 +1,13 @@
 using System;
 using System.Collections.Generic;
-using SynthOfRage.Scripts.Gameplay.SO.Camera;
 using SynthOfRage.Scripts.Gameplay.Common;
-using SynthOfRage.Scripts.Debug;
-using SynthOfRage.Scripts.Gameplay.Unit.MovementSpaces;
+using SynthOfRage.Scripts.Gameplay.SO.Camera;
+using SynthOfRage.Scripts.Gameplay.Unit.Movement;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.Serialization;
 
-namespace SynthOfRage.Scripts.Gameplay.Combat
+namespace SynthOfRage.Scripts.Gameplay.Unit.CombatContainer
 {
     /// <summary>
     /// Scene-authored combat encounter.
@@ -339,7 +338,7 @@ namespace SynthOfRage.Scripts.Gameplay.Combat
             StopAllSpawners();
         }
 
-        private void OnDrawGizmos()
+        private void OnDrawGizmos() //TODO
         {
             if (!showGizmos)
                 return;
@@ -351,7 +350,7 @@ namespace SynthOfRage.Scripts.Gameplay.Combat
             DrawKnotLabel();
         }
 
-        private void DrawCombatCenter()
+        private void DrawCombatCenter() //TODO
         {
             if (combatCenter == null)
                 return;
@@ -362,7 +361,7 @@ namespace SynthOfRage.Scripts.Gameplay.Combat
             Gizmos.matrix = Matrix4x4.identity;
         }
 
-        private void DrawCombatMovementSpace()
+        private void DrawCombatMovementSpace() //TODO
         {
             if (combatMovementSpace == null)
                 return;
@@ -388,7 +387,7 @@ namespace SynthOfRage.Scripts.Gameplay.Combat
             Gizmos.DrawLine(p4, p1);
         }
 
-        private void DrawNextMovementSpace()
+        private void DrawNextMovementSpace() //TODO
         {
             if (nextMovementSpace == null)
                 return;
@@ -400,7 +399,7 @@ namespace SynthOfRage.Scripts.Gameplay.Combat
             Gizmos.DrawWireSphere(end, 0.2f);
         }
 
-        private void DrawPresetCamera()
+        private void DrawPresetCamera() //TODO
         {
             if (combatCenter == null || cameraPreset == null)
                 return;
@@ -426,7 +425,7 @@ namespace SynthOfRage.Scripts.Gameplay.Combat
             Gizmos.matrix = Matrix4x4.identity;
         }
 
-        private static void DrawAxes(Vector3 position, Quaternion rotation, float length)
+        private static void DrawAxes(Vector3 position, Quaternion rotation, float length) //TODO
         {
             Gizmos.DrawLine(position, position + rotation * Vector3.right * length);
             Gizmos.DrawLine(position, position + rotation * Vector3.up * length);

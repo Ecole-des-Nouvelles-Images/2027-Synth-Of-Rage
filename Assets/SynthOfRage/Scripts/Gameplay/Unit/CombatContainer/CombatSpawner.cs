@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace SynthOfRage.Scripts.Gameplay.Combat
+namespace SynthOfRage.Scripts.Gameplay.Unit.CombatContainer
 {
     /// <summary>
     /// One spawn point / spawn sequence belonging to a CombatContainer wave.

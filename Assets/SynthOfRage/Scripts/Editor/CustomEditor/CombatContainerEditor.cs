@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using SynthOfRage.Scripts.Gameplay.Combat;
+using SynthOfRage.Scripts.Gameplay.Unit.CombatContainer;
 using UnityEditor;
 using UnityEngine;
 
