@@ -30,6 +30,12 @@ namespace SynthOfRage.Scripts.Gameplay.Unit
         public InputBuffer InputBuffer { get; private set; }
         public FSM FSM { get; protected set; }
 
+        /// <summary>
+        /// Entity-specific vertical velocity shared by its States across transitions.
+        /// Global gravity parameters and calculations are centralized in SimPhysics.
+        /// </summary>
+        public float VerticalVelocity { get; set; }
+
         [Header("State data")]
         [Tooltip("Every state this unit can enter, with its data asset. Command marks the states directly triggerable by a command; None = reachable only via routing.")]
         [SerializeField] private List<StateEntry> _stateEntries = new();

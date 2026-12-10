@@ -93,7 +93,10 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         /// </summary>
         public override BaseState CreateState(StateSO data, FSM fsm) => data switch
         {
-            IdleStateSO => new AvatarStateIdle(fsm),
+            IdleStateSO => new AvatarStateIdle(
+                fsm,
+                this,
+                GetComponent<CharacterController>()),
             HitStunStateSO => new AvatarStateHitStun(fsm),
             SpecialStateSO => new AvatarStateSpecial(fsm),
             MoveStateSO => new AvatarStateMove(
