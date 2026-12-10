@@ -61,11 +61,6 @@ namespace SynthOfRage.Scripts.Gameplay.Unit
             FSM = GetComponent<FSM>();
         }
 
-        protected virtual void Update()
-        {
-            InputBuffer.ManageLifecycle();
-        }
-
         /// <summary>
         /// Resolve an incoming command to the target state for this frame. The default implementation is
         /// <see cref="ResolveCommand"/>; override only for unit-specific needs.
@@ -88,7 +83,10 @@ namespace SynthOfRage.Scripts.Gameplay.Unit
                 return FSM.DefaultState;
 
             if (FSM.CurrentState != null && FSM.CurrentState.TryChain(command, out BaseState chained))
+            {
+                // TODO: Add hit condition for chaining combos (for attacks ?)
                 return chained;
+            }
 
             if (command.HasMultipleOutputs
                 && FSM.States.TryGet(command.Type, out BaseState mapped)

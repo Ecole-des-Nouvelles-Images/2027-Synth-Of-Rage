@@ -52,7 +52,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         [SerializeField] private InputActionAsset inputActionAsset;
 
         [Header("Held input")]
-        [Tooltip("Seconds the Move input is still considered held after release — bridges analog-stick deadzone pass-throughs so the FSM doesn't dip into Idle mid-flick")]
+        [Tooltip("Seconds the Move input is still considered held after release — bridges analog-stick dead-zone pass-through so the FSM doesn't dip into Idle mid-flick")]
         [SerializeField] private float _moveHoldGrace = 0.1f;
 
         private PlayerInput _playerInputs;
@@ -97,7 +97,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
 
         /// <summary>
         /// Held move input: while the Move action is pressed — plus a short grace after release
-        /// (<see cref="_moveHoldGrace"/>, so a quick analog-stick flick through the deadzone doesn't drop the input) —
+        /// (<see cref="_moveHoldGrace"/>, so a quick analog-stick flick through the deadline doesn't drop the input) —
         /// keep a Move command in the buffer so the FSM stays
         /// in Move (or re-enters it as soon as the current state is over). Only stack when the top of the buffer
         /// isn't already a Move command — the buffer's strict priority check would drop the duplicate anyway,
@@ -182,7 +182,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         private void OnMoveEndInputCallback(InputAction.CallbackContext ctx)
         {
             // Release: nothing to do here. Update()'s hold-grace keeps the Move command flowing for _moveHoldGrace
-            // seconds (bridging deadzone flickers), then stops; the next FixedUpdate then consumes an Empty command,
+            // seconds (bridging deadline flickers), then stops; the next FixedUpdate then consumes an Empty command,
             // which resolves to FSM.DefaultState (Idle). Move is cancellable at equal priority (0 >= 0), so it exits then.
         }
         private void OnJumpInputCallback(InputAction.CallbackContext ctx)

@@ -19,15 +19,17 @@ namespace SynthOfRage.Scripts.Gameplay.Common.InputCommands
         /// </summary>
         public LinkedList<InputCommand> Commands { get; private set; } = new();
 
-        private readonly int _capacity;
-        private readonly float _bufferResetDelay;
+        /// <summary>Amount of <b>frames</b> the buffer stay alive.<br/>Defines the input tolerance to anticipate inputs.</summary>
+        public float BufferLifetime { get; private set; }
+        public int Capacity { get; private set; }
+
         private float _bufferResetTimer;
 
-        public InputBuffer(float bufferResetDelay, int capacity = DefaultCapacity)
+        public InputBuffer(float bufferLifetime, int capacity = DefaultCapacity)
         {
-            _capacity = capacity;
-            _bufferResetDelay = bufferResetDelay;
-            _bufferResetTimer = _bufferResetDelay;
+            Capacity = capacity;
+            BufferLifetime = bufferLifetime;
+            _bufferResetTimer = BufferLifetime;
         }
 
         /// <summary>
@@ -39,7 +41,7 @@ namespace SynthOfRage.Scripts.Gameplay.Common.InputCommands
         {
             if (!CheckCommandValidity(command)) return;
 
-            while (Commands.Count >= _capacity)
+            while (Commands.Count >= Capacity)
                 Commands.RemoveFirst();
 
             Commands.AddLast(command);
@@ -68,8 +70,11 @@ namespace SynthOfRage.Scripts.Gameplay.Common.InputCommands
             ResetBufferTimer();
         }
 
-        /// <summary>This method handles the update of the input buffer, resetting it at fixed delay if unconsumed.<br/></summary>
-        /// <remarks>Relies on a <see cref="MonoBehaviour"/> to update itself !</remarks>
+        /// <summary>Handles the update of the input buffer, resetting it at fixed frame delay if unconsumed.<br/></summary>
+        /// <remarks>
+        /// Relies on a <see cref="MonoBehaviour"/> to update itself !
+        /// Should be updated in <c>FixedUpdated only !</c>
+        /// </remarks>
         public void ManageLifecycle()
         {
             if (_bufferResetTimer <= 0)
@@ -77,7 +82,7 @@ namespace SynthOfRage.Scripts.Gameplay.Common.InputCommands
                 ClearBuffer();
             }
 
-            _bufferResetTimer -= Time.deltaTime;
+            _bufferResetTimer--;
         }
 
         private bool CheckCommandValidity(InputCommand command)
@@ -92,7 +97,7 @@ namespace SynthOfRage.Scripts.Gameplay.Common.InputCommands
 
         private void ResetBufferTimer()
         {
-            _bufferResetTimer = _bufferResetDelay;
+            _bufferResetTimer = BufferLifetime;
         }
     }
 }

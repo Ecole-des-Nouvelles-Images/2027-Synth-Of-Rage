@@ -184,6 +184,9 @@ namespace SynthOfRage.Scripts.Editor.UTK
             var imgui = new IMGUIContainer
             {
                 name = "imgui-dictionary",
+                // Let the IMGUI content shrink below its min-content width (clipped) so the
+                // inspector ScrollView never grows a horizontal scrollbar on narrow widths.
+                style = { minWidth = 0f },
                 onGUIHandler = () =>
                 {
                     serializedObject.Update();

@@ -18,6 +18,7 @@
 
 .state-so-inspector {
     flex-grow: 1;
+    min-width: 0;
 }
 
 /* The ScrollView content container must not be forced wider than the viewport by a child's
@@ -30,12 +31,14 @@
    and the phase dictionary (matches the field order in StateSO). */
 .section-cancellable {
     flex-grow: 1;
+    min-width: 0;
 }
 
 /* "Rest" properties section: one bound PropertyField per remaining serialized property.
    No border: native fields, same look as the default inspector. */
 .section-rest {
     flex-grow: 1;
+    min-width: 0;
 }
 
 /* Mount point of the StatePhaseTimelineElement. */
@@ -131,4 +134,12 @@
 .mount-dictionary {
     flex-grow: 0;
     min-width: 0;
+}
+
+/* The IMGUIContainer must be allowed to shrink below its IMGUI content's min-content
+   width and clip it — otherwise the inspector ScrollView grows a horizontal scrollbar
+   on narrow widths. (min-width is also set in code in MountPhases.) */
+.mount-dictionary .unity-imgui-container {
+    min-width: 0;
+    overflow: hidden;
 }

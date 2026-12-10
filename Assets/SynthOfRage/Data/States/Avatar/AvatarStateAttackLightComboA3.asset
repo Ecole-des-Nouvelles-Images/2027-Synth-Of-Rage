@@ -12,30 +12,30 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 636567660b864df8bbb49300133f70ea, type: 3}
   m_Name: AvatarStateAttackLightComboA3
   m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.Gameplay.SO.States.AttackMeleeStateSO
-  IsIndependentFromData: 0
+  DatalessState: 0
+  CanBeCancellable: 0
   StatePhases:
     _sequence:
     - key: 1
       value:
         Start: 0
         End: 1
-        Cancellable: 1
+        Cancellable: 0
     - key: 2
       value:
         Start: 2
         End: 12
-        Cancellable: 1
+        Cancellable: 0
     - key: 3
       value:
         Start: 13
-        End: 19
-        Cancellable: 1
+        End: 20
+        Cancellable: 0
     - key: 4
       value:
-        Start: 20
+        Start: 21
         End: 36
-        Cancellable: 1
-  CanBeCancellable: 1
+        Cancellable: 0
   _damage: 15
   _chainable: 0
   _chain:
