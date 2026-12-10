@@ -29,6 +29,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
 
         public override void EnterState()
         {
+            // Idle is stationary: do not let an old Move/Dash velocity leak into a later jump.
+            avatar.HorizontalVelocity = Vector3.zero;
         }
 
         public override void UpdateState()

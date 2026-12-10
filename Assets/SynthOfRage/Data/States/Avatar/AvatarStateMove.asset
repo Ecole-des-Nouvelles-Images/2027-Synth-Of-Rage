@@ -16,4 +16,4 @@ MonoBehaviour:
   CanBeCancellable: 0
   StatePhases:
     _sequence: []
-  _moveSpeed: 10
+  _moveSpeed: 11

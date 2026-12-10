@@ -293,6 +293,22 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
         }
 
         /// <summary>
+        /// Return to the default state using the normal input priority.
+        /// Unlike <see cref="ForceState(BaseState)"/>, this does not lock the default state
+        /// behind the maximum priority reserved for external forced interruptions.
+        /// </summary>
+        public void ReturnToDefaultState()
+        {
+            if (!IsRunning || DefaultState == null || CurrentState == DefaultState)
+                return;
+
+            SwitchState(
+                DefaultState,
+                cancelledByInput: false,
+                enteringPriority: InputCommand.Empty.Priority);
+        }
+
+        /// <summary>
         /// Force an immediate switch to <paramref name="state"/>, bypassing the cancellability check:
         /// for external interrupts (e.g. a HitStun signal from a collider) that must halt the FSM right away.
         /// Recorded as <see cref="EStateEndCause.Bypass"/> by the debug monitor.

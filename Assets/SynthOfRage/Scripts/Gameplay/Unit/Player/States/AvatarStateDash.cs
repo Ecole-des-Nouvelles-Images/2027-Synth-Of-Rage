@@ -119,8 +119,13 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
             float curveDelta = currentCurveValue - previousCurveValue;
 
             Vector3 displacement = dashDirection * (data.DashDistance * curveDelta);
+            Vector3 previousPosition = avatar.transform.position;
             if (displacement.sqrMagnitude > 0f)
                 controller.Move(displacement);
+
+            Vector3 actualHorizontalDisplacement = avatar.transform.position - previousPosition;
+            actualHorizontalDisplacement.y = 0f;
+            avatar.HorizontalVelocity = actualHorizontalDisplacement / Time.fixedDeltaTime;
 
             previousProgress = currentProgress;
 
