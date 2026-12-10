@@ -22,14 +22,94 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         private MovementSpace currentMovementSpace;
         private bool hasStarted;
 
+        private float stableBlendProgress;
+        private bool hasStableBlendProgress;
+
         public MovementSpace CurrentMovementSpace => currentMovementSpace;
         
+        #region Unity Lifecycle
         
         // protected override void Awake()
         // {
         //     base.Awake();
         // }
+        
+        protected override void Start()
+        {
+            base.Start();
 
+            if (FSM == null)
+                throw new System.Exception("FSM is not recovered by Avatar");
+
+            // The whole moveset (states + data assets + command mapping) is declared in the inspector
+            // State entries; FSM.Init asks the unit (CreateState) which behavior class pairs with each StateSO.
+            FSM.Init(this, StateEntries);
+
+            hasStarted = true;
+            RegisterStartingMovementSpace();
+        }
+        
+        // protected override void Update()
+        // {
+        //     base.Update();
+        // }
+
+        private void OnEnable()
+        {
+            if (hasStarted)
+                RegisterStartingMovementSpace();
+        }
+
+        private void OnDisable()
+        {
+            if (currentMovementSpace != null)
+                currentMovementSpace.UnregisterPlayer(gameObject);
+        }
+        
+        #endregion
+
+        /// <summary>
+        /// Resolve the Move command payload before the FSM updates the target state.
+        /// Avatar remains the bridge; directional movement is still calculated by AvatarStateMove.
+        /// </summary>
+        public override BaseState ProcessCommand(InputCommand command)
+        {
+            if (command.Type == SynthOfRage.Scripts.Gameplay.Common.InputCommands.ECommandType.Move
+                && FSM != null
+                && FSM.States != null
+                && FSM.States.TryGet(SynthOfRage.Scripts.Gameplay.Common.InputCommands.ECommandType.Move, out BaseState moveState)
+                && moveState is AvatarStateMove move)
+            {
+                move.SetMoveInput(command.Context);
+            }
+
+            return base.ProcessCommand(command);
+        }
+
+        /// <summary>
+        /// Pair each state asset with the Avatar's behavior class. Every SO type is mapped explicitly;
+        /// an unmapped type returns <c>null</c> (<see cref="FSM.Init"/> logs an error and skips the entry).
+        /// (Foes can reuse the same assets with their own mapping.)
+        /// </summary>
+        public override BaseState CreateState(StateSO data, FSM fsm) => data switch
+        {
+            IdleStateSO => new AvatarStateIdle(fsm),
+            HitStunStateSO => new AvatarStateHitStun(fsm),
+            SpecialStateSO => new AvatarStateSpecial(fsm),
+            MoveStateSO => new AvatarStateMove(
+                fsm,
+                this,
+                GetComponent<CharacterController>(),
+                GetComponentInChildren<SpriteRenderer>()),
+            JumpStateSO => new AvatarStateJump(fsm),
+            DashStateSO => new AvatarStateDash(fsm),
+            AttackStateSO { HasRoute: true } => new RoutedState(fsm),
+            AttackStateSO => new ChainableState(fsm),
+            GenericStateSO => new GenericState(fsm),
+            _ => null
+        };
+        
+        #region Movement Space
         
         /// <summary>
         /// Sets the initial MovementSpace. Call this after Instantiate and before
@@ -60,33 +140,6 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
             startingMovementSpace.RegisterPlayer(gameObject);
         }
 
-        protected override void Start()
-        {
-            base.Start();
-
-            if (FSM == null)
-                throw new System.Exception("FSM is not recovered by Avatar");
-
-            // The whole moveset (states + data assets + command mapping) is declared in the inspector
-            // State entries; FSM.Init asks the unit (CreateState) which behavior class pairs with each StateSO.
-            FSM.Init(this, StateEntries);
-
-            hasStarted = true;
-            RegisterStartingMovementSpace();
-        }
-
-        private void OnEnable()
-        {
-            if (hasStarted)
-                RegisterStartingMovementSpace();
-        }
-
-        private void OnDisable()
-        {
-            if (currentMovementSpace != null)
-                currentMovementSpace.UnregisterPlayer(gameObject);
-        }
-
         /// <summary>
         /// MovementSpace ownership callback. Avatar only stores the current owner;
         /// the active state performs all movement and boundary calculations.
@@ -97,8 +150,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         }
 
         /// <summary>
-        /// MovementSpace calls this interface on the Avatar component. The actual
-        /// rotation interpolation is delegated to the active movement state.
+        /// MovementSpace calls this interface on Avatar. Rotation interpolation is
+        /// shared Avatar behavior, so it remains continuous independently of the active state.
         /// </summary>
         public void ApplyMovementSpaceRotation(
             Quaternion sourceRotation,
@@ -107,65 +160,34 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
             float maxProgressSpeed,
             float deltaTime)
         {
-            if (FSM?.CurrentState is IMovementSpaceRotationReceiver receiver)
+            if (!hasStableBlendProgress)
             {
-                receiver.ApplyMovementSpaceRotation(
-                    sourceRotation,
-                    targetRotation,
-                    blendProgress,
-                    maxProgressSpeed,
-                    deltaTime);
+                float totalAngle = Quaternion.Angle(sourceRotation, targetRotation);
+                float currentAngle = Quaternion.Angle(sourceRotation, transform.rotation);
+                stableBlendProgress = totalAngle <= 0.001f
+                    ? 0f
+                    : Mathf.Min(blendProgress, Mathf.Clamp01(currentAngle / totalAngle));
+                hasStableBlendProgress = true;
             }
+
+            stableBlendProgress = Mathf.MoveTowards(
+                stableBlendProgress,
+                blendProgress,
+                maxProgressSpeed * deltaTime);
+
+            transform.rotation = Quaternion.Slerp(
+                sourceRotation,
+                targetRotation,
+                Mathf.Clamp01(stableBlendProgress));
         }
 
         public void SetMovementSpaceRotation(Quaternion rotation)
         {
-            if (FSM?.CurrentState is IMovementSpaceRotationReceiver receiver)
-                receiver.SetMovementSpaceRotation(rotation);
-            else
-                transform.rotation = rotation;
+            transform.rotation = rotation;
+            stableBlendProgress = 0f;
+            hasStableBlendProgress = false;
         }
-
-        /// <summary>
-        /// Resolve the Move command payload before the FSM updates the target state.
-        /// Avatar remains the bridge; directional movement is still calculated by AvatarStateMove.
-        /// </summary>
-        public override BaseState ProcessCommand(InputCommand command)
-        {
-            if (command.Type == SynthOfRage.Scripts.Gameplay.Common.InputCommands.ECommandType.Move
-                && FSM != null
-                && FSM.States != null
-                && FSM.States.TryGet(SynthOfRage.Scripts.Gameplay.Common.InputCommands.ECommandType.Move, out BaseState moveState)
-                && moveState is AvatarStateMove move)
-            {
-                move.SetMoveInput(command.Context);
-            }
-
-            return base.ProcessCommand(command);
-        }
-
-        /// <summary>
-        /// Pair each state asset with the Avatar's behavior class. Every SO type is mapped explicitly;
-        /// an unmapped type returns <c>null</c> (<see cref="FSM.Init"/> logs an error and skips the entry).
-        /// (Foes can reuse the same assets with their own mapping.)
-        /// </summary>
-        public override BaseState CreateState(StateSO data, FSM fsm) => data switch
-        {
-            IdleStateSO => new AvatarStateIdle(fsm),
-            HitStunStateSO => new AvatarStateHitStun(fsm),
-            SpecialStateSO => new AvatarStateSpecial(fsm),
-            MoveStateSO => new AvatarStateMove(fsm),
-            JumpStateSO => new AvatarStateJump(fsm),
-            DashStateSO => new AvatarStateDash(fsm),
-            AttackStateSO { HasRoute: true } => new RoutedState(fsm),
-            AttackStateSO => new ChainableState(fsm),
-            GenericStateSO => new GenericState(fsm),
-            _ => null
-        };
-
-        // protected override void Update()
-        // {
-        //     base.Update();
-        // }
+        
+        #endregion
     }
 }

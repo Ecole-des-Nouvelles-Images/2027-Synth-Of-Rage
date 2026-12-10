@@ -13,7 +13,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
     /// Direction is received from the Context payload of buffered Move commands.
     /// </summary>
     [Preserve]
-    public class AvatarStateMove : BaseState, IMovementSpaceRotationReceiver
+    public class AvatarStateMove : BaseState
     {
         private const float Gravity = -25f;
         private const float GroundedVerticalSpeed = -2f;
@@ -25,14 +25,16 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
         private Vector2 moveInput;
 
         private float verticalVelocity;
-        private float stableBlendProgress;
-        private bool hasStableBlendProgress;
 
-        public AvatarStateMove(FSM context) : base(context)
+        public AvatarStateMove(
+            FSM context,
+            Avatar avatar,
+            CharacterController controller,
+            SpriteRenderer spriteRenderer) : base(context)
         {
-            avatar = context.Context as Avatar;
-            controller = avatar != null ? avatar.GetComponent<CharacterController>() : null;
-            spriteRenderer = avatar != null ? avatar.GetComponentInChildren<SpriteRenderer>() : null;
+            this.avatar = avatar;
+            this.controller = controller;
+            this.spriteRenderer = spriteRenderer;
         }
 
         /// <summary>
@@ -63,7 +65,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
         {
             base.UpdateState();
 
-            if (controller == null || !controller.enabled)
+            if (avatar == null || controller == null || !controller.enabled)
                 return;
 
             float deltaTime = Time.fixedDeltaTime;
@@ -111,41 +113,6 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
 
             if (correction.sqrMagnitude > 0.000001f && controller.enabled)
                 controller.Move(correction);
-        }
-
-        public void ApplyMovementSpaceRotation(
-            Quaternion sourceRotation,
-            Quaternion targetRotation,
-            float blendProgress,
-            float maxProgressSpeed,
-            float deltaTime)
-        {
-            if (!hasStableBlendProgress)
-            {
-                float totalAngle = Quaternion.Angle(sourceRotation, targetRotation);
-                float currentAngle = Quaternion.Angle(sourceRotation, avatar.transform.rotation);
-                stableBlendProgress = totalAngle <= 0.001f
-                    ? 0f
-                    : Mathf.Min(blendProgress, Mathf.Clamp01(currentAngle / totalAngle));
-                hasStableBlendProgress = true;
-            }
-
-            stableBlendProgress = Mathf.MoveTowards(
-                stableBlendProgress,
-                blendProgress,
-                maxProgressSpeed * deltaTime);
-
-            avatar.transform.rotation = Quaternion.Slerp(
-                sourceRotation,
-                targetRotation,
-                Mathf.Clamp01(stableBlendProgress));
-        }
-
-        public void SetMovementSpaceRotation(Quaternion rotation)
-        {
-            avatar.transform.rotation = rotation;
-            stableBlendProgress = 0f;
-            hasStableBlendProgress = false;
         }
 
         public override void ExitState()

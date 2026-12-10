@@ -36,11 +36,7 @@ namespace SynthOfRage.Scripts.Gameplay.SO.States
         /// data-independent states) fall back to the state-level flag alone.
         /// </summary>
         /// <param name="frame">The current frame index inside the state (the owning FSM's FrameClock count).</param>
-        public bool IsCancellableAt(int frame)
-            => CanBeCancellable
-               && (StatePhases == null
-                   || !StatePhases.TryGetIntervalAt(frame, out FrameInterval interval)
-                   || interval.Cancellable);
+        public bool IsCancellableAt(int frame) => (StatePhases == null || !StatePhases.TryGetIntervalAt(frame, out FrameInterval interval) || interval.Cancellable);
 
         /// <summary>Editor validation: warn about chain/route entries pointing at no state asset.</summary>
         protected virtual void OnValidate()
