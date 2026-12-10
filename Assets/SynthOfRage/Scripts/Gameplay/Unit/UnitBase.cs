@@ -7,6 +7,7 @@ using SynthOfRage.Scripts.Gameplay.Interfaces;
 using SynthOfRage.Scripts.Gameplay.Common.StateMachine;
 using SynthOfRage.Scripts.Gameplay.Common.StateMachine.States;
 using SynthOfRage.Scripts.Gameplay.SO.States;
+using SynthOfRage.Scripts.Gameplay.Unit.Player;
 
 namespace SynthOfRage.Scripts.Gameplay.Unit
 {
@@ -15,6 +16,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit
     /// Contains all data and logic shared between units.
     /// </summary>
     [RequireComponent(typeof(FSM))]
+    [RequireComponent(typeof(Animator))]
     public abstract class UnitBase : MonoBehaviour, IDamageable
     {
         #region Events
@@ -27,14 +29,34 @@ namespace SynthOfRage.Scripts.Gameplay.Unit
         [Header("Internals")]
         [SerializeField] private float _bufferResetDelay = 1.5f;
 
-        public InputBuffer InputBuffer { get; private set; }
-        public FSM FSM { get; protected set; }
-
         [Header("State data")]
         [Tooltip("Every state this unit can enter, with its data asset. Command marks the states directly triggerable by a command; None = reachable only via routing.")]
         [SerializeField] private List<StateEntry> _stateEntries = new();
+        
+        [Header("Gameplay")]
+        [SerializeField] private int _maxHP;
+        
+        public InputBuffer InputBuffer { get; private set; }
+        public FSM FSM { get; protected set; }
+        public Animator Animator { get; private set; }
         public IReadOnlyList<StateEntry> StateEntries => _stateEntries;
+        public int MaxHP => _maxHP;
+        public int HP { get; private set; }
+        public int HPRatio => HP / MaxHP;
+        public AvatarHurtbox AvatarHurtbox;
 
+        protected virtual void Awake()
+        {
+            if (transform.childCount >= 2) AvatarHurtbox = transform.GetChild(0)?.GetComponent<AvatarHurtbox>();
+            else UnityEngine.Debug.LogError($"{name} has not 2 children where first with {nameof(AvatarHurtbox)}");
+            InputBuffer = new InputBuffer(_bufferResetDelay);
+            Animator = GetComponent<Animator>();
+        }
+
+        protected virtual void Start()
+        {
+            FSM = GetComponent<FSM>();
+        }
         /// <summary>
         /// Pair a state's data asset with the runtime behavior class this unit uses for it, called once per
         /// state entry by <see cref="FSM.Init"/>. Abstract on purpose: every unit must map its SO types
@@ -43,24 +65,6 @@ namespace SynthOfRage.Scripts.Gameplay.Unit
         /// The asset itself stays the immutable, shared data template.
         /// </summary>
         public abstract BaseState CreateState(StateSO data, FSM fsm);
-
-        [Header("Gameplay")]
-        [SerializeField] private int _maxHP;
-
-        public int MaxHP => _maxHP;
-        public int HP { get; private set; }
-        public int HPRatio => HP / MaxHP;
-
-        protected virtual void Awake()
-        {
-            InputBuffer = new InputBuffer(_bufferResetDelay);
-        }
-
-        protected virtual void Start()
-        {
-            FSM = GetComponent<FSM>();
-        }
-
         /// <summary>
         /// Resolve an incoming command to the target state for this frame. The default implementation is
         /// <see cref="ResolveCommand"/>; override only for unit-specific needs.

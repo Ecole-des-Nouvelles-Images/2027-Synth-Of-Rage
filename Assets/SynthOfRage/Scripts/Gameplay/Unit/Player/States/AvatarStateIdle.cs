@@ -6,7 +6,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
     [Preserve]
     public class AvatarStateIdle : BaseState
     {
-        public AvatarStateIdle(FSM context) : base(context) {}
+        public AvatarStateIdle(FSM fsm) : base(fsm) {}
 
         public override void EnterState()
         {

@@ -15,9 +15,9 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
         public StateSO StateData { get; set; }
 
         /// <summary>
-        /// The parent <see cref="FSM"/> owning the state instance and providing additional context.
+        /// The parent <see cref="StateMachine.FSM"/> owning the state instance and providing additional context.
         /// </summary>
-        protected FSM Context;
+        protected FSM FSM;
 
         private int _execDuration;
 
@@ -35,10 +35,10 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
         /// <summary>
         /// Base constructor inherited by all derived classes
         /// </summary>
-        /// <param name="context">The <see cref="FSM"/> object to pass along</param>
-        protected BaseState(FSM context)
+        /// <param name="fsm">The <see cref="StateMachine.FSM"/> object to pass along</param>
+        protected BaseState(FSM fsm)
         {
-            Context = context;
+            FSM = fsm;
         }
 
         public virtual void EnterState() {}

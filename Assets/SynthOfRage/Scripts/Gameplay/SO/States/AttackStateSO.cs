@@ -4,6 +4,7 @@ using UnityEngine;
 using SynthOfRage.Scripts.Gameplay.Common.StateMachine.States;
 using UnityEngine.Serialization;
 
+// TODO: Refactor
 namespace SynthOfRage.Scripts.Gameplay.SO.States
 {
     /// <summary>
@@ -19,8 +20,8 @@ namespace SynthOfRage.Scripts.Gameplay.SO.States
     public class AttackStateSO : GenericStateSO, IChainable, IRoutable
     {
         [Header("Base properties")]
-        [SerializeField] private float _damage;
-        public float Damage => _damage;
+        [SerializeField] private int _damage;
+        public int Damage => _damage;
 
         [FormerlySerializedAs("_hasChain")]
         [Header("Combo chain (optional)")]
@@ -30,6 +31,8 @@ namespace SynthOfRage.Scripts.Gameplay.SO.States
         [ShowIf(nameof(_chainable))]
         [SerializeField] private ComboChainData _chain;
         public ComboChainData Chain => _chainable ? _chain : null;
+        
+        public bool Chainable => _chainable;
 
         [FormerlySerializedAs("_hasRoute")]
         [Header("Output routing (optional)")]
@@ -41,7 +44,7 @@ namespace SynthOfRage.Scripts.Gameplay.SO.States
         public RouteTable Route => _routeable ? _route : null;
 
         /// <summary>Whether the route block is enabled at all (regardless of the table's content).</summary>
-        public bool RouteEnabled => _routeable;
+        public bool Routeable => _routeable;
 
         /// <summary>Whether an enabled route table with at least one variant is present (drives RoutedState vs ChainableState in the unit's factory).</summary>
         public bool HasRoute => Route != null && Route.Variants.Count > 0;

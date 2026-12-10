@@ -17,5 +17,8 @@ namespace SynthOfRage.Scripts.Gameplay.SO.States
         [ShowIf(nameof(_hasRhythmEffects))]
         [SerializeField] private float _rhythmDamageMultiplier;
         public float RhythmDamageMultiplier => _rhythmDamageMultiplier;
+        
+        [SerializeField] private string _animatorStateName;
+        public string AnimatorStateName => _animatorStateName;
     }
 }

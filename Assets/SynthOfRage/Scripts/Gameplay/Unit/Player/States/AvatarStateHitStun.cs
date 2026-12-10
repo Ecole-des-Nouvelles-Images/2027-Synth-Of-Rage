@@ -6,7 +6,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
     [Preserve]
     public class AvatarStateHitStun : BaseState
     {
-        public AvatarStateHitStun(FSM context) : base(context) {}
+        public AvatarStateHitStun(FSM fsm) : base(fsm) {}
 
         public override void EnterState()
         {

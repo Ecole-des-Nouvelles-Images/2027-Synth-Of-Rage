@@ -6,7 +6,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
     [Preserve]
     public class AvatarStateAirLightAttack : BaseState
     {
-        public AvatarStateAirLightAttack(FSM context) : base(context) {}
+        public AvatarStateAirLightAttack(FSM fsm) : base(fsm) {}
 
         public override void EnterState()
         {

@@ -18,7 +18,7 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine.States
     [Preserve]
     public class ChainableState : BaseState
     {
-        public ChainableState(FSM context) : base(context) { }
+        public ChainableState(FSM fsm) : base(fsm) { }
 
         public override void EnterState()
         {
@@ -38,7 +38,7 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine.States
                 if (!MatchesChainWindow(entry, command.Type))
                     continue;
 
-                return entry.Next && Context.States.TryGetByData(entry.Next, out next);
+                return entry.Next && FSM.States.TryGetByData(entry.Next, out next);
             }
 
             return false;
