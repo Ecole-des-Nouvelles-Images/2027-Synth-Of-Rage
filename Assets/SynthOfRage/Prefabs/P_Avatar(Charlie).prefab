@@ -1,0 +1,133 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8231590886134862095
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 76551885373911038}
+  - component: {fileID: 1548149855799437862}
+  - component: {fileID: 6542217751324759569}
+  - component: {fileID: 211526529927060067}
+  - component: {fileID: 1376404051970007901}
+  m_Layer: 0
+  m_Name: P_Avatar(Charlie)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &76551885373911038
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8231590886134862095}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 1
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1548149855799437862
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8231590886134862095}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62899f850307741f2a39c98a8b639597, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.PlayerInput
+  m_Actions: {fileID: -944628639613478452, guid: 458f7270ef121a1459907fce0fb844db, type: 3}
+  m_NotificationBehavior: 0
+  m_UIInputModule: {fileID: 0}
+  m_DeviceLostEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  m_DeviceRegainedEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  m_ControlsChangedEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  m_ActionEvents: []
+  m_NeverAutoSwitchControlSchemes: 0
+  m_DefaultControlScheme: 
+  m_DefaultActionMap: 
+  m_SplitScreenIndex: -1
+  m_Camera: {fileID: 0}
+--- !u!114 &6542217751324759569
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8231590886134862095}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe49e4eb2b3a407591608231bd315c75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.Gameplay.Unit.Player.Avatar
+  _bufferResetDelay: 1.5
+  _stateEntries:
+  - Data: {fileID: 11400000, guid: e3ae9731666a131458c327cf23117a0c, type: 2}
+    Command: 0
+  - Data: {fileID: 11400000, guid: da737878a54743447ab0a83f1a3dd80f, type: 2}
+    Command: 0
+  - Data: {fileID: 11400000, guid: da993b1dff13d324188137956a6266c8, type: 2}
+    Command: 6
+  - Data: {fileID: 11400000, guid: 992e46d565f2546438b9fd789832bad7, type: 2}
+    Command: 5
+  - Data: {fileID: 11400000, guid: 148fdbc3cc4f3554eb4ecf92613ab891, type: 2}
+    Command: 0
+  - Data: {fileID: 11400000, guid: 3190d7844eceb8d438fc538e7c0fa5d1, type: 2}
+    Command: 0
+  - Data: {fileID: 11400000, guid: bd449582a4aaeca4d9e0a06ccaf5924c, type: 2}
+    Command: 0
+  - Data: {fileID: 11400000, guid: 3068b07442fb1b4478ea4ede162dc8a7, type: 2}
+    Command: 4
+  - Data: {fileID: 11400000, guid: 47ebdcf09db96c146bcbc899a2895461, type: 2}
+    Command: 0
+  - Data: {fileID: 11400000, guid: 6edaa69cbb11b0d488f8c57756dafbd8, type: 2}
+    Command: 1
+  - Data: {fileID: 11400000, guid: 370d1d50263551749abfd75616464289, type: 2}
+    Command: 3
+  - Data: {fileID: 11400000, guid: 43ff035c3b8beba4089ecc5dba2ae748, type: 2}
+    Command: 2
+  - Data: {fileID: 11400000, guid: e748f88d5dfefdb4a8e4206b51c0a64d, type: 2}
+    Command: 7
+  _maxHP: 100
+--- !u!114 &211526529927060067
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8231590886134862095}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f970cab1eec40da9785df5378cb042b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.Gameplay.Unit.Player.AvatarController
+  inputActionAsset: {fileID: 0}
+--- !u!114 &1376404051970007901
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8231590886134862095}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 203f1a4ce3784513ad9bad925b39ee8f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.Gameplay.Common.StateMachine.FSM

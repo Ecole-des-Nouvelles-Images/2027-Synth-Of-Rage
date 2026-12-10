@@ -168,11 +168,11 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7218462072029300397}
-  - component: {fileID: 8294416427362041681}
   - component: {fileID: 665472680835899076}
   - component: {fileID: 3654916729331749079}
-  - component: {fileID: 9221220167944191655}
   - component: {fileID: 994324724147437911}
+  - component: {fileID: 9221220167944191655}
+  - component: {fileID: 8294416427362041681}
   - component: {fileID: 4429248120275836434}
   m_Layer: 0
   m_Name: P_Avatar
@@ -198,31 +198,6 @@ Transform:
   - {fileID: 244750784013770941}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!143 &8294416427362041681
-CharacterController:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9001728167341755919}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Height: 3.5
-  m_Radius: 0.5
-  m_SlopeLimit: 45
-  m_StepOffset: 0.3
-  m_SkinWidth: 0.08
-  m_MinMoveDistance: 0.001
-  m_Center: {x: 0, y: 1.8, z: 0}
 --- !u!114 &665472680835899076
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -248,7 +223,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_ActionEvents: []
-  m_NeverAutoSwitchControlSchemes: 1
+  m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: 
   m_DefaultActionMap: Gameplay
   m_SplitScreenIndex: -1
@@ -266,18 +241,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.Gameplay.Unit.Player.AvatarController
   inputActionAsset: {fileID: -944628639613478452, guid: 458f7270ef121a1459907fce0fb844db, type: 3}
---- !u!114 &9221220167944191655
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9001728167341755919}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 203f1a4ce3784513ad9bad925b39ee8f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.Gameplay.Common.StateMachine.FSM
+  _moveHoldGrace: 0.1
 --- !u!114 &994324724147437911
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -291,6 +255,71 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.Gameplay.Unit.Player.Avatar
   _bufferResetDelay: 1.5
+  _stateEntries:
+  - Data: {fileID: 11400000, guid: e3ae9731666a131458c327cf23117a0c, type: 2}
+    Command: 0
+  - Data: {fileID: 11400000, guid: da737878a54743447ab0a83f1a3dd80f, type: 2}
+    Command: 0
+  - Data: {fileID: 11400000, guid: da993b1dff13d324188137956a6266c8, type: 2}
+    Command: 6
+  - Data: {fileID: 11400000, guid: 992e46d565f2546438b9fd789832bad7, type: 2}
+    Command: 5
+  - Data: {fileID: 11400000, guid: 148fdbc3cc4f3554eb4ecf92613ab891, type: 2}
+    Command: 0
+  - Data: {fileID: 11400000, guid: 3190d7844eceb8d438fc538e7c0fa5d1, type: 2}
+    Command: 0
+  - Data: {fileID: 11400000, guid: bd449582a4aaeca4d9e0a06ccaf5924c, type: 2}
+    Command: 0
+  - Data: {fileID: 11400000, guid: 3068b07442fb1b4478ea4ede162dc8a7, type: 2}
+    Command: 4
+  - Data: {fileID: 11400000, guid: 47ebdcf09db96c146bcbc899a2895461, type: 2}
+    Command: 0
+  - Data: {fileID: 11400000, guid: 6edaa69cbb11b0d488f8c57756dafbd8, type: 2}
+    Command: 1
+  - Data: {fileID: 11400000, guid: 370d1d50263551749abfd75616464289, type: 2}
+    Command: 3
+  - Data: {fileID: 11400000, guid: 43ff035c3b8beba4089ecc5dba2ae748, type: 2}
+    Command: 2
+  - Data: {fileID: 11400000, guid: e748f88d5dfefdb4a8e4206b51c0a64d, type: 2}
+    Command: 7
+  _maxHP: 0
+--- !u!114 &9221220167944191655
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9001728167341755919}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 203f1a4ce3784513ad9bad925b39ee8f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.Gameplay.Common.StateMachine.FSM
+--- !u!143 &8294416427362041681
+CharacterController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9001728167341755919}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Height: 3.5
+  m_Radius: 0.5
+  m_SlopeLimit: 45
+  m_StepOffset: 0.3
+  m_SkinWidth: 0.08
+  m_MinMoveDistance: 0.001
+  m_Center: {x: 0, y: 1.8, z: 0}
 --- !u!95 &4429248120275836434
 Animator:
   serializedVersion: 7

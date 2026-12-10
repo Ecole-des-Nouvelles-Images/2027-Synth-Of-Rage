@@ -1,0 +1,4 @@
+/* Runtime theme for the debug UI's PanelSettings ("DebugPanelSettings").
+   Minimal on purpose: every debug element is styled explicitly in DebugUI.uss.
+   This asset only needs to exist so that PanelSettings.themeStyleSheet is set — otherwise Unity warns
+   "No Theme Style Sheet set to PanelSettings … UI will not render properly". */

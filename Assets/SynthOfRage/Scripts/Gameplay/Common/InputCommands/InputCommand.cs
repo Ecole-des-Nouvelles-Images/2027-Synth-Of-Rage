@@ -2,7 +2,7 @@ namespace SynthOfRage.Scripts.Gameplay.Common.InputCommands
 {
     /// <summary>
     /// Represents a common "language" between <see cref="Unit"/> and their respective, generic <see cref="SynthOfRage.Scripts.Gameplay.Common.StateMachine.FSM">FSM</see>.<br/>
-    /// Players inputs and AIs decisions are converted in these <c>InputCommand</c> and they can be buffered.<br/>
+    /// Players inputs and AIs decisions are converted in these <see cref="InputCommand"/> and they can be buffered.<br/>
     /// </summary>
     /// <remarks>Since they are <c>struct</c>, they can't be <c>null</c>, so use <see cref="Empty"/> property and take care to check them in further code.</remarks>
     public readonly struct InputCommand
@@ -26,7 +26,7 @@ namespace SynthOfRage.Scripts.Gameplay.Common.InputCommands
             OutputStateID = outputStateID;
         }
 
-        /// <summary>Tell if the current <c>InputCommand</c> is default constructed and can be considered alike <c>null</c>.</summary>
+        /// <summary>Tell if the current <see cref="InputCommand"/> is default constructed and can be considered alike <c>null</c>.</summary>
         public bool IsEmpty => Type == ECommandType.None;
 
         /// <summary>The action type desired by the <see cref="Unit"/>, to be interpreted by their <see cref="SynthOfRage.Scripts.Gameplay.Common.StateMachine.FSM">FSM</see>.</summary>

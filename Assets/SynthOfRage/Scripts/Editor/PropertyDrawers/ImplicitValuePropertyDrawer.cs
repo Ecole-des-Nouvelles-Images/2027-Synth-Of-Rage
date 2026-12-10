@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using SynthOfRage.Scripts.Utilities.Attributes;
 using UnityEditor;
 using UnityEngine;
@@ -95,7 +96,7 @@ namespace SynthOfRage.Scripts.Editor.PropertyDrawers
 
                 case SerializedPropertyType.Float:
                     if (comparisonValue is IConvertible floatConv)
-                        return Mathf.Approximately(property.floatValue, Convert.ToSingle(floatConv));
+                        return Mathf.Approximately(property.floatValue, Convert.ToSingle(floatConv, CultureInfo.CurrentCulture));
                     return false;
 
                 case SerializedPropertyType.Boolean:

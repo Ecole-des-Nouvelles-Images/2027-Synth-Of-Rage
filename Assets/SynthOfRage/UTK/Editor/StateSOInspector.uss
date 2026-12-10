@@ -1,0 +1,145 @@
+/* Stylesheet for the StateSO inspector shell.
+   Loaded through the AssetDatabase by EditorUxml.LoadStyleSheet() and added to the cloned
+   UXML root in StateSOEditor.CreateInspectorGUI().
+
+   THEME-AWARENESS: unlike the runtime debug UI (DebugUI.uss, hardcoded dark palette), this
+   editor stylesheet must work on both the Pro (dark) and Personal (light) editor skins. It
+   deliberately sets NO hardcoded text/background colors — colors inherit from the editor
+   theme — and only neutral translucent values (readable on both skins) are used, except the
+   timeline region labels which sit on the fixed per-phase region fills (white text is
+   readable on those on both skins). If explicit palette colors are ever needed, resolve them
+   in code via EditorGUIUtility.isProSkin (or ship two USS variants); do NOT copy DebugUI.uss
+   colors here.
+
+   NOTE: USS custom properties (variables/var()) are NOT parsed by this Unity build
+   (6000.7.0b2 USS parser error "ColonMissing"), so all values are inlined below.
+   Keep the property set conservative — this beta's USS parser is picky. */
+
+
+.state-so-inspector {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+/* The ScrollView content container must not be forced wider than the viewport by a child's
+   min-content width — otherwise a horizontal scrollbar appears when the inspector is narrow. */
+.state-so-inspector .unity-scroll-view__content-container {
+    min-width: 0;
+}
+
+/* Section holding the read-only CanBeCancellable field between the dataless toggle
+   and the phase dictionary (matches the field order in StateSO). */
+.section-cancellable {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+/* "Rest" properties section: one bound PropertyField per remaining serialized property.
+   No border: native fields, same look as the default inspector. */
+.section-rest {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+/* Mount point of the StatePhaseTimelineElement. */
+.mount-timeline {
+    flex-grow: 0;
+    min-width: 0;
+}
+
+/* ---- Phase timeline (StatePhaseTimelineElement) ----
+   Fixed heights: SliderHeight = 26px for the strip, one single-line row
+   (18px) for the duration mention / title / range labels / emoji buttons, and the old
+   SpaceBelowSlider = 8px as bottom margin. */
+
+.timeline {
+    flex-grow: 0;
+    min-width: 0;
+    margin-top: 8px;    /* breathing room between the StatePhase dictionary and the timeline */
+    margin-bottom: 8px;
+}
+
+.timeline-duration {
+    height: 18px;
+}
+
+.timeline-title {
+    height: 18px;
+    -unity-font-style: bold;
+}
+
+/* The slider strip itself: painted in generateVisualContent with Painter2D
+   (background, region fills, hatch, border, knobs). overflow:hidden clips the paint
+   (and the knob rects that stick out 2px above/below). */
+.timeline-slider {
+    height: 26px;
+    overflow: hidden;
+}
+
+/* Region name labels are absolutely positioned over the slider by code
+   (left/width follow ValueToX, width = region width exactly). pickingMode is set
+   to Ignore in code so they never eat the knob pointer events.
+   The label self-clips instead of relying on a code-side text measurement —
+   MeasureTextSize on a not-yet-attached label logs a "DPI setting of a visual element
+   that is not on a panel" warning on every rebuild.
+   overflow:hidden + nowrap + ellipsis keep the text inside the region, so a label
+   can never overlay knobs or neighboring regions. */
+.timeline-region-label {
+    position: absolute;
+    top: 0;
+    height: 26px;
+    color: #ffffff;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis; /* standard CSS property in 6000.7 — the -unity-text-overflow spelling is rejected by this build's USS parser */
+}
+
+/* Row with the min (left) / max (right) frame range labels under the slider. */
+.timeline-range-row {
+    height: 18px;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+/* Row holding one emoji button (✂️/⛔) per phase, absolutely positioned by code
+   (left/width follow ValueToX, min width 16px).
+   overflow hidden so the absolutely positioned buttons can never widen the inspector's
+   ScrollView content and spawn a horizontal scrollbar. */
+.timeline-buttons-row {
+    height: 18px;
+    overflow: hidden;
+}
+
+.timeline-mark-button {
+    position: absolute;
+    top: 0;
+    height: 18px;
+    min-width: 16px;
+    margin: 0;
+    padding-left: 2px;
+    padding-right: 2px;
+    font-size: 10px;
+    -unity-text-align: middle-center;
+}
+
+/* Warning shown instead of the timeline when the phase dictionary is empty. */
+.timeline-empty {
+    margin-top: 4px;
+}
+
+/* Mount point of the phase dictionary: the default IMGUI dictionary drawn inside an
+   IMGUIContainer (StateSOInspectorBuilder.MountPhases). */
+.mount-dictionary {
+    flex-grow: 0;
+    min-width: 0;
+}
+
+/* The IMGUIContainer must be allowed to shrink below its IMGUI content's min-content
+   width and clip it — otherwise the inspector ScrollView grows a horizontal scrollbar
+   on narrow widths. (min-width is also set in code in MountPhases.) */
+.mount-dictionary .unity-imgui-container {
+    min-width: 0;
+    overflow: hidden;
+}

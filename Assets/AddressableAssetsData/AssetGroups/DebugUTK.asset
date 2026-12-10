@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: DebugUTK
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: DebugUTK
+  m_GUID: a057364745f8d2e4faacf5fcbd32b57f
+  m_SerializeEntries:
+  - m_GUID: 20beb80cc780477fb9d3848a80bf8b71
+    m_Address: utk/debug-theme.tss
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 87b810d2ea9feb64eb179428cd21f036
+    m_Address: utk/debug-ui.uxml
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a47fe129f3816594fa2613717c32296f
+    m_Address: utk/debug-ui.uss
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 8080dc4b71c343b428a2e0d455a729a2, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 911a9293a28b094408c15948b8eb250d, type: 2}
+    - {fileID: 11400000, guid: 37bf2a380195e2749bc12b6b0757b93a, type: 2}
+    m_SchemaDisplayOrder:
+    - DebugUTK_BundledAssetGroupSchema
+    - DebugUTK_ContentUpdateGroupSchema
+  m_IncludeInBuild: 1
+  m_IncludeInBuildMigrated: 1
