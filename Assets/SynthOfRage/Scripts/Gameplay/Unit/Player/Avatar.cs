@@ -25,6 +25,12 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         private float stableBlendProgress;
         private bool hasStableBlendProgress;
 
+        /// <summary>
+        /// Latest directional input received from the Move command. Kept by Avatar so
+        /// movement states can transition without losing the dash direction.
+        /// </summary>
+        public Vector2 LastMoveInput { get; private set; }
+
         public MovementSpace CurrentMovementSpace => currentMovementSpace;
         
         #region Unity Lifecycle
@@ -74,20 +80,34 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         /// </summary>
         public override BaseState ProcessCommand(InputCommand command)
         {
-            if (command.Type == SynthOfRage.Scripts.Gameplay.Common.InputCommands.ECommandType.Move
+            if (command.Type == SynthOfRage.Scripts.Gameplay.Common.InputCommands.ECommandType.Move)
+            {
+                LastMoveInput = command.Context;
+
+                if (FSM != null
+                    && FSM.States != null
+                    && FSM.States.TryGet(SynthOfRage.Scripts.Gameplay.Common.InputCommands.ECommandType.Move, out BaseState moveState)
+                    && moveState is AvatarStateMove move)
+                {
+                    move.SetMoveInput(command.Context);
+                }
+            }
+
+            if (command.Type == SynthOfRage.Scripts.Gameplay.Common.InputCommands.ECommandType.Dash
                 && FSM != null
                 && FSM.States != null
-                && FSM.States.TryGet(SynthOfRage.Scripts.Gameplay.Common.InputCommands.ECommandType.Move, out BaseState moveState)
-                && moveState is AvatarStateMove move)
+                && FSM.States.TryGet(SynthOfRage.Scripts.Gameplay.Common.InputCommands.ECommandType.Dash, out BaseState dashState)
+                && dashState is AvatarStateDash dash
+                && !dash.CanStartDash())
             {
-                move.SetMoveInput(command.Context);
+                return FSM.CurrentState;
             }
 
             return base.ProcessCommand(command);
         }
 
         /// <summary>
-        /// Pair each state asset with the Avatar's behavior class. Every SO type is mapped explicitly;
+        /// Pair each state's data asset with the Avatar's behavior class. Every SO type is mapped explicitly;
         /// an unmapped type returns <c>null</c> (<see cref="FSM.Init"/> logs an error and skips the entry).
         /// (Foes can reuse the same assets with their own mapping.)
         /// </summary>
@@ -105,7 +125,11 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
                 GetComponent<CharacterController>(),
                 GetComponentInChildren<SpriteRenderer>()),
             JumpStateSO => new AvatarStateJump(fsm),
-            DashStateSO => new AvatarStateDash(fsm),
+            DashStateSO => new AvatarStateDash(
+                fsm,
+                this,
+                GetComponent<CharacterController>(),
+                GetComponentInChildren<SpriteRenderer>()),
             AttackStateSO { HasRoute: true } => new RoutedState(fsm),
             AttackStateSO => new ChainableState(fsm),
             GenericStateSO => new GenericState(fsm),
