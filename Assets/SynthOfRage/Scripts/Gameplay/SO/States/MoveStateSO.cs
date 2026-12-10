@@ -11,9 +11,7 @@ namespace SynthOfRage.Scripts.Gameplay.SO.States
     {
         [Header("Properties")]
         [SerializeField] private float _moveSpeed = 5f;
-        [SerializeField] private float _acceleration = 40f;
 
         public float MoveSpeed => _moveSpeed;
-        public float Acceleration => _acceleration;
     }
 }
