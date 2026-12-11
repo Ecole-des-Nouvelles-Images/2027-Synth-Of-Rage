@@ -5,7 +5,6 @@ using UnityEngine;
 using SynthOfRage.Scripts.Gameplay.Common.InputCommands;
 using SynthOfRage.Scripts.Gameplay.Interfaces;
 using SynthOfRage.Scripts.Gameplay.Common.StateMachine;
-using SynthOfRage.Scripts.Gameplay.Common.StateMachine.States;
 using SynthOfRage.Scripts.Gameplay.SO.States;
 using SynthOfRage.Scripts.Gameplay.Unit.Player;
 
@@ -82,7 +81,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit
         /// <list type="number">
         /// <item><term>Empty command → see <see cref="FSM.DefaultState">FSM.DefaultState</see></term></item>
         /// <item><term>Current state chaining combo → the command match something in the current combo chain. Resolved via <see cref="BaseState.TryChain"/>.</term></item>
-        /// <item><term>Routing command/state → the command have multiple outputs via <see cref="InputCommand.OutputStateID"/> and is consumed by a <see cref="IRoutedState"/>.</term></item>
+        /// <item><term>Routing command/state → the command have multiple outputs via <see cref="InputCommand.OutputStateID"/> and the command-mapped state's asset is <see cref="Common.Data.IRoutable"/>; resolved via <see cref="BaseState.ResolveOutput"/>.</term></item>
         /// <item><term>The command is directly mapped to a state (example: <see cref="ECommandType.Move"/> → <see cref="SynthOfRage.Scripts.Gameplay.Unit.Player.States.AvatarStateMove">AvatarStateMove</see>).</term></item>
         /// </list>
         /// </summary>
@@ -98,11 +97,14 @@ namespace SynthOfRage.Scripts.Gameplay.Unit
                 return chained;
             }
 
+            // Payload routing is data-driven: any command-mapped state whose asset carries a route table
+            // (IRoutable) resolves the OutputStateID through BaseState.ResolveOutput — no marker interface needed,
+            // so the concrete behavior class chosen by CreateState never interferes with routing.
             if (command.HasMultipleOutputs
                 && FSM.States.TryGet(command.Type, out BaseState mapped)
-                && mapped is IRoutedState routed)
+                && mapped.StateData is Common.Data.IRoutable { Route: not null })
             {
-                return routed.ResolveOutput(command.OutputStateID);
+                return mapped.ResolveOutput(command.OutputStateID);
             }
 
             return FSM.States.TryGet(command.Type, out BaseState direct) ? direct : FSM.DefaultState;

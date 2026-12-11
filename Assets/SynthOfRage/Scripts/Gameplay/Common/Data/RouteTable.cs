@@ -1,12 +1,11 @@
 using System;
 using System.Collections.Generic;
-using SynthOfRage.Scripts.Gameplay.Common.StateMachine.States;
 using SynthOfRage.Scripts.Gameplay.SO.States;
 using UnityEngine;
 
 namespace SynthOfRage.Scripts.Gameplay.Common.Data
 {
-    /// <summary>Contract that lets <see cref="StateSO"/> assets expose an output route table to <see cref="RoutedState.ResolveOutput"/>.</summary>
+    /// <summary>Contract that lets <see cref="StateSO"/> assets expose an output route table to <see cref="StateMachine.BaseState.ResolveOutput"/>.</summary>
     public interface IRoutable
     {
         RouteTable Route { get; }
@@ -39,7 +38,7 @@ namespace SynthOfRage.Scripts.Gameplay.Common.Data
     /// <item><term>default: <see cref="_fallback"/></term></item>
     /// </list>
     /// </example>
-    /// <remarks>Use <see cref="_fallback"/> when no variant matches. Read by <see cref="RoutedState.ResolveOutput">RoutedState.ResolveOutput</see>.</remarks>
+    /// <remarks>Use <see cref="_fallback"/> when no variant matches. Read by <see cref="StateMachine.BaseState.ResolveOutput">BaseState.ResolveOutput</see>.</remarks>
     [Serializable]
     public class RouteTable
     {

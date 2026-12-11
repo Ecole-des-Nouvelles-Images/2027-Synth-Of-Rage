@@ -39,8 +39,8 @@ namespace SynthOfRage.Scripts.Debug.FSMMonitor
 
         /// <summary>
         /// Display name of a state for the monitor: the data asset name when one is assigned (e.g.
-        /// "AvatarStateAttackLightComboA1" — attack/routed states all share the ChainableState/RoutedState behavior
-        /// classes, so the class name alone would be ambiguous); otherwise just the class name.
+        /// "AvatarStateAttackLightComboA1" — concrete state classes would repeat per asset,
+        /// so the class name alone would be ambiguous); otherwise just the class name.
         /// </summary>
         public static string DisplayNameOf(BaseState state)
             => state.StateData ? state.StateData.name : state.GetType().Name;

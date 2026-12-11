@@ -51,8 +51,12 @@ namespace SynthOfRage.Scripts.Gameplay.Common.InputCommands
         /// <summary>The action type desired by the <see cref="Unit"/>, to be interpreted by their <see cref="SynthOfRage.Scripts.Gameplay.Common.StateMachine.FSM">FSM</see>.</summary>
         public readonly ECommandType Type;
 
-        /// <summary>Importance hierarchy between commands.<br/>
-        /// Useful for <see cref="SynthOfRage.Scripts.Gameplay.Unit.Player.Avatar">Avatar</see> where inputs (commands) can be overriden and create <i>cancels</i>.</summary>
+        /// <summary>Importance hierarchy between commands, on the shared <see cref="CommandPriority"/> scale.<br/>
+        /// Two consumers: <see cref="InputBuffer"/> arbitration (a stronger buffered command can't be displaced by
+        /// a weaker incoming one) and the FSM cancel bar (<c>command.Priority &gt;= state.CancelPriority</c>, see
+        /// <see cref="SynthOfRage.Scripts.Gameplay.Common.StateMachine.FSM"/>), which is what lets inputs override each
+        /// other and create <i>cancels</i> on <see cref="SynthOfRage.Scripts.Gameplay.Unit.Player.Avatar">Avatar</see>.
+        /// Note: <see cref="Empty"/> has Priority 0 — an empty command means "no input", never a real preemption.</summary>
         public readonly int Priority;
 
         /// <summary>Can this command results in multiples possible execution states ?</summary>

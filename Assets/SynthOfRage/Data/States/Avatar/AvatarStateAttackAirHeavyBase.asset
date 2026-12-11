@@ -37,11 +37,12 @@ MonoBehaviour:
         Start: 6
         End: 7
         Cancellable: 1
+  _behavior: 8
   _damage: 0
   _chainable: 1
   _chain:
     _entries: []
-  _routeable: 0
+  _routable: 1
   _route:
     _variants: []
     _fallback: {fileID: 0}

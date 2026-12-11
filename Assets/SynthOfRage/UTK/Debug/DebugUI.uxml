@@ -5,41 +5,41 @@
         <!-- Runtime debug console: help list + command input -->
         <VisualElement name="panel-console" class="panel">
             <VisualElement name="header-console" class="panel-header">
-                <Label text="Debug Console" class="panel-title" />
+                <Label text="Debug Console" class="panel-title"/>
             </VisualElement>
             <ScrollView name="help-scroll" class="help-scroll">
-                <VisualElement name="help-list" class="help-list" />
+                <VisualElement name="help-list" class="help-list"/>
             </ScrollView>
-            <TextField name="console-input" class="console-input" />
+            <TextField name="console-input" class="console-input"/>
         </VisualElement>
 
         <!-- Performance overlay (FPS / FixedUpdate Hz), fed by PerformanceMonitor -->
         <VisualElement name="panel-perf" class="panel">
             <VisualElement name="header-perf" class="panel-header">
-                <Label text="Performance" class="panel-title" />
+                <Label text="Performance" class="panel-title"/>
             </VisualElement>
-            <Label name="perf-fps" text="FPS: -" />
-            <Label name="perf-fixed" text="FixedUpdate: -" />
-            <Label name="perf-detail" text="fixedDeltaTime: -" />
+            <Label name="perf-fps" text="FPS: -"/>
+            <Label name="perf-fixed" text="FixedUpdate: -"/>
+            <Label name="perf-detail" text="fixedDeltaTime: -"/>
         </VisualElement>
 
         <!-- FSM monitor (current state progression + run history), fed by FSMMonitorPanel -->
         <VisualElement name="panel-fsm" class="panel">
             <VisualElement name="header-fsm" class="panel-header">
-                <Label text="FSM Monitor" class="panel-title" />
+                <Label text="FSM Monitor" class="panel-title"/>
             </VisualElement>
-            <Label name="fsm-target" text="Target: -" />
-            <Label name="fsm-state" text="State: -" />
+            <Label name="fsm-target" text="Target: -"/>
+            <Label name="fsm-state" text="State: -"/>
             <VisualElement name="fsm-progress" class="progress">
-                <VisualElement name="fsm-progress-fill" class="progress-fill" />
+                <VisualElement name="fsm-progress-fill" class="progress-fill"/>
             </VisualElement>
-            <Label name="fsm-frame" text="Frame: -" />
-            <Label name="fsm-phase" text="Phase: -" />
-            <Label name="fsm-flags" text="" />
-            <VisualElement name="fsm-history-separator" class="fsm-separator" />
-            <Label name="fsm-history-title" text="State history" class="history-title" />
+            <Label name="fsm-frame" text="Frame: -"/>
+            <Label name="fsm-phase" text="Phase: -"/>
+            <Label name="fsm-flags" text=""/>
+            <VisualElement name="fsm-history-separator" class="fsm-separator"/>
+            <Label name="fsm-history-title" text="State history" class="history-title"/>
             <ScrollView name="fsm-history" class="history-scroll">
-                <VisualElement name="fsm-history-list" class="history-list" />
+                <VisualElement name="fsm-history-list" class="history-list"/>
             </ScrollView>
         </VisualElement>
 

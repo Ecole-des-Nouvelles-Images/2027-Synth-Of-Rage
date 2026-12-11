@@ -1,6 +1,5 @@
 using SynthOfRage.Scripts.Gameplay.Common.InputCommands;
 using SynthOfRage.Scripts.Gameplay.Common.StateMachine;
-using SynthOfRage.Scripts.Gameplay.Common.StateMachine.States;
 using SynthOfRage.Scripts.Gameplay.SO.Enemies;
 using SynthOfRage.Scripts.Gameplay.SO.States;
 
@@ -14,14 +13,11 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Foes
     /// Override <see cref="UnitBase.ProcessCommand"/> only to customize it.<br/><br/>
     /// Bosses pick an attack pattern by pushing a command with an <see cref="InputCommand.OutputStateID"/> set (see <see cref="InputCommandFactory.InstantiateCustomCommand"/>).<br/>
     /// </summary>
-    /// <remarks>Foes are data-only: <see cref="CreateState"/> pairs <see cref="GenericStateSO"/> assets with <see cref="GenericState"/> and rejects any other asset type.</remarks>
+    /// <remarks>Foes have no concrete behavior classes yet: <see cref="CreateState"/> returns <c>null</c> for every
+    /// asset, so <see cref="FSM.Init"/> logs an error and skips each entry (foes stay inert until they get their own states).</remarks>
     public class Foe : UnitBase
     {
-        /// <summary>Foes are data-only: every asset pairs with <see cref="GenericState"/>; any other SO type is unsupported (returns <c>null</c>, <see cref="FSM.Init"/> logs an error and skips the entry).</summary>
-        public override BaseState CreateState(StateSO data, FSM fsm) => data switch
-        {
-            GenericStateSO => new GenericState(fsm),
-            _ => null
-        };
+        /// <summary>No concrete foe state exists yet — always <c>null</c> (<see cref="FSM.Init"/> logs an error and skips the entry).</summary>
+        public override BaseState CreateState(StateSO data, FSM fsm) => null;
     }
 }

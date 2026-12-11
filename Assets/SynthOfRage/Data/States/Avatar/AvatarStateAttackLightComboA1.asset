@@ -38,6 +38,7 @@ MonoBehaviour:
         End: 36
         Cancellable: 0
   _damage: 10
+  _behavior: 2
   _chainable: 1
   _chain:
     _entries:

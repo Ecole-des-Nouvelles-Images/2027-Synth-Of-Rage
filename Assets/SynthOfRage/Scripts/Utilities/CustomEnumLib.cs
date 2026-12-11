@@ -2,15 +2,8 @@ namespace SynthOfRage.Scripts.Utilities
 {
     public static class CustomEnumLib
     {
-        public enum Priority
-        {
-            None,
-            MinorLow,
-            MinorHigh,
-            Intermediate,
-            MajorLow,
-            MajorHigh,
-        }
+        // The old Priority enum was removed: the live priority scale is the int one defined by
+        // InputCommandFactory (CommandPriority consts), matched against StateSO._cancelPriority bars.
 
         public enum CombatState
         {

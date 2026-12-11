@@ -11,41 +11,13 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
     [NoAutoStaticsCleanup]
     public class MovingPlatformCarry : MonoBehaviour
     {
-        private static readonly Dictionary<CharacterController, MovingPlatformCarry> CarriesByController =
-            new Dictionary<CharacterController, MovingPlatformCarry>();
+        private static readonly Dictionary<CharacterController, MovingPlatformCarry> CarriesByController = new();
+
+        private readonly Dictionary<CharacterController, Vector3> _pendingDeltas = new();
+
+        private readonly HashSet<CharacterController> _riders = new();
 
         private Vector3 _lastPosition;
-        private readonly HashSet<CharacterController> _riders = new HashSet<CharacterController>();
-        private readonly Dictionary<CharacterController, Vector3> _pendingDeltas =
-            new Dictionary<CharacterController, Vector3>();
-
-        public void Register(CharacterController controller)
-        {
-            if (controller == null) return;
-            _riders.Add(controller);
-            CarriesByController[controller] = this;
-            _pendingDeltas[controller] = Vector3.zero;
-        }
-
-        public void Unregister(CharacterController controller)
-        {
-            if (controller == null) return;
-            _riders.Remove(controller);
-            CarriesByController.Remove(controller);
-            _pendingDeltas.Remove(controller);
-        }
-
-        private void OnEnable()
-        {
-            _lastPosition = transform.position;
-        }
-
-        private void OnDisable()
-        {
-            // Sécurité : tout désenregistrer si la cabine est désactivée en cours de trajet.
-            foreach (CharacterController controller in new List<CharacterController>(_riders))
-                Unregister(controller);
-        }
 
         private void LateUpdate()
         {
@@ -64,10 +36,38 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             }
         }
 
+        private void OnEnable()
+        {
+            _lastPosition = transform.position;
+        }
+
+        private void OnDisable()
+        {
+            // Sécurité : tout désenregistrer si la cabine est désactivée en cours de trajet.
+            foreach (CharacterController controller in new List<CharacterController>(_riders))
+                Unregister(controller);
+        }
+
+        public void Register(CharacterController controller)
+        {
+            if (controller == null) return;
+            _riders.Add(controller);
+            CarriesByController[controller] = this;
+            _pendingDeltas[controller] = Vector3.zero;
+        }
+
+        public void Unregister(CharacterController controller)
+        {
+            if (controller == null) return;
+            _riders.Remove(controller);
+            CarriesByController.Remove(controller);
+            _pendingDeltas.Remove(controller);
+        }
+
         /// <summary>
-        /// Retourne (et consomme) le mouvement de plateforme que le contrôleur doit
-        /// appliquer à sa frame. À appeler depuis le mouvement du joueur, en TOUT
-        /// PREMIER dans Update(), avant la gravité et tout autre Move().
+        ///     Retourne (et consomme) le mouvement de plateforme que le contrôleur doit
+        ///     appliquer à sa frame. À appeler depuis le mouvement du joueur, en TOUT
+        ///     PREMIER dans Update(), avant la gravité et tout autre Move().
         /// </summary>
         public static bool TryConsumeDelta(CharacterController controller, out Vector3 delta)
         {

@@ -38,6 +38,7 @@ MonoBehaviour:
   CanBeCancellable: 1
   _cancelPriority: 1
   _damage: 10
+  _behavior: 3
   _chainable: 1
   _chain:
     _entries:

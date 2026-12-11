@@ -1,4 +1,4 @@
-<UXML xmlns="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+<UXML xmlns:uie="UnityEditor.UIElements" xmlns="UnityEngine.UIElements">
     <!-- StateSO inspector shell, in order:
            - field-script      : disabled m_Script PropertyField
            - toggle-dataless  : <see cref="DatalessState">DatalessState</see> toggle (bound manually in code, no bindingPath)
@@ -12,14 +12,14 @@
                                  and [ShowIf] applied by UXMLAttributes
          When the state is blank, everything below help-blank is hidden (see StateSOInspectorBuilder). -->
     <ScrollView name="state-so-inspector" class="state-so-inspector">
-        <uie:PropertyField name="field-script" label="Script" bindingPath="m_Script" />
-        <Toggle name="toggle-dataless" label="Dataless State" />
+        <uie:PropertyField name="field-script" label="Script" bindingPath="m_Script"/>
+        <Toggle name="toggle-dataless" label="Dataless State"/>
         <!-- HelpBox lives in the default UnityEngine.UIElements namespace on 6000.7.0b2
              (UnityEditor.UIElements.HelpBox was removed in this beta). -->
-        <HelpBox name="help-blank" message-type="Warning" text="Data-independent state: phase/duration data should remain unused for this state !" />
-        <VisualElement name="section-cancellable" class="section-cancellable" />
-        <VisualElement name="mount-dictionary" class="mount-dictionary" />
-        <VisualElement name="mount-timeline" class="mount-timeline" />
-        <VisualElement name="section-rest" class="section-rest" />
+        <HelpBox name="help-blank" message-type="Warning" text="Data-independent state: phase/duration data should remain unused for this state !"/>
+        <VisualElement name="section-cancellable" class="section-cancellable"/>
+        <VisualElement name="mount-dictionary" class="mount-dictionary"/>
+        <VisualElement name="mount-timeline" class="mount-timeline"/>
+        <VisualElement name="section-rest" class="section-rest"/>
     </ScrollView>
 </UXML>

@@ -87,6 +87,8 @@ namespace SynthOfRage.Scripts.Gameplay.Common.InputCommands
         {
             if (command.IsEmpty) return false;
 
+            // Strictly greater: an equal-priority command never replaces the buffered one (no double-stacking
+            // the same action, e.g. LightAttack over a buffered LightAttack) — only a stronger command displaces it.
             if (Commands.Count > 0)
                 return command.Priority > Commands.Last.Value.Priority;
 
