@@ -115,7 +115,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
                 _moveHeldUntil = Time.time + _moveHoldGrace;
 
             if (Time.time < _moveHeldUntil && !MoveOnTop())
-                _inputBuffer.Stack(InputCommandFactory.CreateMoveCommand());
+                _inputBuffer.Stack(InputCommandFactory.CreateMoveCommand(_move.ReadValue<Vector2>()));
         }
 
         private bool MoveOnTop()
@@ -177,7 +177,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
 
         private void OnMoveInputCallback(InputAction.CallbackContext ctx)
         {
-            _inputBuffer.Stack(InputCommandFactory.CreateMoveCommand());
+            // CallbackContext is sampled here; only its Vector2 value is stored in the buffered command.
+            _inputBuffer.Stack(InputCommandFactory.CreateMoveCommand(ctx.ReadValue<Vector2>()));
         }
         private void OnMoveEndInputCallback(InputAction.CallbackContext ctx)
         {

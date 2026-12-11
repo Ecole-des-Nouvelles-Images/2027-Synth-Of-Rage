@@ -17,5 +17,4 @@ MonoBehaviour:
   _cancelPriority: 0
   StatePhases:
     _sequence: []
-  _moveSpeed: 1
-  _acceleration: 1
+  _moveSpeed: 10

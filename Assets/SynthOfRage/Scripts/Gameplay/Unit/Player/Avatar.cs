@@ -1,10 +1,10 @@
-using System;
-
+using SynthOfRage.Scripts.Debug;
+using SynthOfRage.Scripts.Gameplay.Common.InputCommands;
 using UnityEngine;
-
 using SynthOfRage.Scripts.Gameplay.Common.StateMachine;
 using SynthOfRage.Scripts.Gameplay.Common.StateMachine.States;
 using SynthOfRage.Scripts.Gameplay.SO.States;
+using SynthOfRage.Scripts.Gameplay.Unit.Movement;
 using SynthOfRage.Scripts.Gameplay.Unit.Player.States;
 
 namespace SynthOfRage.Scripts.Gameplay.Unit.Player
@@ -13,24 +13,77 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
     /// The main class that represents the player.
     /// Act as a hub or context for all other required components and gameplay logic
     /// </summary>
-    [RequireComponent(typeof(AvatarController))]
-    public class Avatar : UnitBase
+    [RequireComponent(typeof(AvatarController), typeof(CharacterController))]
+    public class Avatar : UnitBase, IMovementSpaceParticipant, IMovementSpaceRotationReceiver
     {
+        [Header("Movement Space")]
+        [SerializeField] private MovementSpace startingMovementSpace;
+
+        private MovementSpace currentMovementSpace;
+        private bool hasStarted;
+
+        private float stableBlendProgress;
+        private bool hasStableBlendProgress;
+
+        public MovementSpace CurrentMovementSpace => currentMovementSpace;
+        
+        #region Unity Lifecycle
+        
         // protected override void Awake()
         // {
         //     base.Awake();
         // }
-
+        
         protected override void Start()
         {
             base.Start();
 
             if (FSM == null)
-                throw new Exception("FSM is not recovered by Avatar");
+                throw new System.Exception("FSM is not recovered by Avatar");
 
             // The whole moveset (states + data assets + command mapping) is declared in the inspector
             // State entries; FSM.Init asks the unit (CreateState) which behavior class pairs with each StateSO.
             FSM.Init(this, StateEntries);
+
+            hasStarted = true;
+            RegisterStartingMovementSpace();
+        }
+        
+        // protected override void Update()
+        // {
+        //     base.Update();
+        // }
+
+        private void OnEnable()
+        {
+            if (hasStarted)
+                RegisterStartingMovementSpace();
+        }
+
+        private void OnDisable()
+        {
+            if (currentMovementSpace != null)
+                currentMovementSpace.UnregisterPlayer(gameObject);
+        }
+        
+        #endregion
+
+        /// <summary>
+        /// Resolve the Move command payload before the FSM updates the target state.
+        /// Avatar remains the bridge; directional movement is still calculated by AvatarStateMove.
+        /// </summary>
+        public override BaseState ProcessCommand(InputCommand command)
+        {
+            if (command.Type == SynthOfRage.Scripts.Gameplay.Common.InputCommands.ECommandType.Move
+                && FSM != null
+                && FSM.States != null
+                && FSM.States.TryGet(SynthOfRage.Scripts.Gameplay.Common.InputCommands.ECommandType.Move, out BaseState moveState)
+                && moveState is AvatarStateMove move)
+            {
+                move.SetMoveInput(command.Context);
+            }
+
+            return base.ProcessCommand(command);
         }
 
         /// <summary>
@@ -43,7 +96,11 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
             IdleStateSO => new AvatarStateIdle(fsm),
             HitStunStateSO => new AvatarStateHitStun(fsm),
             SpecialStateSO => new AvatarStateSpecial(fsm),
-            MoveStateSO => new AvatarStateMove(fsm),
+            MoveStateSO => new AvatarStateMove(
+                fsm,
+                this,
+                GetComponent<CharacterController>(),
+                GetComponentInChildren<SpriteRenderer>()),
             JumpStateSO => new AvatarStateJump(fsm),
             DashStateSO => new AvatarStateDash(fsm),
             AttackStateSO { HasRoute: true } => new RoutedState(fsm),
@@ -51,10 +108,86 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
             GenericStateSO => new GenericState(fsm),
             _ => null
         };
+        
+        #region Movement Space
+        
+        /// <summary>
+        /// Sets the initial MovementSpace. Call this after Instantiate and before
+        /// Start, or at runtime to transfer the Avatar to another starting space.
+        /// </summary>
+        public void SetStartingMovementSpace(MovementSpace movementSpace)
+        {
+            if (startingMovementSpace == movementSpace)
+                return;
 
-        // protected override void Update()
-        // {
-        //     base.Update();
-        // }
+            if (currentMovementSpace != null)
+                currentMovementSpace.UnregisterPlayer(gameObject);
+
+            startingMovementSpace = movementSpace;
+
+            if (hasStarted)
+                RegisterStartingMovementSpace();
+        }
+
+        private void RegisterStartingMovementSpace()
+        {
+            if (startingMovementSpace == null)
+            {
+                Log.Error($"[{nameof(Avatar)}] No Starting Movement Space assigned on {name}.", this);
+                return;
+            }
+
+            startingMovementSpace.RegisterPlayer(gameObject);
+        }
+
+        /// <summary>
+        /// MovementSpace ownership callback. Avatar only stores the current owner;
+        /// the active state performs all movement and boundary calculations.
+        /// </summary>
+        public void OnMovementSpaceChanged(MovementSpace newMovementSpace)
+        {
+            currentMovementSpace = newMovementSpace;
+        }
+
+        /// <summary>
+        /// MovementSpace calls this interface on Avatar. Rotation interpolation is
+        /// shared Avatar behavior, so it remains continuous independently of the active state.
+        /// </summary>
+        public void ApplyMovementSpaceRotation(
+            Quaternion sourceRotation,
+            Quaternion targetRotation,
+            float blendProgress,
+            float maxProgressSpeed,
+            float deltaTime)
+        {
+            if (!hasStableBlendProgress)
+            {
+                float totalAngle = Quaternion.Angle(sourceRotation, targetRotation);
+                float currentAngle = Quaternion.Angle(sourceRotation, transform.rotation);
+                stableBlendProgress = totalAngle <= 0.001f
+                    ? 0f
+                    : Mathf.Min(blendProgress, Mathf.Clamp01(currentAngle / totalAngle));
+                hasStableBlendProgress = true;
+            }
+
+            stableBlendProgress = Mathf.MoveTowards(
+                stableBlendProgress,
+                blendProgress,
+                maxProgressSpeed * deltaTime);
+
+            transform.rotation = Quaternion.Slerp(
+                sourceRotation,
+                targetRotation,
+                Mathf.Clamp01(stableBlendProgress));
+        }
+
+        public void SetMovementSpaceRotation(Quaternion rotation)
+        {
+            transform.rotation = rotation;
+            stableBlendProgress = 0f;
+            hasStableBlendProgress = false;
+        }
+        
+        #endregion
     }
 }
