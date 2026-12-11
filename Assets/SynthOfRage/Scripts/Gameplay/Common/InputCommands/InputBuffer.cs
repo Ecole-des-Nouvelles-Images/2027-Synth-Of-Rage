@@ -46,8 +46,6 @@ namespace SynthOfRage.Scripts.Gameplay.Common.InputCommands
 
             Commands.AddLast(command);
             ResetBufferTimer();
-
-            Log.Info($"{Commands.Last.Value.GetType().Name} >> ADDED | Taille du buffer : {Commands.Count}");
         }
 
         /// <summary>Read and consume the top (newest) stacked <see cref="InputCommand"/> from the buffer.</summary>

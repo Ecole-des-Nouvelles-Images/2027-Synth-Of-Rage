@@ -83,7 +83,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
             }
 
             moveSpeed = 5f;
-            if (Context.States.TryGet(ECommandType.Move, out BaseState moveState) &&
+            if (FSM.States.TryGet(ECommandType.Move, out BaseState moveState) &&
                 moveState.StateData is MoveStateSO moveData)
             {
                 moveSpeed = moveData.MoveSpeed;
@@ -178,7 +178,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
 
             // Jump is open-ended in the FSM by default, so it returns to Idle
             // when its curve has completed. A finite state duration is also honored.
-            Context.ReturnToDefaultState();
+            FSM.ReturnToDefaultState();
         }
 
         private void ProcessMovementSpace()

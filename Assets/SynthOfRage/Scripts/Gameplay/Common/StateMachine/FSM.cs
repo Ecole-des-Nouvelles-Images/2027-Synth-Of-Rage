@@ -151,7 +151,7 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
                         Log.Warn($"{Context.name}: '{data.name}' route fallback '{routable.Route.Fallback.name}' is not registered on this unit");
                 }
 
-                if (data is AttackStateSO attack && attack.Routeable && !attack.HasRoute)
+                if (data is AttackStateSO { Routeable: true, HasRoute: false })
                     Log.Warn($"{Context.name}: attack state '{data.name}' has routing enabled but an empty route table; payload commands (HasMultipleOutputs) resolve to the state itself");
 
                 // TODO: airborne states (Jump, air attacks) are intentionally open-ended + non-cancellable: air attacks can
@@ -302,10 +302,8 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
             if (!IsRunning || DefaultState == null || CurrentState == DefaultState)
                 return;
 
-            SwitchState(
-                DefaultState,
-                cancelledByInput: false,
-                enteringPriority: InputCommand.Empty.Priority);
+            // TODO: Watch old parameter "enteringPriority" that seems obsolete but still present
+            SwitchState(DefaultState, cancelledByInput: false);
         }
 
         /// <summary>
