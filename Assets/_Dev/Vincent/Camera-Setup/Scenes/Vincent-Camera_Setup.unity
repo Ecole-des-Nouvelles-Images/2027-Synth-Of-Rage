@@ -1429,7 +1429,7 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 657405214117668247, guid: da22d044d5d397f45bf3bcd5d3dfa477, type: 3}
-      propertyPath: movementSpace
+      propertyPath: _movementSpace
       value: 
       objectReference: {fileID: 1292111214}
     - target: {fileID: 4408807915858138094, guid: da22d044d5d397f45bf3bcd5d3dfa477, type: 3}

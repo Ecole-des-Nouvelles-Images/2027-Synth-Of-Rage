@@ -16,7 +16,10 @@ namespace SynthOfRage.Scripts.Editor.PropertyDrawers
     /// runtime soft-lock warning would treat the state as open-ended. Start is clamped to
     /// [<see cref="StatePhasePropertyHelper.StartLowerBound"/> … End - 1] (0 for the first sorted entry, previous
     /// sorted entry's End + 1 afterwards), End is clamped to Start + 1.<br/>
-    /// The Cancellable toggle is greyed while the owning state's master switch <c>CanBeCancellable</c> is off.
+    /// The Cancellable toggle is always editable: per-phase cancellability is the source of truth
+    /// (<c>StateSO.IsCancellableAt</c>), and the state-level <c>CanBeCancellable</c> flag is only a display mirror
+    /// derived from these rows — greying the toggles off it would deadlock (uncheck every row and none could be
+    /// re-enabled).
     /// All reads/writes go through serialized property paths only (the row is recovered from
     /// <c>propertyPath</c>, no reflection walk over the object graph).
     /// </summary>
@@ -53,15 +56,10 @@ namespace SynthOfRage.Scripts.Editor.PropertyDrawers
             SerializedProperty rowProp = StatePhasePropertyHelper.RowFromValueProperty(property);
             int startLower = rowProp != null ? StatePhasePropertyHelper.StartLowerBound(rowProp) : 0;
 
-            SerializedProperty master = StatePhasePropertyHelper.ResolveCanBeCancellable(property.serializedObject);
-            bool masterOn = master == null || master.boolValue;
-
             EditorGUI.BeginChangeCheck();
             int newStart = EditorGUI.IntField(startRect, "Start", startProp.intValue);
             int newEnd = EditorGUI.IntField(endRect, "End", endProp.intValue);
-            bool newCancellable;
-            using (new EditorGUI.DisabledScope(!masterOn)) // greyed while the master switch is off
-                newCancellable = EditorGUI.Toggle(cancellableRect, "Cancellable", cancellableProp.boolValue);
+            bool newCancellable = EditorGUI.Toggle(cancellableRect, "Cancellable", cancellableProp.boolValue);
             bool changed = EditorGUI.EndChangeCheck();
 
             EditorGUIUtility.labelWidth = previousLabelWidth;

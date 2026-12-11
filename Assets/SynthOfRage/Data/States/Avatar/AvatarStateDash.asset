@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 197958ccdbfe461cb2ea4476ce132216, type: 3}
   m_Name: AvatarStateDash
   m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.Gameplay.SO.States.DashStateSO
-  IsIndependentFromData: 0
+  DatalessState: 0
   StatePhases:
     _sequence:
     - key: 3
@@ -21,6 +21,7 @@ MonoBehaviour:
         End: 30
         Cancellable: 1
   CanBeCancellable: 1
+  _cancelPriority: 2
   _dashDistance: 20
   _dashDuration: 30
   _cooldown: 30

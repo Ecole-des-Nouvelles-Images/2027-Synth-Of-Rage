@@ -124305,10 +124305,10 @@ MonoBehaviour:
   combatCenter: {fileID: 2082626964}
   combatMovementSpace: {fileID: 454123803}
   nextMovementSpace: {fileID: 100996405}
-  cameraPreset: {fileID: 11400000, guid: 0526e707546c55b419ccf13c58af0334, type: 2}
-  startShakePreset: {fileID: 11400000, guid: 33fdb137306bedd40b621f1e0a3b6670, type: 2}
+   cameraPresetSo: {fileID: 11400000, guid: 0526e707546c55b419ccf13c58af0334, type: 2}
+   startShakePresetSo: {fileID: 11400000, guid: 33fdb137306bedd40b621f1e0a3b6670, type: 2}
   startShakeDelay: 0
-  endShakePreset: {fileID: 11400000, guid: 7b75d5549beafb1429bbd3d35df12076, type: 2}
+   endShakePresetSo: {fileID: 11400000, guid: 7b75d5549beafb1429bbd3d35df12076, type: 2}
   endShakeDelay: 0
   waves:
   - displayName: Wave 1

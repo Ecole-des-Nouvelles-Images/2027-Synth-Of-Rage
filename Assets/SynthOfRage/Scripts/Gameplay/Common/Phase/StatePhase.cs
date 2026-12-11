@@ -46,6 +46,22 @@ namespace SynthOfRage.Scripts.Gameplay.Common.Phase
             }
         }
 
+        /// <summary>True iff at least one phase interval is marked <see cref="FrameInterval.Cancellable"/> — the phase-derived state-level cancellability consumed by <c>StateSO.IsCancellable</c>. Not cached: the flag is toggled per row in the inspector and this is read on the hot path of tiny dictionaries only.</summary>
+        public bool AnyCancellable
+        {
+            get
+            {
+                if (Phases == null)
+                    return false;
+
+                foreach (FrameInterval interval in Phases.Values)
+                    if (interval.Cancellable)
+                        return true;
+
+                return false;
+            }
+        }
+
         public EPhaseType GetCurrentPhase(int currentFrame)
         {
             return TryGetIntervalAt(currentFrame, out FrameInterval interval) ? GetKeyOf(interval) : EPhaseType.None;

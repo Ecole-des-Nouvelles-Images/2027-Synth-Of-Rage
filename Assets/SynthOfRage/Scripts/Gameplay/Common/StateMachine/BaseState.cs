@@ -15,6 +15,13 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
         public StateSO StateData { get; set; }
 
         /// <summary>
+        /// Cancel bar of this state, read live from <see cref="StateData"/> (<see cref="StateSO.CancelPriority"/>) so it is
+        /// always in sync with the asset: an incoming command only preempts this state (when cancellable at the current
+        /// frame) if the command's priority reaches this value. 0 while no data asset is assigned.
+        /// </summary>
+        public int CancelPriority => StateData ? StateData.CancelPriority : 0;
+
+        /// <summary>
         /// The parent <see cref="FSM"/> owning the state instance and providing additional context.
         /// </summary>
         protected FSM Context;

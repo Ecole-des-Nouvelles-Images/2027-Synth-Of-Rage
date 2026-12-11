@@ -12,8 +12,10 @@ namespace SynthOfRage.Scripts.Editor.CustomEditor
     /// When <see cref="StateSO.DatalessState">DatalessState</see> is on, only that toggle stays visible: every other property, including fields
     /// declared in derived classes, is hidden. The toggle itself always stays drawn so a dataless state can
     /// be turned back off.<br/>
-    /// The read-only "CanBeCancellable" field is an auto-synced helper (checked iff at least one phase interval is
-    /// cancellable) — see the sync in <see cref="StateSOInspectorBuilder"/>.<br/>
+    /// The "CanBeCancellable" field is an auto-synced display mirror (checked iff at least one phase interval is
+    /// cancellable) — see the sync in <see cref="StateSOInspectorBuilder"/>. It is read-only while the phase rows
+    /// drive cancellability, and editable for open-ended states (dataless or no phase rows), where the flag applies
+    /// to every frame.<br/>
     /// The whole inspector is UI Toolkit, built by <see cref="StateSOInspectorBuilder"/> from
     /// <c>UTK/Editor/StateSOInspector.uxml</c>: disabled script field, dataless toggle, blank-state HelpBox,
     /// the phase dictionary (default IMGUI rendering inside an <c>IMGUIContainer</c>), the custom phase timeline,

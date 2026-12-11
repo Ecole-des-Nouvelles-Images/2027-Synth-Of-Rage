@@ -49,7 +49,7 @@ MonoBehaviour:
   combatCenter: {fileID: 5597204148839683672}
   movementSpace: {fileID: 5597204148839683672}
   nextMovementSpace: {fileID: 0}
-  cameraPreset: {fileID: 11400000, guid: 7ed50fefb237b4948840a6df63e95acc, type: 2}
+   cameraPresetSo: {fileID: 11400000, guid: 7ed50fefb237b4948840a6df63e95acc, type: 2}
   showGizmos: 1
   showCameraFrustum: 1
   centerGizmoSize: 0.5

@@ -12,10 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a17641a35c6f4cfe8ee4093b906038be, type: 3}
   m_Name: AvatarStateJump
   m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.Gameplay.SO.States.JumpStateSO
-  _isIndependentFromData: 0
+  DatalessState: 0
   StatePhases:
     _sequence: []
   CanBeCancellable: 0
+  _cancelPriority: 1
   _jumpForce: 20
   _airControl: 0
   _coyoteFrames: 6

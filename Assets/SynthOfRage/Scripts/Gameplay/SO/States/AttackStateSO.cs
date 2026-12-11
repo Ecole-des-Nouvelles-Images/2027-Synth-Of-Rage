@@ -2,7 +2,6 @@ using SynthOfRage.Scripts.Gameplay.Common.Data;
 using SynthOfRage.Scripts.Utilities.Attributes;
 using UnityEngine;
 using SynthOfRage.Scripts.Gameplay.Common.StateMachine.States;
-using UnityEngine.Serialization;
 
 namespace SynthOfRage.Scripts.Gameplay.SO.States
 {
@@ -22,7 +21,6 @@ namespace SynthOfRage.Scripts.Gameplay.SO.States
         [SerializeField] private float _damage;
         public float Damage => _damage;
 
-        [FormerlySerializedAs("_hasChain")]
         [Header("Combo chain (optional)")]
         [Tooltip("Enable combo chaining for this state.\nUncheck to hide the chain data and disable chaining")]
         [SerializeField] private bool _chainable = true;
@@ -31,7 +29,6 @@ namespace SynthOfRage.Scripts.Gameplay.SO.States
         [SerializeField] private ComboChainData _chain;
         public ComboChainData Chain => _chainable ? _chain : null;
 
-        [FormerlySerializedAs("_hasRoute")]
         [Header("Output routing (optional)")]
         [Tooltip("Enable output routing for this state.\nUncheck to hide the route table and disable routing")]
         [SerializeField] private bool _routeable = true;
