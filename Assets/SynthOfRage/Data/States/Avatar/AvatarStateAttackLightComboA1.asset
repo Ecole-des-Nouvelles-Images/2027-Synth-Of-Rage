@@ -21,22 +21,22 @@ MonoBehaviour:
       value:
         Start: 0
         End: 1
-        Cancellable: 1
+        Cancellable: 0
     - key: 2
       value:
         Start: 2
         End: 12
-        Cancellable: 1
+        Cancellable: 0
     - key: 3
       value:
         Start: 13
         End: 19
-        Cancellable: 1
+        Cancellable: 0
     - key: 4
       value:
         Start: 20
         End: 36
-        Cancellable: 0
+        Cancellable: 1
   _damage: 10
   _chainable: 1
   _chain:
