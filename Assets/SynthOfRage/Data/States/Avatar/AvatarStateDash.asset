@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.Gameplay.SO.States.DashStateSO
   DatalessState: 0
   CanBeCancellable: 1
+  _cancelPriority: 2
   StatePhases:
     _sequence:
     - key: 3

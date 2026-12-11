@@ -8,7 +8,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
     [Preserve]
     public class AvatarStateLightAttack3 : BaseState
     {
-        private static readonly int _animatorActiveState = Animator.StringToHash("AttackLight3");
+        private static readonly int _animatorActiveState = Animator.StringToHash("LightAttack3");
         
         public AvatarStateLightAttack3(FSM fsm) : base(fsm) {}
 
