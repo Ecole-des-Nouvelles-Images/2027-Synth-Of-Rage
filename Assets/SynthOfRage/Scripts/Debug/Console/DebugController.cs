@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 using UnityEngine.UIElements;
 
 using SynthOfRage.Scripts.Debug.UI;
@@ -77,6 +78,9 @@ namespace SynthOfRage.Scripts.Debug.Console
 
         protected override void OnDestroy()
         {
+            if (DebugUI.IsInitialized && DebugUI.Root != null)
+                DebugUI.Root.UnregisterCallback<KeyDownEvent>(OnDebugUIKeyDown, TrickleDown.TrickleDown);
+
             _triggerKey.performed -= OnToggleConsole;
             _returnKey.performed -= OnCommandReturned;
             _rewindKeys.performed -= OnRewindCommand;
@@ -99,6 +103,12 @@ namespace SynthOfRage.Scripts.Debug.Console
 
             if (_consoleInput != null)
                 _consoleInput.RegisterValueChangedCallback(evt => _input = evt.newValue);
+
+            // Swallow the console toggle key before it reaches any debug-UI text field, so pressing it only
+            // toggles the console instead of also typing the character into the input. The toggle itself is
+            // done by the InputAction, which listens on the Input System directly and is unaffected.
+            if (DebugUI.Root != null)
+                DebugUI.Root.RegisterCallback<KeyDownEvent>(OnDebugUIKeyDown, TrickleDown.TrickleDown);
 
             ApplyPanelLayout();
             SyncVisibility();
@@ -167,6 +177,26 @@ namespace SynthOfRage.Scripts.Debug.Console
             }
 
             SyncVisibility();
+        }
+
+        /// <summary>
+        /// Trickle-down key handler on the debug UI root: when the console toggle key is pressed, stop the
+        /// event so a focused text field does not insert it as a character. The key is matched against the
+        /// action's actual bound controls, so rebinding <see cref="_triggerKey"/> keeps this working.
+        /// </summary>
+        private void OnDebugUIKeyDown(KeyDownEvent evt)
+        {
+            if (_triggerKey == null || Keyboard.current == null)
+                return;
+
+            foreach (InputControl control in _triggerKey.controls)
+            {
+                if (control is KeyControl keyControl && Keyboard.current[keyControl.keyCode].wasPressedThisFrame)
+                {
+                    evt.StopPropagation();
+                    return;
+                }
+            }
         }
 
         private void OnToggleConsole(InputAction.CallbackContext ctx)

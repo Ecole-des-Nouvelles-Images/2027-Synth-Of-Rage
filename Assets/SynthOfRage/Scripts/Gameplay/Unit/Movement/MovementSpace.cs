@@ -53,6 +53,17 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
         private readonly Dictionary<GameObject, ActiveTransition> activeTransitions =
             new Dictionary<GameObject, ActiveTransition>();
 
+        private sealed class PlayerRegistration
+        {
+            public IMovementSpaceParticipant Participant;
+            public IMovementSpaceRotationReceiver RotationReceiver;
+        }
+
+        // Component contracts are cached at trigger registration, never queried
+        // during movement processing.
+        private readonly Dictionary<GameObject, PlayerRegistration> playerRegistrations =
+            new Dictionary<GameObject, PlayerRegistration>();
+
         // Global exclusive ownership prevents overlapping trigger volumes from
         // registering one pawn in two MovementSpaces, even without a participant
         // implementation on the controlled GameObject.
@@ -154,150 +165,77 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
         /// Runtime transition processing belongs to this MovementSpace, not the
         /// plain C# editor/debug manager.
         /// </summary>
-        private void FixedUpdate()
+        /// <summary>
+        /// Processes one registered pawn on demand, after that pawn's own FSM has
+        /// moved its CharacterController. MovementSpace no longer polls every pawn
+        /// from its own FixedUpdate.
+        /// </summary>
+        public void ProcessPlayer(GameObject player)
         {
-            ProcessRegisteredPlayers();
-        }
+            if (player == null ||
+                !playerRegistrations.TryGetValue(player, out PlayerRegistration registration))
+                return;
 
-        private void ProcessRegisteredPlayers()
-        {
-            for (int i = internalPlayer.Count - 1; i >= 0; i--)
+            IMovementSpaceParticipant participant = registration.Participant;
+            IMovementSpaceRotationReceiver rotationReceiver = registration.RotationReceiver;
+
+            if (participant != null &&
+                participant.CurrentMovementSpace != null &&
+                participant.CurrentMovementSpace != this)
             {
-                GameObject player = internalPlayer[i];
+                UnregisterPlayer(player);
+                return;
+            }
 
-                if (player == null)
+            if (!TryGetOrBeginTransition(player, rotationReceiver,
+                    out MovementSpaceTransitionBlender.BlendResult blendResult))
+            {
+                if (TryGetDirectConnectionCrossing(player, out MovementSpace directTarget))
                 {
-                    internalPlayer.RemoveAt(i);
-                    continue;
-                }
-
-                // A player can overlap two MovementSpace trigger volumes.
-                // Only its currently assigned space is allowed to drive rotation.
-                // This prevents two FixedUpdates from fighting over the same Transform.
-                IMovementSpaceParticipant participant =
-                    player.GetComponent(typeof(IMovementSpaceParticipant)) as IMovementSpaceParticipant;
-
-                if (participant != null &&
-                    participant.CurrentMovementSpace != null &&
-                    participant.CurrentMovementSpace != this)
-                {
-                    activeTransitions.Remove(player);
-                    internalPlayer.RemoveAt(i);
-                    continue;
-                }
-
-                IMovementSpaceRotationReceiver rotationReceiver =
-                    player.GetComponent(typeof(IMovementSpaceRotationReceiver)) as IMovementSpaceRotationReceiver;
-
-                if (!TryGetOrBeginTransition(
-                        player,
-                        out MovementSpaceTransitionBlender.BlendResult blendResult))
-                {
-                    // A connection without a usable blend remains traversable.
-                    // Wait until the pawn has crossed the source opening AND
-                    // entered the target's other hard bounds before transferring
-                    // ownership. This avoids handing control to a target that
-                    // would immediately clamp the pawn back out of its volume.
-                    if (TryGetDirectConnectionCrossing(player, out MovementSpace directTarget))
-                    {
-                        rotationReceiver?.SetMovementSpaceRotation(directTarget.transform.rotation);
-                        UnregisterPlayer(player);
-                        participant?.OnMovementSpaceChanged(directTarget);
-                        directTarget.RegisterPlayer(player);
-                    }
-
-                    continue;
-                }
-
-                // Rotation is calculated by the blender but applied by the
-                // player controller through its dedicated receiver contract.
-                // MovementSpace only orchestrates ownership and transition timing.
-
-                rotationReceiver?.ApplyMovementSpaceRotation(
-                    blendResult.Source.transform.rotation,
-                    blendResult.Target.transform.rotation,
-                    blendResult.Progress,
-                    3f,
-                    Time.fixedDeltaTime);
-
-                if (activeTransitions.TryGetValue(player, out ActiveTransition progressState))
-                    progressState.GeometricProgress = blendResult.GeometricProgress;
-
-                // The transition ends at the end of the geometric blend corridor.
-                // Do not teleport to the target boundary: the pawn has already
-                // travelled continuously through the corridor, and snapping it
-                // here can place it against the target's next hard constraint.
-                if (blendResult.GeometricProgress >= 1f)
-                {
-                    MovementSpace target = blendResult.Target;
-                    if (target == null)
-                        continue;
-
-                    // Reaching the geometric end of the blend is the handoff.
-                    // Never wait for the pawn to satisfy the target's complete
-                    // hard bounds while the source still owns and constrains it.
-                    // The geometric corridor has reached its target endpoint.
-                    // Rotation smoothing must never delay physical ownership transfer.
-                    rotationReceiver?.SetMovementSpaceRotation(target.transform.rotation);
-
-                    // Transfer in place: no teleport, no competing owner.
+                    rotationReceiver?.SetMovementSpaceRotation(directTarget.transform.rotation);
                     UnregisterPlayer(player);
-                    participant?.OnMovementSpaceChanged(target);
-                    target.RegisterPlayer(player);
+                    participant?.OnMovementSpaceChanged(directTarget);
+                    directTarget.RegisterPlayer(player);
                 }
+
+                return;
+            }
+
+            rotationReceiver?.ApplyMovementSpaceRotation(
+                blendResult.Source.transform.rotation,
+                blendResult.Target.transform.rotation,
+                blendResult.Progress,
+                3f,
+                Time.fixedDeltaTime);
+
+            if (blendResult.GeometricProgress >= 1f)
+            {
+                MovementSpace target = blendResult.Target;
+                if (target == null)
+                    return;
+
+                rotationReceiver?.SetMovementSpaceRotation(target.transform.rotation);
+                UnregisterPlayer(player);
+                participant?.OnMovementSpaceChanged(target);
+                target.RegisterPlayer(player);
             }
         }
 
-        private void OnTriggerEnter(Collider other)
-        {
-            if (other == null)
-                return;
-
-            GameObject playerObject = other.attachedRigidbody != null
-                ? other.attachedRigidbody.gameObject
-                : other.transform.root.gameObject;
-
-            RegisterPlayer(playerObject);
-        }
-
-        private void OnTriggerExit(Collider other)
-        {
-            if (other == null)
-                return;
-
-            GameObject playerObject = other.attachedRigidbody != null
-                ? other.attachedRigidbody.gameObject
-                : other.transform.root.gameObject;
-
-            // A player may leave the source trigger while still traversing its
-            // outgoing blend corridor. Keep tracking it until the transition ends.
-            if (activeTransitions.ContainsKey(playerObject))
-                return;
-
-            if (TryGetAnyBlendRotation(
-                    playerObject.transform.position,
-                    out MovementSpaceTransitionBlender.BlendResult blendResult) &&
-                blendResult.Target != null)
-                return;
-
-            // Trigger exit may happen before FixedUpdate gets a chance to
-            // complete a non-blended direct handoff. Retain source ownership
-            // while the pawn is beyond a configured, passable connection.
-            if (TryGetDirectConnectionCrossing(playerObject, out _, requireTargetBounds: false))
-                return;
-
-            UnregisterPlayer(playerObject);
-        }
-
+        /// <summary>
+        /// Registers a pawn explicitly from its Avatar's StartingMovementSpace
+        /// or when a configured transition hands ownership to this space.
+        /// No trigger collider is required.
+        /// </summary>
         public void RegisterPlayer(GameObject player)
         {
             if (player == null)
                 return;
 
-            // A pawn has exactly one MovementSpace owner at a time. Trigger
-            // overlap cannot create a second registration or a competing blend.
             if (PlayerOwners.TryGetValue(player, out MovementSpace currentOwner) &&
                 currentOwner != null && currentOwner != this)
+                return;
+
+            if (playerRegistrations.ContainsKey(player))
                 return;
 
             IMovementSpaceParticipant participant =
@@ -308,14 +246,18 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
                 participant.CurrentMovementSpace != this)
                 return;
 
-            for (int i = 0; i < internalPlayer.Count; i++)
-            {
-                if (internalPlayer[i] == player)
-                    return;
-            }
+            IMovementSpaceRotationReceiver rotationReceiver =
+                player.GetComponent(typeof(IMovementSpaceRotationReceiver)) as IMovementSpaceRotationReceiver;
 
             internalPlayer.Add(player);
+            playerRegistrations.Add(player, new PlayerRegistration
+            {
+                Participant = participant,
+                RotationReceiver = rotationReceiver
+            });
             PlayerOwners[player] = this;
+
+            participant?.OnMovementSpaceChanged(this);
         }
 
         /// <summary>
@@ -384,6 +326,9 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
 
             activeTransitions.Remove(player);
 
+            playerRegistrations.TryGetValue(player, out PlayerRegistration registration);
+            playerRegistrations.Remove(player);
+
             if (PlayerOwners.TryGetValue(player, out MovementSpace owner) && owner == this)
                 PlayerOwners.Remove(player);
 
@@ -392,11 +337,15 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
                 if (internalPlayer[i] == player)
                     internalPlayer.RemoveAt(i);
             }
-        }
 
+            if (registration?.Participant != null &&
+                registration.Participant.CurrentMovementSpace == this)
+                registration.Participant.OnMovementSpaceChanged(null);
+        }
 
         private bool TryGetOrBeginTransition(
             GameObject player,
+            IMovementSpaceRotationReceiver rotationReceiver,
             out MovementSpaceTransitionBlender.BlendResult result)
         {
             result = default;
@@ -427,8 +376,6 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
                 // transition and restores the source reference orientation.
                 // The player remains registered only here; the target cannot
                 // acquire ownership until a later completed handoff.
-                IMovementSpaceRotationReceiver rotationReceiver =
-                    player.GetComponent(typeof(IMovementSpaceRotationReceiver)) as IMovementSpaceRotationReceiver;
                 rotationReceiver?.SetMovementSpaceRotation(transform.rotation);
                 activeTransitions.Remove(player);
             }

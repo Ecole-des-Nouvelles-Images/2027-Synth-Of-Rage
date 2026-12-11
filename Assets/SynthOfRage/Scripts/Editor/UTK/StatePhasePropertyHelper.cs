@@ -116,7 +116,7 @@ namespace SynthOfRage.Scripts.Editor.UTK
             return null;
         }
 
-        /// <summary>Serialized name of the <see cref="StateSO.DatalessState">DatalessState</see> flag. Single source shared by the whole inspector chain.</summary>
+        /// <summary>Serialized names of the <see cref="StateSO.DatalessState">DatalessState</see> flag. Single source shared by the whole inspector chain.</summary>
         public static readonly string[] DatalessNames = { "DatalessState" };
 
         /// <summary>Serialized name of the phases field.</summary>

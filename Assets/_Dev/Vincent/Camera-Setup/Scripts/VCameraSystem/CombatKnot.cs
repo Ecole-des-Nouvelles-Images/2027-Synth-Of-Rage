@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using _Old.Gameplay.Unit.Player.Movement.Utils;
 using SynthOfRage.Scripts.Gameplay.SO.Camera;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 {
@@ -23,12 +22,10 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
         [Tooltip("Movement Space utilisé après la fin de ce combat.")]
         [SerializeField] private MovementSpace nextMovementSpace;
 
-        [FormerlySerializedAs("cameraPreset")]
         [Header("Camera")]
         [Tooltip("Preset caméra appliqué lors de l'entrée en combat.")]
         [SerializeField] private VCameraPresetSO cameraPresetSo;
 
-        [FormerlySerializedAs("startShakePreset")]
         [Header("Camera Shake")]
         [Tooltip("Shake joué au début du combat.")]
         [SerializeField] private VCameraShakePresetSO startShakePresetSo;
@@ -36,7 +33,6 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
         [Tooltip("Délai avant le shake de début de combat.")]
         [SerializeField, Min(0f)] private float startShakeDelay;
 
-        [FormerlySerializedAs("endShakePreset")]
         [Tooltip("Shake joué à la fin du combat.")]
         [SerializeField] private VCameraShakePresetSO endShakePresetSo;
 

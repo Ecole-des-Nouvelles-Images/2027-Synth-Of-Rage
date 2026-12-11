@@ -11,6 +11,6 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine.States
     [Preserve]
     public class GenericState : BaseState
     {
-        public GenericState(FSM context) : base(context) { }
+        public GenericState(FSM fsm) : base(fsm) { }
     }
 }

@@ -15,9 +15,16 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
         public StateSO StateData { get; set; }
 
         /// <summary>
-        /// The parent <see cref="FSM"/> owning the state instance and providing additional context.
+        /// Cancel bar of this state, read live from <see cref="StateData"/> (<see cref="StateSO.CancelPriority"/>) so it is
+        /// always in sync with the asset: an incoming command only preempts this state (when cancellable at the current
+        /// frame) if the command's priority reaches this value. 0 while no data asset is assigned.
         /// </summary>
-        protected FSM Context;
+        public int CancelPriority => StateData ? StateData.CancelPriority : 0;
+
+        /// <summary>
+        /// The parent <see cref="StateMachine.FSM"/> owning the state instance and providing additional context.
+        /// </summary>
+        protected FSM FSM;
 
         private int _execDuration;
 
@@ -35,10 +42,10 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
         /// <summary>
         /// Base constructor inherited by all derived classes
         /// </summary>
-        /// <param name="context">The <see cref="FSM"/> object to pass along</param>
-        protected BaseState(FSM context)
+        /// <param name="fsm">The <see cref="StateMachine.FSM"/> object to pass along</param>
+        protected BaseState(FSM fsm)
         {
-            Context = context;
+            FSM = fsm;
         }
 
         public virtual void EnterState() {}

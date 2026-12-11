@@ -24,7 +24,7 @@ namespace SynthOfRage.Scripts.Editor.UTK
         /// <summary>Name of the ScrollView root element inside <see cref="UxmlPath"/> (kebab-case, per project UTK convention).</summary>
         public const string RootName = "state-so-inspector";
 
-        /// <summary>Name of the section holding the read-only <c>CanBeCancellable</c> field, placed between the dataless toggle and the phase dictionary to match the field order in <c>StateSO</c>.</summary>
+        /// <summary>Name of the section holding the <c>CanBeCancellable</c> field (read-only when phase-driven, editable when open-ended), placed between the dataless toggle and the phase dictionary to match the field order in <c>StateSO</c>.</summary>
         public const string SectionCancellableName = "section-cancellable";
 
         /// <summary>Name of the "rest" section holding one bound <see cref="UnityEditor.UIElements.PropertyField"/> per remaining serialized property.</summary>

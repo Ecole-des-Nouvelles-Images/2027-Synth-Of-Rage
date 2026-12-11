@@ -10,14 +10,27 @@ namespace SynthOfRage.Scripts.Gameplay.SO.States
     public class DashStateSO : GenericStateSO
     {
         [Header("Properties")]
-        [SerializeField] private float _dashDistance = 6f;
-        [Tooltip("Dash duration in frames")]
-        [SerializeField] private int _dashDuration = 12;
-        [Tooltip("Cooldown in frames before another dash is accepted")]
-        [SerializeField] private int _cooldown = 30;
+        [SerializeField, Min(0f)] private float _dashDistance = 6f;
+        [Tooltip("Cooldown in fixed-update frames before another dash is accepted.")]
+        [SerializeField, Min(0)] private int _cooldown = 30;
+
+        [Header("Dash Curve")]
+        [Tooltip("Evaluated over the owning state's normalized duration. The difference between consecutive samples determines the distance moved each frame.")]
+        [SerializeField] private AnimationCurve _dashCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
         public float DashDistance => _dashDistance;
-        public int DashDuration => _dashDuration;
         public int Cooldown => _cooldown;
+        public AnimationCurve DashCurve => _dashCurve;
+
+        protected override void OnValidate()
+        {
+            base.OnValidate();
+
+            _dashDistance = Mathf.Max(0f, _dashDistance);
+            _cooldown = Mathf.Max(0, _cooldown);
+
+            if (_dashCurve == null || _dashCurve.length == 0)
+                _dashCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
+        }
     }
 }

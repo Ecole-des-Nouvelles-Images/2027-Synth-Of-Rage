@@ -57,9 +57,10 @@ namespace SynthOfRage.Scripts.Editor.UTK
             // --- DatalessState toggle + blank-state visibility (manual binding, no bindingPath).
             WireDatalessToggle(root, serializedObject, toggleDataless, helpBlank, sectionCancellable, mountDictionary, mountTimeline, sectionRest);
 
-            // --- Read-only CanBeCancellable field between the dataless toggle and the phase dictionary,
+            // --- CanBeCancellable field between the dataless toggle and the phase dictionary,
             // matching the field order in StateSO (its [Header("Behavior")] renders natively on the bound field).
-            BuildCancellableSection(sectionCancellable, serializedObject, target);
+            // Read-only when the phase rows drive cancellability, editable when the state is open-ended.
+            BuildCancellableSection(sectionCancellable, serializedObject);
 
             // --- "Rest" properties: one bound PropertyField per remaining serialized property.
             // [ReadOnly]/[ShowIf] are applied via UXMLAttributes ([Header] labels are rendered
@@ -69,6 +70,8 @@ namespace SynthOfRage.Scripts.Editor.UTK
             // --- Phase dictionary (default IMGUI rendering) + phase timeline sharing one autofill
             // row-count memory, plus the autofill + CanBeCancellable sync on a leaf watcher.
             MountPhases(root, serializedObject, mountDictionary, mountTimeline);
+
+            RefreshCancellableEditability(root, serializedObject);
 
             return root;
         }
@@ -122,6 +125,7 @@ namespace SynthOfRage.Scripts.Editor.UTK
                     dataless.boolValue = evt.newValue;
                     serializedObject.ApplyModifiedProperties();
                     ApplyBlankVisibility();
+                    RefreshCancellableEditability(root, serializedObject);
                 });
 
                 // External changes (undo/redo, multi-edit): refresh the toggle + blank visibility.
@@ -131,6 +135,7 @@ namespace SynthOfRage.Scripts.Editor.UTK
                     if (dataless != null)
                         toggleDataless.SetValueWithoutNotify(dataless.boolValue);
                     ApplyBlankVisibility();
+                    RefreshCancellableEditability(root, serializedObject);
                 });
             }
 
@@ -138,14 +143,14 @@ namespace SynthOfRage.Scripts.Editor.UTK
         }
 
         /// <summary>
-        /// Draws the read-only <c>CanBeCancellable</c> field in its own section between the dataless toggle and the
-        /// phase dictionary, matching the field order in <c>StateSO</c>: one bound <see cref="PropertyField"/>
-        /// (the <c>[Header("Behavior")]</c> renders natively on it), greyed with an explanatory tooltip through
-        /// <see cref="UXMLAttributes.ApplyReadOnly"/>. Hidden for dataless states together with the other sections.
-        /// The attribute lookup uses the C# field name so it works even when the property still serializes under a
-        /// legacy name.
+        /// Draws the <c>CanBeCancellable</c> field in its own section between the dataless toggle and the phase
+        /// dictionary, matching the field order in <c>StateSO</c>: one bound <see cref="PropertyField"/> (the
+        /// <c>[Header("Behavior")]</c> renders natively on it). Hidden for dataless states together with the other
+        /// sections. Editability is NOT attribute-driven anymore (the field has no <c>[ReadOnly]</c>): it is
+        /// refreshed by <see cref="RefreshCancellableEditability"/> — read-only when the phase rows drive
+        /// cancellability, editable when the state is open-ended (dataless or no phase rows).
         /// </summary>
-        private static void BuildCancellableSection(VisualElement section, SerializedObject serializedObject, UnityEngine.Object target)
+        private static void BuildCancellableSection(VisualElement section, SerializedObject serializedObject)
         {
             SerializedProperty cancellable = StatePhasePropertyHelper.ResolveCanBeCancellable(serializedObject);
             if (cancellable == null)
@@ -154,11 +159,32 @@ namespace SynthOfRage.Scripts.Editor.UTK
             var field = new PropertyField { name = cancellable.name, bindingPath = cancellable.propertyPath };
             section.Add(field);
 
-            ReadOnlyAttribute readOnly = UXMLAttributes.FindAttribute<ReadOnlyAttribute>(target, "CanBeCancellable");
-            if (readOnly != null)
-                UXMLAttributes.ApplyReadOnly(field, readOnly);
-
             section.Bind(serializedObject);
+        }
+
+        /// <summary>
+        /// Enables/disables the <c>CanBeCancellable</c> <see cref="PropertyField"/> under <paramref name="root"/>:
+        /// greyed (read-only) when the state has phase rows and is not dataless — the flag is then auto-computed
+        /// from the intervals (see <see cref="SyncCanBeCancellable"/>) and only displayed; editable when the state
+        /// is open-ended (dataless or no phase rows), where the flag drives cancellability on every frame
+        /// (<c>StateSO.IsCancellable</c> falls back to it). Called at build time and re-called whenever the dataless
+        /// flag or the phase row count changes.
+        /// </summary>
+        internal static void RefreshCancellableEditability(VisualElement root, SerializedObject serializedObject)
+        {
+            PropertyField field = root?.Q<PropertyField>(StatePhasePropertyHelper.CanBeCancellableNames[0]);
+            if (field == null)
+                return;
+
+            bool dataless = StatePhasePropertyHelper.ResolveDataless(serializedObject)?.boolValue ?? false;
+            SerializedProperty sequence = StatePhasePropertyHelper.ResolveSequence(serializedObject);
+            bool hasRows = sequence != null && sequence.isArray && sequence.arraySize > 0;
+            bool phasesDrive = hasRows && !dataless;
+
+            field.SetEnabled(!phasesDrive);
+            field.tooltip = phasesDrive
+                ? "Auto-computed from the phase intervals: checked iff at least one phase row is Cancellable. Edit the Cancellable toggles of the phase rows below instead."
+                : "State-level cancellability of this open-ended state (dataless or no phase rows): applies to every frame (see StateSO.IsCancellableAt).";
         }
 
         /// <summary>
@@ -246,6 +272,7 @@ namespace SynthOfRage.Scripts.Editor.UTK
                     watcher.Watch(sequence); // track newly added row leaves
                     StatePhasePropertyHelper.AutoFillNewRowsOnGrowth(serializedObject, sequence, rowCount);
                     SyncCanBeCancellable(serializedObject);
+                    RefreshCancellableEditability(root, serializedObject);
                 }
                 finally
                 {
@@ -305,9 +332,10 @@ namespace SynthOfRage.Scripts.Editor.UTK
 
         /// <summary>
         /// Sets the serialized <c>CanBeCancellable</c> flag to true iff at least one <c>StatePhases._sequence</c>
-        /// row is <see cref="Gameplay.Common.Phase.FrameInterval.Cancellable"/>. Skipped for blank
-        /// (data-independent) states — their flag stays as authored. Reads and writes go through
-        /// <see cref="SerializedProperty"/> only.
+        /// row is <see cref="Gameplay.Common.Phase.FrameInterval.Cancellable"/>. Skipped for open-ended states —
+        /// blank (data-independent) states and states without any phase row — whose flag stays as authored and
+        /// editable (there are no phases to derive it from; <c>StateSO.IsCancellable</c> falls back to it).
+        /// Reads and writes go through <see cref="SerializedProperty"/> only.
         /// </summary>
         private static void SyncCanBeCancellable(SerializedObject serializedObject)
         {
@@ -319,6 +347,10 @@ namespace SynthOfRage.Scripts.Editor.UTK
             SerializedProperty sequence = StatePhasePropertyHelper.ResolveSequence(serializedObject);
 
             if (canBeCancellable == null || sequence == null || !sequence.isArray)
+                return;
+
+            // No phase rows: nothing to derive the flag from — keep the authored (editable) value.
+            if (sequence.arraySize == 0)
                 return;
 
             // Rows the runtime dictionary ignores (None/duplicate key) don't count.

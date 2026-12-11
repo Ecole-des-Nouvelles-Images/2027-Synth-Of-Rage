@@ -14,7 +14,7 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine.States
     [Preserve]
     public class RoutedState : ChainableState, IRoutedState
     {
-        public RoutedState(FSM context) : base(context) { }
+        public RoutedState(FSM fsm) : base(fsm) { }
 
         /// <inheritdoc />
         public virtual BaseState ResolveOutput(int outputId)
@@ -22,7 +22,7 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine.States
             if (StateData is IRoutable { Route: not null } routable)
             {
                 StateSO variant = routable.Route.Resolve(outputId);
-                if (variant && Context.States.TryGetByData(variant, out BaseState target))
+                if (variant && FSM.States.TryGetByData(variant, out BaseState target))
                     return target;
             }
 

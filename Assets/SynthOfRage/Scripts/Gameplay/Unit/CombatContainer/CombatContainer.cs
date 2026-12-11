@@ -5,7 +5,6 @@ using SynthOfRage.Scripts.Gameplay.SO.Camera;
 using SynthOfRage.Scripts.Gameplay.Unit.Movement;
 using UnityEngine;
 using UnityEngine.Events;
-using UnityEngine.Serialization;
 
 namespace SynthOfRage.Scripts.Gameplay.Unit.CombatContainer
 {
@@ -51,12 +50,9 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.CombatContainer
         [SerializeField] private MovementSpace nextMovementSpace;
 
         [Header("Camera Presentation")]
-        [FormerlySerializedAs("cameraPresetSo")]
         [SerializeField] private VCameraPresetSO cameraPreset;
-        [FormerlySerializedAs("startShakePresetSo")]
         [SerializeField] private VCameraShakePresetSO startShakePreset;
         [SerializeField, Min(0f)] private float startShakeDelay;
-        [FormerlySerializedAs("endShakePresetSo")]
         [SerializeField] private VCameraShakePresetSO endShakePreset;
         [SerializeField, Min(0f)] private float endShakeDelay;
 

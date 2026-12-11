@@ -12,10 +12,56 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a17641a35c6f4cfe8ee4093b906038be, type: 3}
   m_Name: AvatarStateJump
   m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.Gameplay.SO.States.JumpStateSO
-  _isIndependentFromData: 0
+  DatalessState: 0
+  CanBeCancellable: 0
   StatePhases:
     _sequence: []
-  CanBeCancellable: 0
-  _jumpForce: 20
-  _airControl: 0
-  _coyoteFrames: 6
+  _jumpHeight: 5.5
+  _jumpDurationMultiplier: 1
+  _jumpCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.20168643
+      value: 0.99957645
+      inSlope: 0.16536288
+      outSlope: -0.0064229434
+      tangentMode: 1
+      weightedMode: 0
+      inWeight: 0.78686506
+      outWeight: 1
+    - serializedVersion: 3
+      time: 0.28281277
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: -2.4669762
+      outSlope: -2.4669762
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.13564812
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  _airSpeedMultiplier: 2
+  _airControl: 0.5
+  _takeoffMomentum: 0.75
+  _maxTakeoffSpeedMultiplier: 1.25
+  _airAcceleration: 150

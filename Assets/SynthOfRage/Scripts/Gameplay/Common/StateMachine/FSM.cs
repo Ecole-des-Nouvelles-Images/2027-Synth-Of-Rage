@@ -17,8 +17,8 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
     /// Finite state machine driving a <see cref="UnitBase"/>: every <see cref="FixedUpdate"/> is one logical
     /// frame (see <see cref="FrameClock"/>) that consumes one buffered input command and runs the matching state.<br/>
     /// Per frame, the resolved target state either replaces <see cref="CurrentState"/> right away (when the current
-    /// state is cancellable at this frame and the incoming command's priority reaches the current state's entering
-    /// priority) or only once it is over; timed states end on their own and fall back to
+    /// state is cancellable at this frame and the incoming command's priority reaches the current state's
+    /// <see cref="BaseState.CancelPriority"/>) or only once it is over; timed states end on their own and fall back to
     /// <see cref="DefaultState"/>.
     /// </summary>
     public class FSM : MonoBehaviour
@@ -40,8 +40,8 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
         private InputBuffer InputBuffer => Context.InputBuffer;
         private bool _isRunning;
 
-        /// <summary>Priority of the command that entered <see cref="CurrentState"/> (0 for the default state, <see cref="int.MaxValue"/> for a forced state). Used to gate input cancels: an incoming command only preempts the current state if its priority reaches this value.</summary>
-        private int _currentCommandPriority;
+        /// <summary>Whether <see cref="CurrentState"/> was entered through a bypass (<see cref="ForceState(BaseState)"/>): forced states are un-preemptable — no buffered command can cancel them, regardless of their <see cref="SO.States.StateSO.CancelPriority"/>.</summary>
+        private bool _currentStateForced;
 
         #endregion
 
@@ -151,7 +151,7 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
                         Log.Warn($"{Context.name}: '{data.name}' route fallback '{routable.Route.Fallback.name}' is not registered on this unit");
                 }
 
-                if (data is AttackStateSO attack && attack.RouteEnabled && !attack.HasRoute)
+                if (data is AttackStateSO attack && attack.Routeable && !attack.HasRoute)
                     Log.Warn($"{Context.name}: attack state '{data.name}' has routing enabled but an empty route table; payload commands (HasMultipleOutputs) resolve to the state itself");
 
                 // TODO: airborne states (Jump, air attacks) are intentionally open-ended + non-cancellable: air attacks can
@@ -215,25 +215,26 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
         private void SwitchOrHold(BaseState target, InputCommand command)
         {
             if (CanCancelCurrentState(command))
-                SwitchState(target, cancelledByInput: true, enteringPriority: command.Priority); // Input cancel: skip the remaining frames (e.g. recovery)
+                SwitchState(target, cancelledByInput: true); // Input cancel: skip the remaining frames (e.g. recovery)
             else if (IsOver(CurrentState))
-                SwitchState(target, cancelledByInput: false, enteringPriority: command.Priority); // State already over: the queued command takes the slot
+                SwitchState(target, cancelledByInput: false); // State already over: the queued command takes the slot
             else
                 CurrentState.UpdateState(); // Not cancellable and not over: the incoming command is ignored this frame
         }
 
         /// <summary>
-        /// Whether the current state can be interrupted by <paramref name="command"/> right now: the state must be
-        /// cancellable at this frame, not over, AND the incoming command's priority must reach the priority of the
-        /// command that entered the current state. A low-priority command (e.g. a held Move, priority 0) never
-        /// preempts a higher-priority state (e.g. an attack, priority 1+): it is re-buffered and takes the slot
-        /// once the current state is over.
+        /// Whether the current state can be interrupted by <paramref name="command"/> right now: the state must not be
+        /// forced (bypassed), must be cancellable at this frame, not over, AND the incoming command's priority must
+        /// reach the current state's own <see cref="BaseState.CancelPriority"/> (from its <see cref="SO.States.StateSO"/>).
+        /// A low-priority command (e.g. a held Move, priority 0) never preempts a higher-bar state (e.g. an attack):
+        /// it is re-buffered and takes the slot once the current state is over.
         /// </summary>
         private bool CanCancelCurrentState(InputCommand command) =>
             CurrentState.StateData
+            && !_currentStateForced
             && CurrentState.StateData.IsCancellableAt(FrameClock.Count)
             && !IsOver(CurrentState)
-            && command.Priority >= _currentCommandPriority;
+            && command.Priority >= CurrentState.CancelPriority;
 
         #endregion
 
@@ -265,9 +266,8 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
         /// </summary>
         /// <param name="newActiveState">The state to enter.</param>
         /// <param name="cancelledByInput">Whether an incoming command forced this switch (input cancel) rather than the state ending on its own.</param>
-        /// <param name="enteringPriority">Priority of the command that caused this switch; becomes the bar for future input cancels (see <see cref="CanCancelCurrentState"/>).</param>
-        /// <param name="bypassed">Whether an external <see cref="ForceState(BaseState)"/> forced this switch (bypass), regardless of cancellability.</param>
-        private void SwitchState(BaseState newActiveState, bool cancelledByInput, int enteringPriority, bool bypassed = false)
+        /// <param name="bypassed">Whether an external <see cref="ForceState(BaseState)"/> forced this switch (bypass), regardless of cancellability; the entered state stays un-preemptable until it ends (see <see cref="CanCancelCurrentState"/>).</param>
+        private void SwitchState(BaseState newActiveState, bool cancelledByInput, bool bypassed = false)
         {
             BaseState previous = CurrentState;
             previous.ExitState();
@@ -280,7 +280,7 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
 #endif
 
             CurrentState = newActiveState;
-            _currentCommandPriority = enteringPriority;
+            _currentStateForced = bypassed;
             FrameClock.ResetCount();
             CurrentState.ResetExecDuration();
             CurrentState.EnterState();
@@ -289,7 +289,23 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
         /// <summary>End the current (timed-out) state and fall back to <see cref="DefaultState"/>.</summary>
         private void EndState()
         {
-            SwitchState(DefaultState, cancelledByInput: false, enteringPriority: InputCommand.Empty.Priority);
+            SwitchState(DefaultState, cancelledByInput: false);
+        }
+
+        /// <summary>
+        /// Return to the default state using the normal input priority.
+        /// Unlike <see cref="ForceState(BaseState)"/>, this does not lock the default state
+        /// behind the maximum priority reserved for external forced interruptions.
+        /// </summary>
+        public void ReturnToDefaultState()
+        {
+            if (!IsRunning || DefaultState == null || CurrentState == DefaultState)
+                return;
+
+            SwitchState(
+                DefaultState,
+                cancelledByInput: false,
+                enteringPriority: InputCommand.Empty.Priority);
         }
 
         /// <summary>
@@ -305,8 +321,8 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
             if (!IsRunning || state == CurrentState)
                 return;
 
-            // Forced states get the highest entering priority: no buffered command can preempt them by priority.
-            SwitchState(state, cancelledByInput: false, enteringPriority: int.MaxValue, bypassed: true);
+            // Forced states are marked as bypassed: no buffered command can preempt them, regardless of priority (see CanCancelCurrentState).
+            SwitchState(state, cancelledByInput: false, bypassed: true);
         }
 
         /// <summary>Force the state bound to <paramref name="data"/>, if registered (see <see cref="StateCollection.TryGetByData"/>).</summary>

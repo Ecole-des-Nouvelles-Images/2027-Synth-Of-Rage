@@ -1,6 +1,5 @@
 using SynthOfRage.Scripts.Gameplay.SO.Camera;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem.CameraShakes
 {
@@ -15,7 +14,6 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem.CameraShakes
             TowardSource
         }
 
-        [FormerlySerializedAs("preset")]
         [Header("Shake")]
         [SerializeField] private VCameraShakePresetSO presetSo;
 

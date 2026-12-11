@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.Gameplay.SO.States.AttackMeleeStateSO
   DatalessState: 0
   CanBeCancellable: 1
+  _cancelPriority: 5
   StatePhases:
     _sequence:
     - key: 1
