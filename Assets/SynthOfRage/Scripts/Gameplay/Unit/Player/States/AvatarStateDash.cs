@@ -6,7 +6,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
     [Preserve]
     public class AvatarStateDash : BaseState
     {
-        public AvatarStateDash(FSM context) : base(context) {}
+        public AvatarStateDash(FSM fsm) : base(fsm) {}
 
         public override void EnterState()
         {

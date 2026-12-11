@@ -6,7 +6,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
     [Preserve]
     public class AvatarStateJump : BaseState
     {
-        public AvatarStateJump(FSM context) : base(context) {}
+        public AvatarStateJump(FSM fsm) : base(fsm) {}
 
         public override void EnterState()
         {

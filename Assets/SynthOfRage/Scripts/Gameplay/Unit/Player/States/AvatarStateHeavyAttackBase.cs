@@ -6,7 +6,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
     [Preserve]
     public class AvatarStateHeavyAttackBase : BaseState
     {
-        public AvatarStateHeavyAttackBase(FSM context) : base(context) {}
+        public AvatarStateHeavyAttackBase(FSM fsm) : base(fsm) {}
 
         public override void EnterState()
         {
