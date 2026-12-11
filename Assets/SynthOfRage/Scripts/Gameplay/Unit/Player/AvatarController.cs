@@ -16,8 +16,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
 #if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
 
         /// <summary>Controls whenever <c>PlayerControllers</c> should log the input events for debugging.</summary>
-        /// <seealso cref="DebugController"/>
-        [AutoStaticsCleanup] private static bool _debugInputEvent = false;
+        /// <seealso cref="T:SynthOfRage.Scripts.Debug.Console.DebugController"/>
+        [AutoStaticsCleanup] private static bool _debugInputEvent;
 
         /// <summary>
         /// Leverage Unity's InputSystem event bus to debug <i><b>any</b></i> InputAction performed, depending on the state of <see cref="_debugInputEvent"/>.
@@ -26,7 +26,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         public static void ToggleInputEventsDebug(bool forceDisable = false)
         {
             bool wasEnabled = _debugInputEvent;
-            _debugInputEvent = forceDisable ? false : !_debugInputEvent;
+            _debugInputEvent = !forceDisable && !_debugInputEvent;
 
             if (_debugInputEvent && !wasEnabled)
                 InputSystem.onActionChange += OnGlobalActionChange;
@@ -51,8 +51,13 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
 
         [SerializeField] private InputActionAsset inputActionAsset;
 
+        [Header("Held input")]
+        [Tooltip("Seconds the Move input is still considered held after release — bridges analog-stick dead-zone pass-through so the FSM doesn't dip into Idle mid-flick")]
+        [SerializeField] private float _moveHoldGrace = 0.1f;
+
         private PlayerInput _playerInputs;
         private InputBuffer _inputBuffer;
+        private float _moveHeldUntil;
 
         private InputActionMap _gameplayMap;
         private InputActionMap _uiMap;
@@ -65,7 +70,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         private InputAction _special;
         private InputAction _interaction;
 
-        /// <summary>An <c>InputAction</c> wrapper that also hold callbacks for the event subscription process</summary>
+        /// <summary>An <see cref="InputAction"/> wrapper that also hold callbacks for the event subscription process</summary>
         private struct InputActionSubscription
         {
             public InputAction Action;
@@ -90,12 +95,35 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
             SetInputActionSubscription(false);
         }
 
+        /// <summary>
+        /// Held move input: while the Move action is pressed — plus a short grace after release
+        /// (<see cref="_moveHoldGrace"/>, so a quick analog-stick flick through the deadline doesn't drop the input) —
+        /// keep a Move command in the buffer so the FSM stays
+        /// in Move (or re-enters it as soon as the current state is over). Only stack when the top of the buffer
+        /// isn't already a Move command — the buffer's strict priority check would drop the duplicate anyway,
+        /// and this avoids a log line per frame.
+        /// </summary>
+        private void Update()
+        {
+            if (_move == null)
+            {
+                Log.Error($"InputAction \"Move\" is not set. Please check the {inputActionAsset.name}.asset.");
+                throw new NullReferenceException();
+            }
+
+            if (_move.IsPressed())
+                _moveHeldUntil = Time.time + _moveHoldGrace;
+
+            if (Time.time < _moveHeldUntil && !MoveOnTop())
+                _inputBuffer.Stack(InputCommandFactory.CreateMoveCommand(_move.ReadValue<Vector2>()));
+        }
+
+        private bool MoveOnTop()
+            => _inputBuffer.Commands.Count > 0 && _inputBuffer.Commands.Last.Value.Type == ECommandType.Move;
+
         public void TogglesActionMaps()
         {
-            if (_playerInputs.currentActionMap.name == "Gameplay")
-                _playerInputs.SwitchCurrentActionMap("UI");
-            else
-                _playerInputs.SwitchCurrentActionMap("Gameplay");
+            _playerInputs.SwitchCurrentActionMap(_playerInputs.currentActionMap.name == "Gameplay" ? "UI" : "Gameplay");
         }
 
         private void RegisterInputActionFields()
@@ -103,8 +131,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
             if (!inputActionAsset)
                 inputActionAsset = InputSystem.actions;
 
-            _gameplayMap = inputActionAsset.FindActionMap("Gameplay", false);
-            _uiMap = inputActionAsset.FindActionMap("UI", false);
+            _gameplayMap = inputActionAsset.FindActionMap("Gameplay", true);
+            _uiMap = inputActionAsset.FindActionMap("UI", true);
 
             _move = _gameplayMap.FindAction("Move", true);
             _jump = _gameplayMap.FindAction("Jump", true);
@@ -149,10 +177,14 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
 
         private void OnMoveInputCallback(InputAction.CallbackContext ctx)
         {
-            _inputBuffer.Stack(InputCommandFactory.CreateMoveCommand());
+            // CallbackContext is sampled here; only its Vector2 value is stored in the buffered command.
+            _inputBuffer.Stack(InputCommandFactory.CreateMoveCommand(ctx.ReadValue<Vector2>()));
         }
         private void OnMoveEndInputCallback(InputAction.CallbackContext ctx)
         {
+            // Release: nothing to do here. Update()'s hold-grace keeps the Move command flowing for _moveHoldGrace
+            // seconds (bridging deadline flickers), then stops; the next FixedUpdate then consumes an Empty command,
+            // which resolves to FSM.DefaultState (Idle). Move is cancellable at equal priority (0 >= 0), so it exits then.
         }
         private void OnJumpInputCallback(InputAction.CallbackContext ctx)
         {

@@ -7,15 +7,15 @@ namespace _Dev.Christopher.Scripts.SystemTest.CombatStateMachine
     public class FsmCombat : MonoBehaviour
     {
         //ALL STATE LIST
-        
+
         //
         [SerializeField] private Avatar _avatar;
         [SerializeField] private CommandBlock _commandBlock;
         //[SerializeField] private AnimationEventLoopAntenna _animationEventLoopAntenna;
 
-        public CombatStateOther OtherState { get; private set; } 
+        public CombatStateOther OtherState { get; private set; }
         public CombatStateAttack AttackState { get; private set; }
-        
+
         private CombatState _currentState;
 
         private void OnEnable()
@@ -41,9 +41,9 @@ namespace _Dev.Christopher.Scripts.SystemTest.CombatStateMachine
             _currentState.OnStart();
         }
 
-        public ICommand ReadLastCommand()
-        {
-            return _commandBlock.ReadCommand();
-        }
+        // public ICommand ReadLastCommand()
+        // {
+        //     return _commandBlock.ReadCommand();
+        // }
     }
 }

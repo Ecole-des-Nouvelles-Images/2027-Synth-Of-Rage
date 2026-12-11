@@ -75,6 +75,7 @@ namespace SynthOfRage.Scripts.Debug
         /// </summary>
         /// <param name="level">The gravity of the error.</param>
         /// <param name="message">The message to log.</param>
+        /// <param name="important">Should the message be treated as important and displayed with emphasis.</param>
         /// <param name="member">The caller name, often injected by <see cref="CallerMemberNameAttribute">[CallerMemberName]</see> attribute</param>
         /// <param name="className"><b>(optional)</b> If not provided, the method generate a <see cref="StackTrace"/> do determine it.</param>
         [MethodImpl(MethodImplOptions.NoInlining)]

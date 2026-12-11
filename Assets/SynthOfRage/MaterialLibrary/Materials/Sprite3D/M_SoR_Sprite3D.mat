@@ -37,9 +37,9 @@ Material:
     - _BreathingSpeed: 2
     - _CastShadows: 1
     - _DepthOcclusionAlphaCutoff: 0.9
-    - _EdgeLightBoost: 1.5
-    - _EdgeSensitivity: 10
-    - _EdgeWidth: 0.0246
+    - _EdgeLightBoost: 0
+    - _EdgeSensitivity: 0
+    - _EdgeWidth: 0.0005
     - _ReceiveShadows: 1
     - _ShadowAlphaClip: 1
     - _SpriteDepthSortEpsilon: 0.1

@@ -40,7 +40,7 @@ namespace SynthOfRage.Scripts.Debug
         /// Registry of all supported set-property operations.
         /// </summary>
         [AutoStaticsCleanup]
-        private static readonly List<PropertySetter> PropertySetterRegistry = new() {
+        private static readonly List<PropertySetter> _propertySetterRegistry = new() {
             new PropertySetter(
                 "Avatar",
                 "HP",
@@ -50,7 +50,7 @@ namespace SynthOfRage.Scripts.Debug
                     if (!avatar) {
                         UnityEngine.Debug.Log($"[DebugUtils] set-property {{Avatar HP}}: can't find object Avatar in the scene");
                         return;
-                    };
+                    }
                     if (!int.TryParse(valueStr, out int newHP)) {
                         UnityEngine.Debug.Log($"[DebugUtils] set-property {{Avatar HP}}: can't parse value '{valueStr}'");
                         return;
@@ -69,7 +69,7 @@ namespace SynthOfRage.Scripts.Debug
                     if (!avatar) {
                         UnityEngine.Debug.Log($"[DebugUtils] set-property {{Avatar MaxHP}}: can't find object Avatar in the scene");
                         return;
-                    };
+                    }
                     if (!int.TryParse(valueStr, out int newMaxHP)) {
                         UnityEngine.Debug.Log($"[DebugUtils] set-property {{Avatar MaxHP}}: can't parse value '{valueStr}'");
                         return;
@@ -105,7 +105,7 @@ namespace SynthOfRage.Scripts.Debug
             string propertyName = args[1];
             string valueStr = args[2];
 
-            foreach (PropertySetter setter in PropertySetterRegistry)
+            foreach (PropertySetter setter in _propertySetterRegistry)
             {
                 if (setter.Object.Equals(objectName, StringComparison.OrdinalIgnoreCase) && setter.Property.Equals(propertyName, StringComparison.OrdinalIgnoreCase))
                 {

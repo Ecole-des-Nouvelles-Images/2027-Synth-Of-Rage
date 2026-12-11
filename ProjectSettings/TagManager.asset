@@ -6,6 +6,9 @@ TagManager:
   tags:
   - Enemy
   - DynamicInstances
+  - PlayerHitbox
+  - HitBox
+  - RenderCam
   layers:
   - Default
   - TransparentFX

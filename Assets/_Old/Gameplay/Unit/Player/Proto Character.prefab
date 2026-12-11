@@ -113,17 +113,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f06ecf519063214478243f37be3ec6c2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.Player.PlayerMovement
-  playerObserver: {fileID: 5795724003412888902}
-  spriteRenderer: {fileID: 3656342744090850877}
-  movementSpace: {fileID: 0}
-  debugEnabled: 0
-  moveSpeed: 5
+   _playerObserver: {fileID: 5795724003412888902}
+   _spriteRenderer: {fileID: 3656342744090850877}
+   _movementSpace: {fileID: 0}
+   _debugEnabled: 0
+   _moveSpeed: 5
   useDepthLimits: 1
   minDepth: -3.5
   maxDepth: 3.5
-  jumpHeight: 4.5
-  gravity: -200
-  jumpCurve:
+   _jumpHeight: 4.5
+   _gravity: -200
+   _jumpCurve:
     serializedVersion: 2
     m_Curve:
     - serializedVersion: 3
@@ -174,11 +174,11 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  jumpDurationMultiplier: 1
-  dashDistance: 4
-  dashDuration: 0.2
-  dashCooldown: 0.5
-  dashCurve:
+   _jumpDurationMultiplier: 1
+   _dashDistance: 4
+   _dashDuration: 0.2
+   _dashCooldown: 0.5
+   _dashCurve:
     serializedVersion: 2
     m_Curve:
     - serializedVersion: 3

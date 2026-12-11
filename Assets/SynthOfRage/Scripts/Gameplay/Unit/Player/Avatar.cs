@@ -1,9 +1,10 @@
-using System;
-using System.Collections.Generic;
-using UnityEngine;
-
+using SynthOfRage.Scripts.Debug;
 using SynthOfRage.Scripts.Gameplay.Common.InputCommands;
+using UnityEngine;
 using SynthOfRage.Scripts.Gameplay.Common.StateMachine;
+using SynthOfRage.Scripts.Gameplay.Common.StateMachine.States;
+using SynthOfRage.Scripts.Gameplay.SO.States;
+using SynthOfRage.Scripts.Gameplay.Unit.Movement;
 using SynthOfRage.Scripts.Gameplay.Unit.Player.States;
 
 namespace SynthOfRage.Scripts.Gameplay.Unit.Player
@@ -12,41 +13,231 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
     /// The main class that represents the player.
     /// Act as a hub or context for all other required components and gameplay logic
     /// </summary>
-    [RequireComponent(typeof(AvatarController))]
-    public class Avatar : UnitBase
+    [RequireComponent(typeof(AvatarController), typeof(CharacterController))]
+    public class Avatar : UnitBase, IMovementSpaceParticipant, IMovementSpaceRotationReceiver
     {
-        protected override void Awake()
-        {
-            base.Awake();
-        }
+        [Header("Movement Space")]
+        [SerializeField] private MovementSpace startingMovementSpace;
 
+        private MovementSpace currentMovementSpace;
+        private bool hasStarted;
+
+        private float stableBlendProgress;
+        private bool hasStableBlendProgress;
+
+        /// <summary>
+        /// Latest directional input received from the Move command. Kept by Avatar so
+        /// movement states can transition without losing the dash direction.
+        /// </summary>
+        public Vector2 LastMoveInput { get; private set; }
+
+        /// <summary>
+        /// Last actual horizontal world-space velocity produced by a movement state.
+        /// Used to carry a portion of the current momentum into Jump.
+        /// </summary>
+        public Vector3 HorizontalVelocity { get; set; }
+
+        public MovementSpace CurrentMovementSpace => currentMovementSpace;
+        
+        #region Unity Lifecycle
+        
+        // protected override void Awake()
+        // {
+        //     base.Awake();
+        // }
+        
         protected override void Start()
         {
             base.Start();
 
             if (FSM == null)
-                throw new Exception("FSM is not recovered by Avatar");
+                throw new System.Exception("FSM is not recovered by Avatar");
 
-            FSM.Init(this, new List<(ECommandType, BaseState)>
-            {
-                (ECommandType.Idle, new AvatarStateIdle(FSM)),
-                (ECommandType.Move, new AvatarStateMove(FSM)),
-                (ECommandType.Jump, new AvatarStateJump(FSM)),
-                (ECommandType.Dash, new AvatarStateDash(FSM)),
-                (ECommandType.LightAttack, new AvatarStateLightAttackRoot(FSM)),
-                (ECommandType.HeavyAttack, new AvatarStateHeavyAttackRoot(FSM)),
-                (ECommandType.Special, new AvatarStateSpecial(FSM)),
-            });
+            // The whole moveset (states + data assets + command mapping) is declared in the inspector
+            // State entries; FSM.Init asks the unit (CreateState) which behavior class pairs with each StateSO.
+            FSM.Init(this, StateEntries);
+
+            hasStarted = true;
+            RegisterStartingMovementSpace();
         }
+        
+        // protected override void Update()
+        // {
+        //     base.Update();
+        // }
 
-        protected override void Update()
+        private void OnEnable()
         {
-            base.Update();
+            if (hasStarted)
+                RegisterStartingMovementSpace();
         }
 
+        private void OnDisable()
+        {
+            if (currentMovementSpace != null)
+                currentMovementSpace.UnregisterPlayer(gameObject);
+        }
+        
+        #endregion
+
+        /// <summary>
+        /// Resolve the Move command payload before the FSM updates the target state.
+        /// Avatar remains the bridge; directional movement is still calculated by AvatarStateMove.
+        /// </summary>
         public override BaseState ProcessCommand(InputCommand command)
         {
-            return command.IsEmpty ? FSM.DefaultState : FSM.States.GetByKey(command.Type);
+            if (command.Type == ECommandType.Move)
+            {
+                LastMoveInput = command.Context;
+
+                if (FSM != null
+                    && FSM.States != null
+                    && FSM.States.TryGet(ECommandType.Move, out BaseState moveState)
+                    && moveState is AvatarStateMove move)
+                {
+                    move.SetMoveInput(command.Context);
+                }
+            }
+            else if (command.IsEmpty)
+            {
+                LastMoveInput = Vector2.zero;
+            }
+
+            if (command.Type == ECommandType.Jump
+                && FSM != null
+                && FSM.States != null
+                && FSM.States.TryGet(ECommandType.Jump, out BaseState jumpState)
+                && jumpState is AvatarStateJump jump
+                && !jump.CanStartJump())
+            {
+                return FSM.CurrentState;
+            }
+
+            if (command.Type == ECommandType.Dash
+                && FSM != null
+                && FSM.States != null
+                && FSM.States.TryGet(ECommandType.Dash, out BaseState dashState)
+                && dashState is AvatarStateDash dash
+                && !dash.CanStartDash())
+            {
+                return FSM.CurrentState;
+            }
+
+            return base.ProcessCommand(command);
         }
+
+        /// <summary>
+        /// Pair each state's data asset with the Avatar's behavior class. Every SO type is mapped explicitly;
+        /// an unmapped type returns <c>null</c> (<see cref="FSM.Init"/> logs an error and skips the entry).
+        /// (Foes can reuse the same assets with their own mapping.)
+        /// </summary>
+        public override BaseState CreateState(StateSO data, FSM fsm) => data switch
+        {
+            IdleStateSO => new AvatarStateIdle(
+                fsm,
+                this,
+                GetComponent<CharacterController>()),
+            HitStunStateSO => new AvatarStateHitStun(fsm),
+            SpecialStateSO => new AvatarStateSpecial(fsm),
+            MoveStateSO => new AvatarStateMove(
+                fsm,
+                this,
+                GetComponent<CharacterController>(),
+                GetComponentInChildren<SpriteRenderer>()),
+            JumpStateSO => new AvatarStateJump(
+                fsm,
+                this,
+                GetComponent<CharacterController>()),
+            DashStateSO => new AvatarStateDash(
+                fsm,
+                this,
+                GetComponent<CharacterController>(),
+                GetComponentInChildren<SpriteRenderer>()),
+            AttackStateSO { HasRoute: true } => new RoutedState(fsm),
+            AttackStateSO => new ChainableState(fsm),
+            GenericStateSO => new GenericState(fsm),
+            _ => null
+        };
+        
+        #region Movement Space
+        
+        /// <summary>
+        /// Sets the initial MovementSpace. Call this after Instantiate and before
+        /// Start, or at runtime to transfer the Avatar to another starting space.
+        /// </summary>
+        public void SetStartingMovementSpace(MovementSpace movementSpace)
+        {
+            if (startingMovementSpace == movementSpace)
+                return;
+
+            if (currentMovementSpace != null)
+                currentMovementSpace.UnregisterPlayer(gameObject);
+
+            startingMovementSpace = movementSpace;
+
+            if (hasStarted)
+                RegisterStartingMovementSpace();
+        }
+
+        private void RegisterStartingMovementSpace()
+        {
+            if (startingMovementSpace == null)
+            {
+                Log.Error($"[{nameof(Avatar)}] No Starting Movement Space assigned on {name}.", this);
+                return;
+            }
+
+            startingMovementSpace.RegisterPlayer(gameObject);
+        }
+
+        /// <summary>
+        /// MovementSpace ownership callback. Avatar only stores the current owner;
+        /// the active state performs all movement and boundary calculations.
+        /// </summary>
+        public void OnMovementSpaceChanged(MovementSpace newMovementSpace)
+        {
+            currentMovementSpace = newMovementSpace;
+        }
+
+        /// <summary>
+        /// MovementSpace calls this interface on Avatar. Rotation interpolation is
+        /// shared Avatar behavior, so it remains continuous independently of the active state.
+        /// </summary>
+        public void ApplyMovementSpaceRotation(
+            Quaternion sourceRotation,
+            Quaternion targetRotation,
+            float blendProgress,
+            float maxProgressSpeed,
+            float deltaTime)
+        {
+            if (!hasStableBlendProgress)
+            {
+                float totalAngle = Quaternion.Angle(sourceRotation, targetRotation);
+                float currentAngle = Quaternion.Angle(sourceRotation, transform.rotation);
+                stableBlendProgress = totalAngle <= 0.001f
+                    ? 0f
+                    : Mathf.Min(blendProgress, Mathf.Clamp01(currentAngle / totalAngle));
+                hasStableBlendProgress = true;
+            }
+
+            stableBlendProgress = Mathf.MoveTowards(
+                stableBlendProgress,
+                blendProgress,
+                maxProgressSpeed * deltaTime);
+
+            transform.rotation = Quaternion.Slerp(
+                sourceRotation,
+                targetRotation,
+                Mathf.Clamp01(stableBlendProgress));
+        }
+
+        public void SetMovementSpaceRotation(Quaternion rotation)
+        {
+            transform.rotation = rotation;
+            stableBlendProgress = 0f;
+            hasStableBlendProgress = false;
+        }
+        
+        #endregion
     }
 }

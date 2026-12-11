@@ -2,7 +2,6 @@ using _Old.BPM_System;
 using _Old.Gameplay.Common.Modules;
 using _Old.Gameplay.Unit.Player.Movement.Utils;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace _Old.Gameplay.Unit.Player
 {
@@ -15,28 +14,21 @@ namespace _Old.Gameplay.Unit.Player
         private static readonly int VerticalVelocity = Animator.StringToHash("VerticalVelocity");
 
         [Header("References")]
-        [FormerlySerializedAs("playerObserver")]
         [SerializeField] private PlayerObserver _playerObserver;
 
-        [FormerlySerializedAs("spriteRenderer")]
         [SerializeField] private SpriteRenderer _spriteRenderer;
 
-        [FormerlySerializedAs("movementSpace")]
         [SerializeField] private Transform _movementSpace;
 
         [Header("Dev Settings")]
-        [FormerlySerializedAs("debugEnabled")]
         [SerializeField] private bool _debugEnabled;
 
         [Header("Movement")]
-        [FormerlySerializedAs("moveSpeed")]
         [SerializeField] private float _moveSpeed = 5f;
 
         [Header("Movement Space Rotation")]
-        [FormerlySerializedAs("followMovementSpaceRotation")]
         [SerializeField] private bool _followMovementSpaceRotation = true;
 
-        [FormerlySerializedAs("movementSpaceRotationSmoothTime")]
         [SerializeField] private float _movementSpaceRotationSmoothTime = 0.15f;
 
         [Header("Movement Space Blend")]
@@ -47,32 +39,24 @@ namespace _Old.Gameplay.Unit.Player
         [SerializeField, Min(0f)] private float _blendMissingSampleGraceTime = 0.08f;
 
         [Header("Jump")]
-        [FormerlySerializedAs("jumpHeight")]
         [SerializeField] private float _jumpHeight = 2f;
 
-        [FormerlySerializedAs("gravity")]
         [SerializeField] private float _gravity = -20f;
 
-        [FormerlySerializedAs("jumpCurve")]
         [SerializeField] private AnimationCurve _jumpCurve = new(
             new Keyframe(0f, 0f),
             new Keyframe(0.5f, 1f),
             new Keyframe(1f, 0f));
 
-        [FormerlySerializedAs("jumpDurationMultiplier")]
         [SerializeField] private float _jumpDurationMultiplier = 1f;
 
         [Header("Dash")]
-        [FormerlySerializedAs("dashDistance")]
         [SerializeField] private float _dashDistance = 4f;
 
-        [FormerlySerializedAs("dashDuration")]
         [SerializeField] private float _dashDuration = 0.2f;
 
-        [FormerlySerializedAs("dashCooldown")]
         [SerializeField] private float _dashCooldown = 0.5f;
 
-        [FormerlySerializedAs("dashCurve")]
         [SerializeField] private AnimationCurve _dashCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
         [Header("Rhythm - Dash (Optional)")]
@@ -657,8 +641,26 @@ namespace _Old.Gameplay.Unit.Player
 
                 _blendTargetMovementSpace = result.Target;
 
-                MoveStableBlendT(result.T);
+                // If this frame crossed the end of the geometric blend segment,
+                // finish the remaining rotation progressively. Do not drop the
+                // active blend just because the player moved past its endpoint.
+                float targetT = result.IsPastEnd ? 1f : result.T;
+
+                MoveStableBlendT(targetT);
                 SetStableBlendResult(result);
+
+                if (result.IsPastEnd && Mathf.Approximately(_stableBlendT, 1f))
+                {
+                    if (_debugEnabled)
+                    {
+                        UnityEngine.Debug.Log(
+                            "[PlayerMovement] " +
+                            $"Blend terminé | {_blendSourceMovementSpace.name} -> {_blendTargetMovementSpace.name}",
+                            this);
+                    }
+
+                    ClearMovementSpaceBlend();
+                }
 
                 return;
             }

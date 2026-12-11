@@ -1,4 +1,3 @@
-
 Shader "Custom/SOR/Sprite3D"
 {
     Properties
@@ -54,7 +53,7 @@ Shader "Custom/SOR/Sprite3D"
 
         _BreathingIntensity("Breathing Intensity", Range(0,0.2)) = 0.03
         _BreathingSpeed("Breathing Speed", Range(0,10)) = 2
-        _BreathingDirection("Breathing Direction (X, Y)", Vector) = (1, 1, 0, 0)
+        _BreathingDirection("Breathing Direction (X, Y, Z)", Vector) = (0, 1, 0, 0)
 
         // ============================================================
         // DEPTH OCCLUSION ALPHA
@@ -134,6 +133,7 @@ Shader "Custom/SOR/Sprite3D"
             struct Attributes
             {
                 float4 positionOS : POSITION;
+                float4 breathingData : TEXCOORD1; // xyz = sprite pivot, w = random phase
                 float2 uv : TEXCOORD0;
                 half4 color : COLOR;
             };
@@ -182,22 +182,23 @@ Shader "Custom/SOR/Sprite3D"
             // BREATHING
             // ========================================================
 
-            float3 ApplyBreathing(float3 positionOS)
+            float3 ApplyBreathing(float3 positionOS, float4 breathingData)
             {
                 if (_BreathingEnabled > 0.5)
                 {
-                    float breathing = sin(_Time.y * _BreathingSpeed);
+                    float breathing = sin(_Time.y * _BreathingSpeed + breathingData.w);
+                    float3 breathingScale =
+                        1.0 + (breathing * _BreathingIntensity) * _BreathingDirection.xyz;
 
-                    // Anisotropic breathing around the object pivot.
-                    // The local object origin (0,0) is the pivot.
-                    float2 breathingScale =
-                        1.0 + (breathing * _BreathingIntensity) * _BreathingDirection.xy;
-
-                    positionOS.xy *= breathingScale;
+                    // Each quad scales around its own planting point, not the chunk origin.
+                    float3 offset = positionOS - breathingData.xyz;
+                    offset *= breathingScale;
+                    positionOS = breathingData.xyz + offset;
                 }
 
                 return positionOS;
             }
+
 
             float2 TransformMainUV(float2 uv)
             {
@@ -209,7 +210,7 @@ Shader "Custom/SOR/Sprite3D"
                 Varyings output;
 
                 float3 animatedPositionOS =
-                    ApplyBreathing(input.positionOS.xyz);
+                    ApplyBreathing(input.positionOS.xyz, input.breathingData);
 
                 VertexPositionInputs positionInputs =
                     GetVertexPositionInputs(animatedPositionOS);
@@ -485,6 +486,7 @@ Shader "Custom/SOR/Sprite3D"
             struct Attributes
             {
                 float4 positionOS : POSITION;
+                float4 breathingData : TEXCOORD1; // xyz = sprite pivot, w = random phase
                 float2 uv : TEXCOORD0;
                 half4 color : COLOR;
             };
@@ -525,22 +527,23 @@ Shader "Custom/SOR/Sprite3D"
 
             CBUFFER_END
 
-            float3 ApplyBreathing(float3 positionOS)
+            float3 ApplyBreathing(float3 positionOS, float4 breathingData)
             {
                 if (_BreathingEnabled > 0.5)
                 {
-                    float breathing = sin(_Time.y * _BreathingSpeed);
+                    float breathing = sin(_Time.y * _BreathingSpeed + breathingData.w);
+                    float3 breathingScale =
+                        1.0 + (breathing * _BreathingIntensity) * _BreathingDirection.xyz;
 
-                    // Anisotropic breathing around the object pivot.
-                    // The local object origin (0,0) is the pivot.
-                    float2 breathingScale =
-                        1.0 + (breathing * _BreathingIntensity) * _BreathingDirection.xy;
-
-                    positionOS.xy *= breathingScale;
+                    // Each quad scales around its own planting point, not the chunk origin.
+                    float3 offset = positionOS - breathingData.xyz;
+                    offset *= breathingScale;
+                    positionOS = breathingData.xyz + offset;
                 }
 
                 return positionOS;
             }
+
 
             float2 TransformMainUV(float2 uv)
             {
@@ -552,7 +555,7 @@ Shader "Custom/SOR/Sprite3D"
                 Varyings output;
 
                 float3 animatedPositionOS =
-                    ApplyBreathing(input.positionOS.xyz);
+                    ApplyBreathing(input.positionOS.xyz, input.breathingData);
 
                 VertexPositionInputs positionInputs =
                     GetVertexPositionInputs(animatedPositionOS);
@@ -617,6 +620,7 @@ Shader "Custom/SOR/Sprite3D"
             struct Attributes
             {
                 float4 positionOS : POSITION;
+                float4 breathingData : TEXCOORD1; // xyz = sprite pivot, w = random phase
                 float2 uv : TEXCOORD0;
                 half4 color : COLOR;
             };
@@ -659,22 +663,23 @@ Shader "Custom/SOR/Sprite3D"
 
             CBUFFER_END
 
-            float3 ApplyBreathing(float3 positionOS)
+            float3 ApplyBreathing(float3 positionOS, float4 breathingData)
             {
                 if (_BreathingEnabled > 0.5)
                 {
-                    float breathing = sin(_Time.y * _BreathingSpeed);
+                    float breathing = sin(_Time.y * _BreathingSpeed + breathingData.w);
+                    float3 breathingScale =
+                        1.0 + (breathing * _BreathingIntensity) * _BreathingDirection.xyz;
 
-                    // Anisotropic breathing around the object pivot.
-                    // The local object origin (0,0) is the pivot.
-                    float2 breathingScale =
-                        1.0 + (breathing * _BreathingIntensity) * _BreathingDirection.xy;
-
-                    positionOS.xy *= breathingScale;
+                    // Each quad scales around its own planting point, not the chunk origin.
+                    float3 offset = positionOS - breathingData.xyz;
+                    offset *= breathingScale;
+                    positionOS = breathingData.xyz + offset;
                 }
 
                 return positionOS;
             }
+
 
             float2 TransformMainUV(float2 uv)
             {
@@ -686,7 +691,7 @@ Shader "Custom/SOR/Sprite3D"
                 Varyings output;
 
                 float3 animatedPositionOS =
-                    ApplyBreathing(input.positionOS.xyz);
+                    ApplyBreathing(input.positionOS.xyz, input.breathingData);
 
                 VertexPositionInputs positionInputs =
                     GetVertexPositionInputs(animatedPositionOS);
@@ -773,6 +778,7 @@ Shader "Custom/SOR/Sprite3D"
             struct Attributes
             {
                 float4 positionOS : POSITION;
+                float4 breathingData : TEXCOORD1; // xyz = sprite pivot, w = random phase
                 float2 uv : TEXCOORD0;
                 half4 color : COLOR;
             };
@@ -815,22 +821,23 @@ Shader "Custom/SOR/Sprite3D"
 
             CBUFFER_END
 
-            float3 ApplyBreathing(float3 positionOS)
+            float3 ApplyBreathing(float3 positionOS, float4 breathingData)
             {
                 if (_BreathingEnabled > 0.5)
                 {
-                    float breathing = sin(_Time.y * _BreathingSpeed);
+                    float breathing = sin(_Time.y * _BreathingSpeed + breathingData.w);
+                    float3 breathingScale =
+                        1.0 + (breathing * _BreathingIntensity) * _BreathingDirection.xyz;
 
-                    // Anisotropic breathing around the object pivot.
-                    // The local object origin (0,0) is the pivot.
-                    float2 breathingScale =
-                        1.0 + (breathing * _BreathingIntensity) * _BreathingDirection.xy;
-
-                    positionOS.xy *= breathingScale;
+                    // Each quad scales around its own planting point, not the chunk origin.
+                    float3 offset = positionOS - breathingData.xyz;
+                    offset *= breathingScale;
+                    positionOS = breathingData.xyz + offset;
                 }
 
                 return positionOS;
             }
+
 
             float2 TransformMainUV(float2 uv)
             {
@@ -842,7 +849,7 @@ Shader "Custom/SOR/Sprite3D"
                 Varyings output;
 
                 float3 animatedPositionOS =
-                    ApplyBreathing(input.positionOS.xyz);
+                    ApplyBreathing(input.positionOS.xyz, input.breathingData);
 
                 VertexPositionInputs positionInputs =
                     GetVertexPositionInputs(animatedPositionOS);
@@ -901,6 +908,7 @@ Shader "Custom/SOR/Sprite3D"
             struct Attributes
             {
                 float4 positionOS : POSITION;
+                float4 breathingData : TEXCOORD1; // xyz = sprite pivot, w = random phase
                 float2 uv : TEXCOORD0;
                 half4 color : COLOR;
             };
@@ -929,15 +937,20 @@ Shader "Custom/SOR/Sprite3D"
                 float4 _BreathingDirection;
             CBUFFER_END
 
-            float3 ApplyBreathing(float3 positionOS)
+            float3 ApplyBreathing(float3 positionOS, float4 breathingData)
             {
                 if (_BreathingEnabled > 0.5)
                 {
-                    float breathing = sin(_Time.y * _BreathingSpeed);
-                    float2 breathingScale =
-                        1.0 + (breathing * _BreathingIntensity) * _BreathingDirection.xy;
-                    positionOS.xy *= breathingScale;
+                    float breathing = sin(_Time.y * _BreathingSpeed + breathingData.w);
+                    float3 breathingScale =
+                        1.0 + (breathing * _BreathingIntensity) * _BreathingDirection.xyz;
+
+                    // Each quad scales around its own planting point, not the chunk origin.
+                    float3 offset = positionOS - breathingData.xyz;
+                    offset *= breathingScale;
+                    positionOS = breathingData.xyz + offset;
                 }
+
                 return positionOS;
             }
 
@@ -951,7 +964,7 @@ Shader "Custom/SOR/Sprite3D"
             Varyings SurfaceDataVert(Attributes input)
             {
                 Varyings output;
-                float3 animatedPositionOS = ApplyBreathing(input.positionOS.xyz);
+                float3 animatedPositionOS = ApplyBreathing(input.positionOS.xyz, input.breathingData);
                 VertexPositionInputs positionInputs =
                     GetVertexPositionInputs(animatedPositionOS);
 
@@ -1007,6 +1020,7 @@ Shader "Custom/SOR/Sprite3D"
             struct Attributes
             {
                 float4 positionOS : POSITION;
+                float4 breathingData : TEXCOORD1; // xyz = sprite pivot, w = random phase
                 float2 uv : TEXCOORD0;
             };
 
@@ -1044,22 +1058,23 @@ Shader "Custom/SOR/Sprite3D"
 
             CBUFFER_END
 
-            float3 ApplyBreathing(float3 positionOS)
+            float3 ApplyBreathing(float3 positionOS, float4 breathingData)
             {
                 if (_BreathingEnabled > 0.5)
                 {
-                    float breathing = sin(_Time.y * _BreathingSpeed);
+                    float breathing = sin(_Time.y * _BreathingSpeed + breathingData.w);
+                    float3 breathingScale =
+                        1.0 + (breathing * _BreathingIntensity) * _BreathingDirection.xyz;
 
-                    // Anisotropic breathing around the object pivot.
-                    // The local object origin (0,0) is the pivot.
-                    float2 breathingScale =
-                        1.0 + (breathing * _BreathingIntensity) * _BreathingDirection.xy;
-
-                    positionOS.xy *= breathingScale;
+                    // Each quad scales around its own planting point, not the chunk origin.
+                    float3 offset = positionOS - breathingData.xyz;
+                    offset *= breathingScale;
+                    positionOS = breathingData.xyz + offset;
                 }
 
                 return positionOS;
             }
+
 
             float2 TransformMainUV(float2 uv)
             {
@@ -1071,7 +1086,7 @@ Shader "Custom/SOR/Sprite3D"
                 Varyings output;
 
                 float3 animatedPositionOS =
-                    ApplyBreathing(input.positionOS.xyz);
+                    ApplyBreathing(input.positionOS.xyz, input.breathingData);
 
                 output.positionCS = TransformObjectToHClip(
                     animatedPositionOS
@@ -1141,6 +1156,7 @@ Shader "Custom/SOR/Sprite3D"
             struct Attributes
             {
                 float4 positionOS : POSITION;
+                float4 breathingData : TEXCOORD1; // xyz = sprite pivot, w = random phase
                 float3 normalOS : NORMAL;
                 float2 uv : TEXCOORD0;
             };
@@ -1187,21 +1203,23 @@ Shader "Custom/SOR/Sprite3D"
             // BREATHING
             // ========================================================
         
-            float3 ApplyBreathing(float3 positionOS)
+            float3 ApplyBreathing(float3 positionOS, float4 breathingData)
             {
                 if (_BreathingEnabled > 0.5)
                 {
-                    float breathing = sin(_Time.y * _BreathingSpeed);
-        
-                    float2 breathingScale =
-                        1.0 + (breathing * _BreathingIntensity)
-                        * _BreathingDirection.xy;
-        
-                    positionOS.xy *= breathingScale;
+                    float breathing = sin(_Time.y * _BreathingSpeed + breathingData.w);
+                    float3 breathingScale =
+                        1.0 + (breathing * _BreathingIntensity) * _BreathingDirection.xyz;
+
+                    // Each quad scales around its own planting point, not the chunk origin.
+                    float3 offset = positionOS - breathingData.xyz;
+                    offset *= breathingScale;
+                    positionOS = breathingData.xyz + offset;
                 }
-        
+
                 return positionOS;
             }
+        
         
             float2 TransformMainUV(float2 uv)
             {
@@ -1217,7 +1235,7 @@ Shader "Custom/SOR/Sprite3D"
                 Varyings output;
         
                 float3 positionOS =
-                    ApplyBreathing(input.positionOS.xyz);
+                    ApplyBreathing(input.positionOS.xyz, input.breathingData);
         
                 float3 positionWS =
                     TransformObjectToWorld(positionOS);
@@ -1324,6 +1342,7 @@ Shader "Custom/SOR/Sprite3D"
             struct Attributes
             {
                 float4 positionOS : POSITION;
+                float4 breathingData : TEXCOORD1; // xyz = sprite pivot, w = random phase
                 float2 uv : TEXCOORD0;
             };
 
@@ -1361,22 +1380,23 @@ Shader "Custom/SOR/Sprite3D"
 
             CBUFFER_END
 
-            float3 ApplyBreathing(float3 positionOS)
+            float3 ApplyBreathing(float3 positionOS, float4 breathingData)
             {
                 if (_BreathingEnabled > 0.5)
                 {
-                    float breathing = sin(_Time.y * _BreathingSpeed);
+                    float breathing = sin(_Time.y * _BreathingSpeed + breathingData.w);
+                    float3 breathingScale =
+                        1.0 + (breathing * _BreathingIntensity) * _BreathingDirection.xyz;
 
-                    // Anisotropic breathing around the object pivot.
-                    // The local object origin (0,0) is the pivot.
-                    float2 breathingScale =
-                        1.0 + (breathing * _BreathingIntensity) * _BreathingDirection.xy;
-
-                    positionOS.xy *= breathingScale;
+                    // Each quad scales around its own planting point, not the chunk origin.
+                    float3 offset = positionOS - breathingData.xyz;
+                    offset *= breathingScale;
+                    positionOS = breathingData.xyz + offset;
                 }
 
                 return positionOS;
             }
+
 
             float2 TransformMainUV(float2 uv)
             {
@@ -1388,7 +1408,7 @@ Shader "Custom/SOR/Sprite3D"
                 Varyings output;
 
                 float3 animatedPositionOS =
-                    ApplyBreathing(input.positionOS.xyz);
+                    ApplyBreathing(input.positionOS.xyz, input.breathingData);
 
                 output.positionCS = TransformObjectToHClip(
                     animatedPositionOS

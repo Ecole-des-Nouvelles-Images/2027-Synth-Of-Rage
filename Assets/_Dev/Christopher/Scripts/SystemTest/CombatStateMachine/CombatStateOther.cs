@@ -19,8 +19,8 @@ namespace _Dev.Christopher.Scripts.SystemTest.CombatStateMachine
 
         public override void OnUpdate()
         {
-            if(_fsmCombat.ReadLastCommand()!= null && _fsmCombat.ReadLastCommand().GetType() == typeof(AtkLCommand))
-                _fsmCombat.ChangeState(_fsmCombat.AttackState);
+            // if(_fsmCombat.ReadLastCommand()!= null && _fsmCombat.ReadLastCommand().GetType() == typeof(AtkLCommand))
+            //     _fsmCombat.ChangeState(_fsmCombat.AttackState);
         }
 
         public override void OnEnd()

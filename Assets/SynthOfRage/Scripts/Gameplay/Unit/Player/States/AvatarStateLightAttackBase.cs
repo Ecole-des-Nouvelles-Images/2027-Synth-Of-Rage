@@ -1,5 +1,6 @@
-using SynthOfRage.Scripts.Debug;
 using SynthOfRage.Scripts.Gameplay.Common.StateMachine;
+using SynthOfRage.Scripts.Gameplay.SO.States;
+using UnityEngine;
 using UnityEngine.Scripting;
 
 namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
@@ -7,21 +8,23 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
     [Preserve]
     public class AvatarStateLightAttackBase : BaseState
     {
-        public AvatarStateLightAttackBase(FSM context) : base(context) {}
+        private static readonly int _animatorActiveState = Animator.StringToHash("AttackLight1");
+        
+        public AvatarStateLightAttackBase(FSM fsm) : base(fsm) {}
 
         public override void EnterState()
         {
-            Log.Info($"{GetType().Name} - EnterState executed");
+            FSM.Context.AvatarHurtbox.Damage = ((AttackMeleeStateSO)StateData).Damage;
+            FSM.Context.Animator.Play(_animatorActiveState);
         }
 
         public override void UpdateState()
         {
-            Log.Info($"{GetType().Name} - UpdateState executed");
+            base.UpdateState(); // increments ExecDuration — required for FSM.IsOver/auto-end and chain windows
         }
 
         public override void ExitState()
         {
-            Log.Info($"{GetType().Name} - ExitState executed");
         }
     }
 }

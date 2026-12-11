@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 636567660b864df8bbb49300133f70ea, type: 3}
+  m_Name: AvatarStateAttackLightBase
+  m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.Gameplay.SO.States.AttackMeleeStateSO
+  DatalessState: 0
+  CanBeCancellable: 1
+  _cancelPriority: 1
+  StatePhases:
+    _sequence:
+    - key: 1
+      value:
+        Start: 0
+        End: 1
+        Cancellable: 0
+    - key: 2
+      value:
+        Start: 2
+        End: 12
+        Cancellable: 0
+    - key: 3
+      value:
+        Start: 13
+        End: 21
+        Cancellable: 0
+    - key: 4
+      value:
+        Start: 22
+        End: 36
+        Cancellable: 1
+  _damage: 10
+  _chainable: 1
+  _chain:
+    _entries:
+    - _command: 5
+      _minFrame: 20
+      _maxFrame: 0
+      _next: {fileID: 11400000, guid: 148fdbc3cc4f3554eb4ecf92613ab891, type: 2}
+  _routeable: 0
+  _route:
+    _variants: []
+    _fallback: {fileID: 0}
+  _hitboxMesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  _hasRhythmEffects: 1
+  _rhythmDamageMultiplier: 1.5
