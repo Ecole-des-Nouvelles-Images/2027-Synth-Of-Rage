@@ -2,6 +2,7 @@ using SynthOfRage.Scripts.Gameplay.Common.StateMachine;
 using SynthOfRage.Scripts.Gameplay.SO.States;
 using SynthOfRage.Scripts.Gameplay.Unit.Movement;
 using SynthOfRage.Scripts.Gameplay.Unit.Player;
+using SynthOfRage.Scripts.Utilities;
 using UnityEngine;
 using UnityEngine.Scripting;
 
@@ -15,16 +16,12 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
     [Preserve]
     public class AvatarStateMove : BaseState
     {
-        private const float Gravity = -25f;
-        private const float GroundedVerticalSpeed = -2f;
 
         private readonly Avatar avatar;
         private readonly CharacterController controller;
         private readonly SpriteRenderer spriteRenderer;
 
         private Vector2 moveInput;
-
-        private float verticalVelocity;
 
         public AvatarStateMove(
             FSM context,
@@ -81,13 +78,13 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
             if (direction.sqrMagnitude > 1f)
                 direction.Normalize();
 
-            if (controller.isGrounded && verticalVelocity < 0f)
-                verticalVelocity = GroundedVerticalSpeed;
-
-            verticalVelocity += Gravity * deltaTime;
+            avatar.VerticalVelocity = SimPhysics.ApplyGravity(
+                avatar.VerticalVelocity,
+                controller.isGrounded,
+                deltaTime);
 
             Vector3 displacement =
-                (direction * moveSpeed + Vector3.up * verticalVelocity) * deltaTime;
+                (direction * moveSpeed + Vector3.up * avatar.VerticalVelocity) * deltaTime;
 
             controller.Move(displacement);
 

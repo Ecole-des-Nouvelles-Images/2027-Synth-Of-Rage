@@ -38,6 +38,12 @@ namespace SynthOfRage.Scripts.Gameplay.Unit
         
         public InputBuffer InputBuffer { get; private set; }
         public FSM FSM { get; protected set; }
+
+        /// <summary>
+        /// Entity-specific vertical velocity shared by its States across transitions.
+        /// Global gravity parameters and calculations are centralized in SimPhysics.
+        /// </summary>
+        public float VerticalVelocity { get; set; }
         public Animator Animator { get; private set; }
         public IReadOnlyList<StateEntry> StateEntries => _stateEntries;
         public int MaxHP => _maxHP;
