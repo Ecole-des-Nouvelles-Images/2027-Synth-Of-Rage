@@ -17,6 +17,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
     [Preserve]
     public class AvatarStateJump : BaseState
     {
+        private static readonly int _animatorActiveState = Animator.StringToHash("JumpUp");
+        
         private readonly Avatar avatar;
         private readonly CharacterController controller;
 
@@ -102,6 +104,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
             avatar.HorizontalVelocity = horizontalVelocity;
             avatar.VerticalVelocity = 0f;
             jumpStarted = true;
+            FSM.Context.Animator.Play(_animatorActiveState);
         }
 
         public override void UpdateState()

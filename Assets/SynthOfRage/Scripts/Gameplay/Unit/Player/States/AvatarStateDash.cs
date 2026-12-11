@@ -16,6 +16,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
     [Preserve]
     public class AvatarStateDash : BaseState
     {
+        private static readonly int _animatorActiveState = Animator.StringToHash("Dash");
+        
         private readonly Avatar avatar;
         private readonly CharacterController controller;
         private readonly SpriteRenderer spriteRenderer;
@@ -85,6 +87,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
 
             previousProgress = 0f;
             dashStarted = true;
+            FSM.Context.Animator.Play(_animatorActiveState);
 
             // Dash replaces any active vertical motion, as in the previous movement implementation.
             avatar.VerticalVelocity = 0f;

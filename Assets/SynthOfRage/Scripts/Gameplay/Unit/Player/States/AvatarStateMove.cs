@@ -16,7 +16,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
     [Preserve]
     public class AvatarStateMove : BaseState
     {
-
+        private static readonly int _animatorActiveState = Animator.StringToHash("Move");
+        
         private readonly Avatar avatar;
         private readonly CharacterController controller;
         private readonly SpriteRenderer spriteRenderer;
@@ -56,6 +57,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
         {
             // Do not clear moveInput here: Avatar.ProcessCommand has already copied
             // the payload of the command that caused this transition.
+            FSM.Context.Animator.Play(_animatorActiveState);
         }
 
         public override void UpdateState()
