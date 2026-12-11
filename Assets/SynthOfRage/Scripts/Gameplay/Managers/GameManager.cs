@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using SynthOfRage.Scripts.Utilities;
 
@@ -10,6 +11,6 @@ namespace SynthOfRage.Scripts.Gameplay.Managers
     /// </summary>
     public class GameManager: SingletonMonoBehaviour<GameManager>
     {
-
+        public List<GameObject> PlayerList;
     }
 }

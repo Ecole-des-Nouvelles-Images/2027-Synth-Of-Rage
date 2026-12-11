@@ -1,8 +1,11 @@
 using SynthOfRage.Scripts.Debug;
 using SynthOfRage.Scripts.Gameplay.Common.InputCommands;
+
 using UnityEngine;
+
 using SynthOfRage.Scripts.Gameplay.Common.StateMachine;
 using SynthOfRage.Scripts.Gameplay.Common.StateMachine.States;
+using SynthOfRage.Scripts.Gameplay.Managers;
 using SynthOfRage.Scripts.Gameplay.SO.States;
 using SynthOfRage.Scripts.Gameplay.Unit.Movement;
 using SynthOfRage.Scripts.Gameplay.Unit.Player.States;
@@ -18,6 +21,11 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
     {
         [Header("Movement Space")]
         [SerializeField] private MovementSpace startingMovementSpace;
+         protected override void Awake()
+        {
+             base.Awake();
+             GameManager.Instance?.PlayerList.Add(transform.gameObject);
+         }
 
         private MovementSpace currentMovementSpace;
         private bool hasStarted;
