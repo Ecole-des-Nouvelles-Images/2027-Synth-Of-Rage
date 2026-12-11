@@ -86,7 +86,12 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
             Vector3 displacement =
                 (direction * moveSpeed + Vector3.up * avatar.VerticalVelocity) * deltaTime;
 
+            Vector3 previousPosition = avatar.transform.position;
             controller.Move(displacement);
+
+            Vector3 actualHorizontalDisplacement = avatar.transform.position - previousPosition;
+            actualHorizontalDisplacement.y = 0f;
+            avatar.HorizontalVelocity = actualHorizontalDisplacement / deltaTime;
 
             ProcessMovementSpace();
         }

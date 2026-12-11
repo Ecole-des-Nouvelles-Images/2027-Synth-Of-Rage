@@ -31,6 +31,12 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         /// </summary>
         public Vector2 LastMoveInput { get; private set; }
 
+        /// <summary>
+        /// Last actual horizontal world-space velocity produced by a movement state.
+        /// Used to carry a portion of the current momentum into Jump.
+        /// </summary>
+        public Vector3 HorizontalVelocity { get; set; }
+
         public MovementSpace CurrentMovementSpace => currentMovementSpace;
         
         #region Unity Lifecycle
@@ -80,23 +86,37 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         /// </summary>
         public override BaseState ProcessCommand(InputCommand command)
         {
-            if (command.Type == SynthOfRage.Scripts.Gameplay.Common.InputCommands.ECommandType.Move)
+            if (command.Type == ECommandType.Move)
             {
                 LastMoveInput = command.Context;
 
                 if (FSM != null
                     && FSM.States != null
-                    && FSM.States.TryGet(SynthOfRage.Scripts.Gameplay.Common.InputCommands.ECommandType.Move, out BaseState moveState)
+                    && FSM.States.TryGet(ECommandType.Move, out BaseState moveState)
                     && moveState is AvatarStateMove move)
                 {
                     move.SetMoveInput(command.Context);
                 }
             }
+            else if (command.IsEmpty)
+            {
+                LastMoveInput = Vector2.zero;
+            }
 
-            if (command.Type == SynthOfRage.Scripts.Gameplay.Common.InputCommands.ECommandType.Dash
+            if (command.Type == ECommandType.Jump
                 && FSM != null
                 && FSM.States != null
-                && FSM.States.TryGet(SynthOfRage.Scripts.Gameplay.Common.InputCommands.ECommandType.Dash, out BaseState dashState)
+                && FSM.States.TryGet(ECommandType.Jump, out BaseState jumpState)
+                && jumpState is AvatarStateJump jump
+                && !jump.CanStartJump())
+            {
+                return FSM.CurrentState;
+            }
+
+            if (command.Type == ECommandType.Dash
+                && FSM != null
+                && FSM.States != null
+                && FSM.States.TryGet(ECommandType.Dash, out BaseState dashState)
                 && dashState is AvatarStateDash dash
                 && !dash.CanStartDash())
             {
@@ -124,7 +144,10 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
                 this,
                 GetComponent<CharacterController>(),
                 GetComponentInChildren<SpriteRenderer>()),
-            JumpStateSO => new AvatarStateJump(fsm),
+            JumpStateSO => new AvatarStateJump(
+                fsm,
+                this,
+                GetComponent<CharacterController>()),
             DashStateSO => new AvatarStateDash(
                 fsm,
                 this,
