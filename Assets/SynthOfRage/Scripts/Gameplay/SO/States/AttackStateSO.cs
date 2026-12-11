@@ -1,49 +1,47 @@
 using SynthOfRage.Scripts.Gameplay.Common.Data;
 using SynthOfRage.Scripts.Utilities.Attributes;
 using UnityEngine;
-using SynthOfRage.Scripts.Gameplay.Common.StateMachine.States;
+using UnityEngine.Serialization;
 
 // TODO: Refactor
 namespace SynthOfRage.Scripts.Gameplay.SO.States
 {
     /// <summary>
-    /// Base SO for attack states: shared damage plus two optional, toggleable data blocks — <see cref="_chain"/>
-    /// (combo chaining) and <see cref="_route"/> (payload routing for root attacks). Each block is gated by a bool
-    /// (<see cref="_chainable"/>, <see cref="_routeable"/>): when off, the matching property returns null, the fields
-    /// are hidden in the inspector via <see cref="ShowIfAttribute"/> and the behavior is disabled for every consumer.
-    /// <see cref="HasRoute"/> tells whether an enabled route table with at least one variant is present; the owning
-    /// unit's factory (<c>UnitBase.CreateState</c>) picks the behavior class from it — <see cref="RoutedState"/> when routing
-    /// (resolves <see cref="SynthOfRage.Scripts.Gameplay.Common.InputCommands.InputCommand.OutputStateID"/> payloads, e.g. boss patterns),
-    /// otherwise a plain <see cref="ChainableState"/>.
+    /// Base SO for common attack states.<br/>
+    /// Attacks share 2 toggleable data blocks: <see cref="ComboTable">_chain</see> for combo chaining and
+    /// <see cref="RouteTable">_route</see> for routing among multiple possible states<br/>
     /// </summary>
     public class AttackStateSO : GenericStateSO, IChainable, IRoutable
     {
         [Header("Base properties")]
+        [Tooltip("Which concrete behavior class the owning unit's factory (UnitBase.CreateState) pairs with this asset.\nGeneric = none mapped: the factory returns null and FSM.Init skips the entry with an error.")]
+        [SerializeField] private EAttackBehavior _behavior = EAttackBehavior.Generic;
         [SerializeField] private int _damage;
-        public int Damage => _damage;
 
         [Header("Combo chain (optional)")]
         [Tooltip("Enable combo chaining for this state.\nUncheck to hide the chain data and disable chaining")]
         [SerializeField] private bool _chainable = true;
-
         [ShowIf(nameof(_chainable))]
-        [SerializeField] private ComboChainData _chain;
-        public ComboChainData Chain => _chainable ? _chain : null;
-        
-        public bool Chainable => _chainable;
+        [SerializeField] private ComboTable _chain;
 
         [Header("Output routing (optional)")]
         [Tooltip("Enable output routing for this state.\nUncheck to hide the route table and disable routing")]
-        [SerializeField] private bool _routeable = true;
-
-        [ShowIf(nameof(_routeable))]
+        [SerializeField] private bool _routable = true;
+        [ShowIf(nameof(_routable))]
         [SerializeField] private RouteTable _route;
-        public RouteTable Route => _routeable ? _route : null;
 
-        /// <summary>Whether the route block is enabled at all (regardless of the table's content).</summary>
-        public bool Routeable => _routeable;
+        public EAttackBehavior Behavior => _behavior;
+        public int Damage => _damage;
 
-        /// <summary>Whether an enabled route table with at least one variant is present (drives RoutedState vs ChainableState in the unit's factory).</summary>
+        public bool Chainable => _chainable;
+        public ComboTable Chain => _chainable ? _chain : null;
+
+        public bool Routable => _routable;
+        public RouteTable Route => _routable ? _route : null;
+
+        /// <summary>Whether an enabled route table with at least one variant is present. Routing is data-driven
+        /// (<see cref="Common.StateMachine.BaseState.ResolveOutput"/> reads it from any state bound to this asset),
+        /// so it never constrains which concrete behavior class the unit's factory instantiates.</summary>
         public bool HasRoute => Route != null && Route.Variants.Count > 0;
     }
 }

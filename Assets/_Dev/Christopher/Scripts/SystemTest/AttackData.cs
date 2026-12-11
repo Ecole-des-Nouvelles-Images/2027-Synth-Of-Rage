@@ -1,4 +1,3 @@
-using SynthOfRage.Scripts.Utilities;
 using UnityEngine;
 
 namespace _Dev.Christopher.Scripts.SystemTest
@@ -7,7 +6,6 @@ namespace _Dev.Christopher.Scripts.SystemTest
     public class AttackData : ScriptableObject
     {
         public string AttackName;
-        public CustomEnumLib.Priority Priority;
 
         public int StartupFrames;
         public int ActiveFrames;

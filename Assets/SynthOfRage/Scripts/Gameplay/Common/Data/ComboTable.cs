@@ -1,16 +1,15 @@
 using System;
 using System.Collections.Generic;
 using SynthOfRage.Scripts.Gameplay.Common.InputCommands;
-using SynthOfRage.Scripts.Gameplay.Common.StateMachine.States;
 using SynthOfRage.Scripts.Gameplay.SO.States;
 using UnityEngine;
 
 namespace SynthOfRage.Scripts.Gameplay.Common.Data
 {
-    /// <summary>Contract that lets <see cref="StateSO"/> assets expose combo chaining data to <see cref="ChainableState.TryChain"/>.</summary>
+    /// <summary>Contract that lets <see cref="StateSO"/> assets expose combo chaining data to <see cref="StateMachine.BaseState.TryChain"/>.</summary>
     public interface IChainable
     {
-        ComboChainData Chain { get; }
+        ComboTable Chain { get; }
     }
 
     /// <summary>One branch of a combo chain, exposed by <see cref="StateSO"/> assets.</summary>
@@ -36,9 +35,9 @@ namespace SynthOfRage.Scripts.Gameplay.Common.Data
         public StateSO Next => _next;
     }
 
-    /// <summary>Combo chain table of a state: a list of <see cref="ChainEntry"/> branches.</summary>
+    /// <summary>A list of <see cref="ChainEntry"/> branches, representing different combo outcomes for a given state.</summary>
     [Serializable]
-    public class ComboChainData
+    public class ComboTable
     {
         [SerializeField] private List<ChainEntry> _entries = new();
 

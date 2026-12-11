@@ -14,7 +14,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
 
         public override void EnterState()
         {
-            FSM.Context.AvatarHurtbox.Damage = ((AttackMeleeStateSO)StateData).Damage;
+            FSM.Context.AvatarHurtbox.Damage = ((AttackStateSO)StateData).Damage;
             FSM.Context.Animator.Play(_animatorActiveState);
         }
 

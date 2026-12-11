@@ -2,6 +2,7 @@ using SynthOfRage.Scripts.Debug;
 using SynthOfRage.Scripts.Gameplay.Common.Data;
 using SynthOfRage.Scripts.Gameplay.Common.Phase;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace SynthOfRage.Scripts.Gameplay.SO.States
 {
@@ -14,6 +15,9 @@ namespace SynthOfRage.Scripts.Gameplay.SO.States
     public abstract class StateSO : ScriptableObject
     {
         [Tooltip("Data-independent state: phase/duration data stays unused (the state is open-ended), only behavior fields matter")]
+        // Legacy serialized names still present in older assets — without these, those assets silently load as NOT dataless.
+        [FormerlySerializedAs("_isIndependentFromData")]
+        [FormerlySerializedAs("IsIndependentFromData")]
         [SerializeField] protected bool DatalessState;
         public bool BlankDatalessState => DatalessState;
 
@@ -25,7 +29,7 @@ namespace SynthOfRage.Scripts.Gameplay.SO.States
         /// Whether the phase sequence drives cancellability: false for dataless states and for states without any
         /// phase row — those are open-ended, so the authored <see cref="CanBeCancellable"/> flag is the only signal.
         /// </summary>
-        private bool PhasesDriveCancellability => !DatalessState && StatePhases != null && StatePhases.Phases is { Count: > 0 };
+        private bool PhasesDriveCancellability => !DatalessState && StatePhases is { Phases: { Count: > 0 } };
 
         /// <summary>
         /// State-level cancellability, computed live: for phased states, true iff at least one phase interval is
@@ -35,7 +39,7 @@ namespace SynthOfRage.Scripts.Gameplay.SO.States
         /// </summary>
         public bool IsCancellable => PhasesDriveCancellability ? StatePhases.AnyCancellable : CanBeCancellable;
 
-        [Tooltip("Cancel bar of this state: an incoming command only preempts this state (when it is cancellable at the current frame) if the command's own priority reaches this value.\nHigher = harder to cancel (e.g. heavy attacks, hit-stun). Forced states (FSM.ForceState) stay un-preemptable regardless of this value.")]
+        [Tooltip("Cancel bar of this state, on the shared CommandPriority scale (Move 0, Jump/LightAttack 1, Dash 2, HeavyAttack 5, Special 10): an incoming command only preempts this state (when it is cancellable at the current frame) if the command's priority reaches this value.\nHigher = harder to cancel (e.g. heavy attacks, hit-stun). Forced states (FSM.ForceState) stay un-preemptable regardless of this value.")]
         [SerializeField] private int _cancelPriority;
 
         /// <summary>

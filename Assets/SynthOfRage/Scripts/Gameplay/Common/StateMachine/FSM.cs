@@ -6,6 +6,7 @@ using SynthOfRage.Scripts.Gameplay.Common.Data;
 using SynthOfRage.Scripts.Gameplay.Common.InputCommands;
 using SynthOfRage.Scripts.Gameplay.SO.States;
 using SynthOfRage.Scripts.Gameplay.Unit;
+using UnityEngine.Assertions;
 
 #if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
 using SynthOfRage.Scripts.Debug.FSMMonitor;
@@ -112,7 +113,7 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
         /// One-time validation of the routing data, run once every state is registered:
         /// <list type="bullet">
         /// <item><b>P2</b>: every combo-chain entry and route-table variant/fallback must point at a state asset
-        /// registered on this unit — otherwise <see cref="ChainableState.TryChain"/>/<see cref="RoutedState.ResolveOutput"/>
+        /// registered on this unit — otherwise <see cref="BaseState.TryChain"/>/<see cref="BaseState.ResolveOutput"/>
         /// silently fail and the combo/route is dead.</item>
         /// <item><b>P4</b>: an attack state with routing enabled but no usable variant cannot resolve payload commands
         /// (<see cref="InputCommand.HasMultipleOutputs"/>), which then resolve to the state itself.</item>
@@ -151,7 +152,7 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
                         Log.Warn($"{Context.name}: '{data.name}' route fallback '{routable.Route.Fallback.name}' is not registered on this unit");
                 }
 
-                if (data is AttackStateSO { Routeable: true, HasRoute: false })
+                if (data is AttackStateSO { Routable: true, HasRoute: false })
                     Log.Warn($"{Context.name}: attack state '{data.name}' has routing enabled but an empty route table; payload commands (HasMultipleOutputs) resolve to the state itself");
 
                 // TODO: airborne states (Jump, air attacks) are intentionally open-ended + non-cancellable: air attacks can
@@ -234,7 +235,13 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
             && !_currentStateForced
             && CurrentState.StateData.IsCancellableAt(FrameClock.Count)
             && !IsOver(CurrentState)
-            && command.Priority >= CurrentState.CancelPriority;
+            // An empty command (nothing buffered) resolves to the DefaultState, i.e. "revert to idle", not a real
+            // preemption: it bypasses the priority bar ONLY for open-ended states (Duration 0 never IsOver, so this
+            // is their sole way back to the default state). For a timed state it must not pass the bar — otherwise a
+            // phased state with CancelPriority 0 would auto-cancel on its cancellable frames with no input at all.
+            && (command.IsEmpty
+                ? CurrentState.StateData.Duration <= 0
+                : command.Priority >= CurrentState.CancelPriority);
 
         #endregion
 
@@ -299,7 +306,9 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
         /// </summary>
         public void ReturnToDefaultState()
         {
-            if (!IsRunning || DefaultState == null || CurrentState == DefaultState)
+            Assert.IsNotNull(DefaultState);
+
+            if (!IsRunning || CurrentState == DefaultState)
                 return;
 
             // TODO: Watch old parameter "enteringPriority" that seems obsolete but still present

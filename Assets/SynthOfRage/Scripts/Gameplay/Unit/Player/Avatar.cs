@@ -1,8 +1,9 @@
+using System;
 using SynthOfRage.Scripts.Debug;
+using SynthOfRage.Scripts.Gameplay.Common.Data;
 using SynthOfRage.Scripts.Gameplay.Common.InputCommands;
 using UnityEngine;
 using SynthOfRage.Scripts.Gameplay.Common.StateMachine;
-using SynthOfRage.Scripts.Gameplay.Common.StateMachine.States;
 using SynthOfRage.Scripts.Gameplay.SO.States;
 using SynthOfRage.Scripts.Gameplay.Unit.Movement;
 using SynthOfRage.Scripts.Gameplay.Unit.Player.States;
@@ -16,8 +17,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
     [RequireComponent(typeof(AvatarController), typeof(CharacterController))]
     public class Avatar : UnitBase, IMovementSpaceParticipant, IMovementSpaceRotationReceiver
     {
-        [Header("Movement Space")]
-        [SerializeField] private MovementSpace startingMovementSpace;
+        [Header("Movement Space")] [SerializeField]
+        private MovementSpace startingMovementSpace;
 
         private MovementSpace currentMovementSpace;
         private bool hasStarted;
@@ -38,14 +39,14 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         public Vector3 HorizontalVelocity { get; set; }
 
         public MovementSpace CurrentMovementSpace => currentMovementSpace;
-        
+
         #region Unity Lifecycle
-        
+
         // protected override void Awake()
         // {
         //     base.Awake();
         // }
-        
+
         protected override void Start()
         {
             base.Start();
@@ -60,7 +61,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
             hasStarted = true;
             RegisterStartingMovementSpace();
         }
-        
+
         // protected override void Update()
         // {
         //     base.Update();
@@ -77,7 +78,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
             if (currentMovementSpace != null)
                 currentMovementSpace.UnregisterPlayer(gameObject);
         }
-        
+
         #endregion
 
         /// <summary>
@@ -90,16 +91,10 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
             {
                 LastMoveInput = command.Context;
 
-                if (FSM != null
-                    && FSM.States != null
-                    && FSM.States.TryGet(ECommandType.Move, out BaseState moveState)
-                    && moveState is AvatarStateMove move)
-                {
+                if (FSM && FSM.States != null && FSM.States.TryGet(ECommandType.Move, out BaseState moveState) && moveState is AvatarStateMove move)
                     move.SetMoveInput(command.Context);
-                }
             }
-            else if (command.IsEmpty)
-            {
+            else if (command.IsEmpty) {
                 LastMoveInput = Vector2.zero;
             }
 
@@ -128,39 +123,44 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
 
         /// <summary>
         /// Pair each state's data asset with the Avatar's behavior class. Every SO type is mapped explicitly;
-        /// an unmapped type returns <c>null</c> (<see cref="FSM.Init"/> logs an error and skips the entry).
-        /// (Foes can reuse the same assets with their own mapping.)
+        /// attack assets are further dispatched on their <see cref="AttackStateSO.Behavior"/> tag (see
+        /// <see cref="CreateAttackState"/>); an unmapped type returns <c>null</c> (<see cref="FSM.Init"/> logs an
+        /// error and skips the entry). (Foes can reuse the same assets with their own mapping.)
         /// </summary>
         public override BaseState CreateState(StateSO data, FSM fsm) => data switch
         {
-            IdleStateSO => new AvatarStateIdle(
-                fsm,
-                this,
-                GetComponent<CharacterController>()),
+            IdleStateSO => new AvatarStateIdle(fsm, this, GetComponent<CharacterController>()),
             HitStunStateSO => new AvatarStateHitStun(fsm),
             SpecialStateSO => new AvatarStateSpecial(fsm),
-            MoveStateSO => new AvatarStateMove(
-                fsm,
-                this,
-                GetComponent<CharacterController>(),
-                GetComponentInChildren<SpriteRenderer>()),
-            JumpStateSO => new AvatarStateJump(
-                fsm,
-                this,
-                GetComponent<CharacterController>()),
-            DashStateSO => new AvatarStateDash(
-                fsm,
-                this,
-                GetComponent<CharacterController>(),
-                GetComponentInChildren<SpriteRenderer>()),
-            AttackStateSO { HasRoute: true } => new RoutedState(fsm),
-            AttackStateSO => new ChainableState(fsm),
-            GenericStateSO => new GenericState(fsm),
-            _ => null
+            MoveStateSO => new AvatarStateMove(fsm, this, GetComponent<CharacterController>(), GetComponentInChildren<SpriteRenderer>()),
+            JumpStateSO => new AvatarStateJump(fsm, this, GetComponent<CharacterController>()),
+            DashStateSO => new AvatarStateDash(fsm, this, GetComponent<CharacterController>(), GetComponentInChildren<SpriteRenderer>()),
+            AttackStateSO a => CreateAttackState(a, fsm),
+            _ => throw new ArgumentException("[Avatar::CreateState] Unknow StateSO type supplied")
         };
-        
+
+        /// <summary>
+        /// Pick the concrete attack behavior from the asset's <see cref="AttackStateSO.Behavior"/> tag:
+        /// every combo hit is a plain <see cref="AttackMeleeStateSO"/>, the tag alone says which
+        /// <c>AvatarState*</c> class plays it. Chaining/routing mechanics are inherited from
+        /// <see cref="BaseState"/> and driven by the asset's data, so they never constrain the class choice.
+        /// Untagged (<see cref="EAttackBehavior.Generic"/>) or unknown tags return <c>null</c> — <see cref="FSM.Init"/>
+        /// logs an error and skips the entry, forcing every attack asset to declare a concrete behavior.
+        /// </summary>
+        private static BaseState CreateAttackState(AttackStateSO data, FSM fsm) => data.Behavior switch
+        {
+            EAttackBehavior.LightAttackA => new AvatarStateLightAttackBase(fsm),
+            EAttackBehavior.LightAttackA2 => new AvatarStateLightAttack2(fsm),
+            EAttackBehavior.LightAttackA3 => new AvatarStateLightAttack3(fsm),
+            EAttackBehavior.LightAttackA4 => new AvatarStateLightAttack4(fsm),
+            EAttackBehavior.HeavyAttackBase => new AvatarStateHeavyAttackBase(fsm),
+            EAttackBehavior.AirLightAttack => new AvatarStateAirLightAttack(fsm),
+            EAttackBehavior.AirHeavyAttack => new AvatarStateAirHeavyAttack(fsm),
+            _ => throw new ArgumentException("[Avatar::CreateAttackState] Wrong StateSO:EAttackBehavior supplied")
+        };
+
         #region Movement Space
-        
+
         /// <summary>
         /// Sets the initial MovementSpace. Call this after Instantiate and before
         /// Start, or at runtime to transfer the Avatar to another starting space.
@@ -237,7 +237,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
             stableBlendProgress = 0f;
             hasStableBlendProgress = false;
         }
-        
+
         #endregion
     }
 }

@@ -18,6 +18,7 @@ MonoBehaviour:
   StatePhases:
     _sequence: []
   _damage: 10
+  _behavior: 7
   _chainable: 0
   _chain:
     _entries: []
