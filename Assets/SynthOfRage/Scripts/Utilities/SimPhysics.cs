@@ -7,7 +7,7 @@ namespace SynthOfRage.Scripts.Utilities
     public static class SimPhysics
     {
         // Global physics properties
-        public const float GlobalGravityForce = -200f;
+        public const float GlobalGravityForce = -25f;
         public const float GroundedVerticalSpeed = -2f;
 
         /// <summary>
