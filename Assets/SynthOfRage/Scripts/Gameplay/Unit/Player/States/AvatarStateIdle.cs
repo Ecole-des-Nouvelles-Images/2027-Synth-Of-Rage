@@ -15,6 +15,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
     [Preserve]
     public class AvatarStateIdle : BaseState
     {
+        private static readonly int _animatorActiveState = Animator.StringToHash("Idle");
+        
         private readonly Avatar avatar;
         private readonly CharacterController controller;
 
@@ -31,6 +33,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
         {
             // Idle is stationary: do not let an old Move/Dash velocity leak into a later jump.
             avatar.HorizontalVelocity = Vector3.zero;
+            FSM.Context.Animator.Play(_animatorActiveState);
         }
 
         public override void UpdateState()
