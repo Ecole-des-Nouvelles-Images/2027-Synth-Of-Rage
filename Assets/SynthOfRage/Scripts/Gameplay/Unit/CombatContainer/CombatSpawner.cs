@@ -89,23 +89,30 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.CombatContainer
             livingEnemies.Clear();
         }
 
+        /// <summary>
+        /// Spawns one configured prefab on demand, using this spawner's spawn point,
+        /// rotation and parent. This one-shot spawn is independent from arena wave tracking.
+        /// </summary>
+        public GameObject SpawnEnemy(GameObject prefab)
+        {
+            if (prefab == null)
+                return null;
+
+            Transform point = spawnPoint != null ? spawnPoint : transform;
+            GameObject instance = Instantiate(prefab, point.position, point.rotation, spawnedEnemiesParent);
+
+            return instance;
+        }
+
         private void SpawnNextEnemy()
         {
             if (enemyPrefabs == null || nextEnemyIndex >= enemyPrefabs.Count)
                 return;
 
             GameObject prefab = enemyPrefabs[nextEnemyIndex++];
-            if (prefab != null)
-            {
-                Transform point = spawnPoint != null ? spawnPoint : transform;
-                GameObject instance = Instantiate(
-                    prefab,
-                    point.position,
-                    point.rotation,
-                    spawnedEnemiesParent);
-
+            GameObject instance = SpawnEnemy(prefab);
+            if (instance != null)
                 livingEnemies.Add(instance);
-            }
 
             spawnTimer = spawnInterval;
             RefreshLivingEnemies();

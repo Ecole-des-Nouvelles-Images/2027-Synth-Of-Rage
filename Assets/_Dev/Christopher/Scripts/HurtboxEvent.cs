@@ -4,6 +4,7 @@ using _Old;
 using _Old.BPM_System;
 using _Old.Gameplay.Common.Modules;
 using _Old.Gameplay.Unit.Player;
+using SynthOfRage.Scripts.Gameplay.Interfaces;
 using UnityEngine;
 
 namespace _Dev.Christopher.Scripts
@@ -170,9 +171,16 @@ namespace _Dev.Christopher.Scripts
             HealthModule health =
                 other.GetComponentInParent<HealthModule>();
 
+            IDamageable damageable =
+                other.GetComponentInParent<IDamageable>();
+
             GameObject target = enemy
                 ? enemy.gameObject
-                : health ? health.gameObject : null;
+                : health
+                    ? health.gameObject
+                    : damageable is Component damageableComponent
+                        ? damageableComponent.gameObject
+                        : null;
 
             if (!target || target == transform.root.gameObject)
                 return;
@@ -326,6 +334,18 @@ namespace _Dev.Christopher.Scripts
                         $"Player hit confirmed: {target.name}, " +
                         $"remaining HP {health.HP}.");
                 }
+            }
+            else if (damageable != null)
+            {
+                // Generic damageable targets (breakables, props, etc.).
+                // Damage is handled exclusively through the shared IDamageable contract.
+                damageable.Hit(finalDamage);
+
+                ConfirmSuccessfulHit(target);
+
+                Log(
+                    $"IDamageable hit confirmed: {target.name}, " +
+                    $"damage {finalDamage}.");
             }
         }
 
