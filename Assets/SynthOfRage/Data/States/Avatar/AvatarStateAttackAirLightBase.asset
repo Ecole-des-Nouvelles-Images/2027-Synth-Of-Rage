@@ -17,12 +17,12 @@ MonoBehaviour:
   _cancelPriority: 1
   StatePhases:
     _sequence: []
-  _damage: 10
   _behavior: 7
+  _damage: 10
   _chainable: 0
   _chain:
     _entries: []
-  _routeable: 0
+  _routable: 0
   _route:
     _variants: []
     _fallback: {fileID: 0}

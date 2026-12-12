@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: AvatarStateHitStun
   m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.Gameplay.SO.States.HitStunStateSO
   DatalessState: 1
-  StatePhases:
-    _sequence: []
   CanBeCancellable: 0
   _cancelPriority: 10
+  StatePhases:
+    _sequence: []

@@ -17,7 +17,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
     [RequireComponent(typeof(AvatarController), typeof(CharacterController))]
     public class Avatar : UnitBase, IMovementSpaceParticipant, IMovementSpaceRotationReceiver
     {
-        [Header("Movement Space")] [SerializeField]
+        [Header("Movement Space")]
+        [SerializeField]
         private MovementSpace startingMovementSpace;
 
         private MovementSpace currentMovementSpace;
@@ -25,6 +26,15 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
 
         private float stableBlendProgress;
         private bool hasStableBlendProgress;
+
+        private CharacterController characterController;
+
+        [Header("Elevator Transport")]
+        [Tooltip("Allows external moving platforms, such as elevators, to move this Avatar through its CharacterController.")]
+        [SerializeField]
+        private bool allowElevatorTransport = true;
+
+        private bool isElevatorTransporting;
 
         /// <summary>
         /// Latest directional input received from the Move command. Kept by Avatar so
@@ -40,6 +50,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
 
         public MovementSpace CurrentMovementSpace => currentMovementSpace;
 
+        public bool IsElevatorTransporting => isElevatorTransporting;
+
         #region Unity Lifecycle
 
         // protected override void Awake()
@@ -50,6 +62,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         protected override void Start()
         {
             base.Start();
+
+            characterController = GetComponent<CharacterController>();
 
             if (FSM == null)
                 throw new System.Exception("FSM is not recovered by Avatar");
@@ -69,14 +83,25 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
 
         private void OnEnable()
         {
+            if (characterController == null)
+                characterController = GetComponent<CharacterController>();
+
             if (hasStarted)
                 RegisterStartingMovementSpace();
         }
 
         private void OnDisable()
         {
+            EndElevatorTransport();
+
             if (currentMovementSpace != null)
+            {
                 currentMovementSpace.UnregisterPlayer(gameObject);
+                currentMovementSpace = null;
+            }
+
+            hasStableBlendProgress = false;
+            stableBlendProgress = 0f;
         }
 
         #endregion
@@ -94,7 +119,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
                 if (FSM && FSM.States != null && FSM.States.TryGet(ECommandType.Move, out BaseState moveState) && moveState is AvatarStateMove move)
                     move.SetMoveInput(command.Context);
             }
-            else if (command.IsEmpty) {
+            else if (command.IsEmpty)
+            {
                 LastMoveInput = Vector2.zero;
             }
 
@@ -167,16 +193,78 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         /// </summary>
         public void SetStartingMovementSpace(MovementSpace movementSpace)
         {
-            if (startingMovementSpace == movementSpace)
+            SetMovementSpace(movementSpace);
+        }
+
+        /// <summary>
+        /// Transfers this Avatar to another MovementSpace.
+        /// Unregisters it from its previous MovementSpace before registering it
+        /// with the new one.
+        /// Can be called before Start or at runtime.
+        /// </summary>
+        public void SetMovementSpace(MovementSpace movementSpace)
+        {
+            if (startingMovementSpace == movementSpace &&
+                currentMovementSpace == movementSpace)
                 return;
 
-            if (currentMovementSpace != null)
+            // Unregister from the previous MovementSpace.
+            if (currentMovementSpace != null && currentMovementSpace != movementSpace)
+            {
                 currentMovementSpace.UnregisterPlayer(gameObject);
+                currentMovementSpace = null;
+            }
 
+            // Store the new MovementSpace as the Avatar's starting/current owner.
             startingMovementSpace = movementSpace;
 
-            if (hasStarted)
-                RegisterStartingMovementSpace();
+            // If called before Start, registration will happen in Start.
+            if (!hasStarted)
+                return;
+
+            if (movementSpace == null)
+            {
+                currentMovementSpace = null;
+                hasStableBlendProgress = false;
+                stableBlendProgress = 0f;
+                return;
+            }
+
+            // Register only if this MovementSpace does not already own the Avatar.
+            if (currentMovementSpace != movementSpace)
+                movementSpace.RegisterPlayer(gameObject);
+
+            hasStableBlendProgress = false;
+            stableBlendProgress = 0f;
+        }
+
+        /// <summary>
+        /// Compatibility overload for callers that provide the MovementSpace Transform.
+        /// The MovementSpace component must be on the provided GameObject or one of its parents.
+        /// </summary>
+        public void SetMovementSpace(Transform movementSpaceTransform)
+        {
+            if (movementSpaceTransform == null)
+            {
+                SetMovementSpace((MovementSpace)null);
+                return;
+            }
+
+            MovementSpace movementSpace =
+                movementSpaceTransform.GetComponent<MovementSpace>();
+
+            if (movementSpace == null)
+                movementSpace = movementSpaceTransform.GetComponentInParent<MovementSpace>();
+
+            if (movementSpace == null)
+            {
+                Log.Error(
+                    $"[{nameof(Avatar)}] No MovementSpace component found on '{movementSpaceTransform.name}' or its parents.",
+                    this);
+                return;
+            }
+
+            SetMovementSpace(movementSpace);
         }
 
         private void RegisterStartingMovementSpace()
@@ -185,6 +273,16 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
             {
                 Log.Error($"[{nameof(Avatar)}] No Starting Movement Space assigned on {name}.", this);
                 return;
+            }
+
+            // Avoid registering twice if the Avatar is already owned by this space.
+            if (currentMovementSpace == startingMovementSpace)
+                return;
+
+            if (currentMovementSpace != null)
+            {
+                currentMovementSpace.UnregisterPlayer(gameObject);
+                currentMovementSpace = null;
             }
 
             startingMovementSpace.RegisterPlayer(gameObject);
@@ -236,6 +334,74 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
             transform.rotation = rotation;
             stableBlendProgress = 0f;
             hasStableBlendProgress = false;
+        }
+
+        #endregion
+
+        #region Elevator Transport
+
+        /// <summary>
+        /// Starts external elevator transport.
+        /// The Avatar remains in its current FSM state; the elevator displacement
+        /// is applied separately through the CharacterController.
+        /// </summary>
+        /// <returns>True if transport was successfully started.</returns>
+        public bool BeginElevatorTransport()
+        {
+            if (!allowElevatorTransport)
+                return false;
+
+            if (!isActiveAndEnabled || !gameObject.activeInHierarchy)
+                return false;
+
+            if (characterController == null)
+                characterController = GetComponent<CharacterController>();
+
+            if (characterController == null || !characterController.enabled)
+                return false;
+
+            isElevatorTransporting = true;
+            return true;
+        }
+
+        /// <summary>
+        /// Applies the elevator's world-space displacement to the Avatar.
+        /// CharacterController.Move preserves collision handling while allowing
+        /// the elevator to carry the Avatar independently of its movement state.
+        /// </summary>
+        public void ApplyElevatorTransportMovement(Vector3 worldDisplacement)
+        {
+            if (!isElevatorTransporting || !allowElevatorTransport)
+                return;
+
+            if (!isActiveAndEnabled || !gameObject.activeInHierarchy)
+            {
+                EndElevatorTransport();
+                return;
+            }
+
+            if (characterController == null)
+                characterController = GetComponent<CharacterController>();
+
+            if (characterController == null || !characterController.enabled)
+            {
+                EndElevatorTransport();
+                return;
+            }
+
+            if (worldDisplacement.sqrMagnitude <= 0.0000001f)
+                return;
+
+            characterController.Move(worldDisplacement);
+        }
+
+        /// <summary>
+        /// Stops external elevator transport.
+        /// Does not modify the Avatar's FSM, velocity or MovementSpace.
+        /// </summary>
+        public void EndElevatorTransport()
+        {
+            isElevatorTransporting = false;
         }
 
         #endregion
