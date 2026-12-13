@@ -3,7 +3,7 @@ using Unity.Scripting.LifecycleManagement;
 
 namespace SynthOfRage.Scripts.Gameplay.Common
 {
-
+    [AutoStaticsCleanup]
     public static partial class GameplayEvents
     {
         [AutoStaticsCleanup] public static Action OnPlayerDeath;

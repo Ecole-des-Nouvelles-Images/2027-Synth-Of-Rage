@@ -2,12 +2,13 @@ using System.Collections.Generic;
 using SynthOfRage.Scripts.Gameplay.Unit.Movement.Boundaries;
 using SynthOfRage.Scripts.Gameplay.Unit.Movement.Debug;
 using SynthOfRage.Scripts.Gameplay.Unit.Movement.Transitions;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
 {
     [DisallowMultipleComponent]
-    public sealed class MovementSpace : MonoBehaviour
+    public sealed partial class MovementSpace : MonoBehaviour
     {
         public enum Boundary
         {
@@ -36,8 +37,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
         [Header("Debug")]
         [SerializeField] private MovementSpaceDebugger debugger = new MovementSpaceDebugger();
 
-        private readonly MovementSpaceTransitionBlender transitionBlender =
-            new MovementSpaceTransitionBlender();
+        private readonly MovementSpaceTransitionBlender transitionBlender = new MovementSpaceTransitionBlender();
 
         // A player keeps the same outgoing boundary for the whole transition.
         // This prevents overlapping blend corridors from switching the rotation
@@ -50,8 +50,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
             public float GeometricProgress;
         }
 
-        private readonly Dictionary<GameObject, ActiveTransition> activeTransitions =
-            new Dictionary<GameObject, ActiveTransition>();
+        private readonly Dictionary<GameObject, ActiveTransition> activeTransitions = new Dictionary<GameObject, ActiveTransition>();
 
         private sealed class PlayerRegistration
         {
@@ -61,14 +60,12 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
 
         // Component contracts are cached at trigger registration, never queried
         // during movement processing.
-        private readonly Dictionary<GameObject, PlayerRegistration> playerRegistrations =
-            new Dictionary<GameObject, PlayerRegistration>();
+        private readonly Dictionary<GameObject, PlayerRegistration> playerRegistrations = new Dictionary<GameObject, PlayerRegistration>();
 
         // Global exclusive ownership prevents overlapping trigger volumes from
         // registering one pawn in two MovementSpaces, even without a participant
         // implementation on the controlled GameObject.
-        private static readonly Dictionary<GameObject, MovementSpace> PlayerOwners =
-            new Dictionary<GameObject, MovementSpace>();
+        [AutoStaticsCleanup] private static readonly Dictionary<GameObject, MovementSpace> PlayerOwners = new Dictionary<GameObject, MovementSpace>();
 
         // Immutable runtime snapshot: rebuilt only when the component is initialized/validated.
         private Matrix4x4 cachedWorldToLocal;
@@ -265,10 +262,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
         /// blend corridor is active. Ownership is transferred only once the pawn
         /// is also inside the target's hard bounds (with its entry side open).
         /// </summary>
-        private bool TryGetDirectConnectionCrossing(
-            GameObject player,
-            out MovementSpace target,
-            bool requireTargetBounds = true)
+        private bool TryGetDirectConnectionCrossing(GameObject player, out MovementSpace target, bool requireTargetBounds = true)
         {
             target = null;
             if (player == null)
@@ -289,12 +283,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
             return false;
         }
 
-        private bool TryGetDirectConnectionCrossing(
-            Boundary boundary,
-            Vector3 localPosition,
-            Vector3 worldPosition,
-            bool requireTargetBounds,
-            out MovementSpace target)
+        private bool TryGetDirectConnectionCrossing(Boundary boundary, Vector3 localPosition, Vector3 worldPosition, bool requireTargetBounds, out MovementSpace target)
         {
             target = null;
 
@@ -343,10 +332,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
                 registration.Participant.OnMovementSpaceChanged(null);
         }
 
-        private bool TryGetOrBeginTransition(
-            GameObject player,
-            IMovementSpaceRotationReceiver rotationReceiver,
-            out MovementSpaceTransitionBlender.BlendResult result)
+        private bool TryGetOrBeginTransition(GameObject player, IMovementSpaceRotationReceiver rotationReceiver, out MovementSpaceTransitionBlender.BlendResult result)
         {
             result = default;
 
@@ -822,12 +808,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
         /// <summary>
         /// Returns the transition rotation for a position if it lies inside a configured blend.
         /// </summary>
-        public bool TryGetBlendRotation(
-            Boundary sourceBoundary,
-            Vector3 worldPosition,
-            out MovementSpaceTransitionBlender.BlendResult result,
-            bool allowPastEnd = false,
-            float normalizedAlongBoundary = -1f)
+        public bool TryGetBlendRotation(Boundary sourceBoundary, Vector3 worldPosition, out MovementSpaceTransitionBlender.BlendResult result,
+            bool allowPastEnd = false, float normalizedAlongBoundary = -1f)
         {
             return transitionBlender.BlendingCalculation(
                 this,
@@ -843,9 +825,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
         /// Unlike fresh discovery, this keeps the original boundary and along-boundary
         /// coordinate and remains valid through the target endpoint until ownership handoff.
         /// </summary>
-        public bool TryGetActiveBlendRotation(
-            GameObject player,
-            out MovementSpaceTransitionBlender.BlendResult result)
+        public bool TryGetActiveBlendRotation(GameObject player, out MovementSpaceTransitionBlender.BlendResult result)
         {
             result = default;
 
@@ -864,16 +844,12 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
                    result.Target == active.Target;
         }
 
-        public bool TryGetBlendCorridorPath(
-            Boundary sourceBoundary,
-            out Vector3[] points)
+        public bool TryGetBlendCorridorPath(Boundary sourceBoundary, out Vector3[] points)
         {
             return transitionBlender.TryGetCorridorPath(this, sourceBoundary, out points);
         }
 
-        public bool TryGetAnyBlendRotation(
-            Vector3 worldPosition,
-            out MovementSpaceTransitionBlender.BlendResult result)
+        public bool TryGetAnyBlendRotation(Vector3 worldPosition, out MovementSpaceTransitionBlender.BlendResult result)
         {
             if (!boundaries.FrontSide.IsLimit &&
                 TryGetBlendRotation(Boundary.DepthMin, worldPosition, out result))
