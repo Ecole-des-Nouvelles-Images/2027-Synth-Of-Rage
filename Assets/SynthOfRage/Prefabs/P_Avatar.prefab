@@ -225,7 +225,7 @@ MonoBehaviour:
   m_ActionEvents: []
   m_NeverAutoSwitchControlSchemes: 1
   m_DefaultControlScheme: Gamepad (default)
-  m_DefaultActionMap: Gameplay
+  m_DefaultActionMap: 00a5caff-b6e1-4ab0-af48-09a70d742079
   m_SplitScreenIndex: -1
   m_Camera: {fileID: 0}
 --- !u!114 &3654916729331749079
@@ -285,6 +285,7 @@ MonoBehaviour:
   _maxHP: 0
   AvatarHurtbox: {fileID: 1089552557360117124}
   startingMovementSpace: {fileID: 0}
+  _comboGraceEnabled: 1
 --- !u!114 &9221220167944191655
 MonoBehaviour:
   m_ObjectHideFlags: 0
