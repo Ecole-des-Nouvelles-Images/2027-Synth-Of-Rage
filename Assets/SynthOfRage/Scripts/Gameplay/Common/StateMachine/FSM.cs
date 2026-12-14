@@ -44,6 +44,12 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
         /// <summary>Whether <see cref="CurrentState"/> was entered through a bypass (<see cref="ForceState(BaseState)"/>): forced states are un-preemptable — no buffered command can cancel them, regardless of their <see cref="SO.States.StateSO.CancelPriority"/>.</summary>
         private bool _currentStateForced;
 
+        /// <summary>The chainable state that last completed naturally into <see cref="DefaultState"/>, while its combo grace window runs. Null when no grace is active.</summary>
+        private BaseState _graceSource;
+
+        /// <summary><see cref="FrameClock.TotalCount"/> deadline of the current combo grace window.</summary>
+        private int _graceUntilFrame;
+
         #endregion
 
         #region Initialization
@@ -130,6 +136,7 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
                     continue;
 
                 if (data is IChainable { Chain: not null } chainable)
+                {
                     foreach (ChainEntry entry in chainable.Chain.Entries)
                     {
                         if (!entry.Next)
@@ -137,6 +144,10 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
                         else if (!States.TryGetByData(entry.Next, out _))
                             Log.Warn($"{Context.name}: '{data.name}' chain target '{entry.Next.name}' ({entry.Command}) is not registered on this unit");
                     }
+
+                    if (chainable.Chain.GraceFrames > 0 && chainable.Chain.Entries.Count == 0)
+                        Log.Warn($"{Context.name}: '{data.name}' has a combo grace of {chainable.Chain.GraceFrames} frames but no chain entries — the grace window is dead");
+                }
 
                 if (data is IRoutable { Route: not null } routable)
                 {
@@ -291,6 +302,60 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
             FrameClock.ResetCount();
             CurrentState.ResetExecDuration();
             CurrentState.EnterState();
+
+            UpdateComboGrace(previous, newActiveState, cancelledByInput, bypassed);
+        }
+
+        /// <summary>
+        /// Arm the combo grace window when a chainable state completes naturally into the <see cref="DefaultState"/>
+        /// (so idle logic/animation runs while the tolerance counts down); clear it on any other switch.
+        /// Cancelled (input) or bypassed (forced, e.g. hitstun) exits never arm grace — the combo is dead.
+        /// </summary>
+        private void UpdateComboGrace(BaseState previous, BaseState newActiveState, bool cancelledByInput, bool bypassed)
+        {
+            // TODO (future feature, "combo survives movement"): currently any switch away from the default state
+            // clears the grace. The considered variant is to keep the window alive through non-chainable intermediate
+            // states (e.g. Move) and let a chain input preempt regardless of the current state's cancel bar via a
+            // dedicated grace-bypass flag — never by touching CommandPriority. Note this is a resolution concern
+            // (ResolveCommand order), not only a priority one: the grace check must stay before the direct command map.
+            if (!cancelledByInput
+                && !bypassed
+                && newActiveState == DefaultState
+                && IsOver(previous)
+                && Context.ComboGraceEnabled
+                && previous.StateData is IChainable { Chain: not null } chainable
+                && chainable.Chain.GraceFrames > 0)
+            {
+                _graceSource = previous;
+                _graceUntilFrame = FrameClock.TotalCount + chainable.Chain.GraceFrames;
+            }
+            else
+            {
+                _graceSource = null;
+            }
+        }
+
+        /// <summary>
+        /// Combo grace: while within the grace window of the last naturally-completed chainable state, resolve a
+        /// command through that state's chain table — even though the FSM now sits in another state (typically the
+        /// default) — so a slightly late chain input continues the combo instead of restarting it.
+        /// </summary>
+        /// <returns>True when <paramref name="command"/> chains to <paramref name="next"/> within the grace window.</returns>
+        public bool TryGraceChain(InputCommand command, out BaseState next)
+        {
+            next = null;
+
+            if (!Context.ComboGraceEnabled || _graceSource == null)
+                return false;
+
+            if (FrameClock.TotalCount > _graceUntilFrame)
+            {
+                _graceSource = null; // grace expired
+                return false;
+            }
+
+            return _graceSource.StateData is IChainable { Chain: not null } chainable
+                && chainable.Chain.TryResolve(command.Type, States, out next);
         }
 
         /// <summary>End the current (timed-out) state and fall back to <see cref="DefaultState"/>.</summary>

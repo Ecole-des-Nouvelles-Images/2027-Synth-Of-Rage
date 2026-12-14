@@ -20,6 +20,13 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         [Header("Movement Space")] [SerializeField]
         private MovementSpace startingMovementSpace;
 
+        [Header("Combo grace")]
+        [Tooltip("Allow chain inputs to continue a combo for a few frames (per-asset ComboTable GraceFrames) after an attack completed naturally, while in Idle. Off = combos require the input during the attack's cancellable phases only.")]
+        [SerializeField] private bool _comboGraceEnabled = true;
+
+        /// <inheritdoc />
+        public override bool ComboGraceEnabled => _comboGraceEnabled;
+
         private MovementSpace currentMovementSpace;
         private bool hasStarted;
 
@@ -52,7 +59,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
             base.Start();
 
             if (FSM == null)
-                throw new System.Exception("FSM is not recovered by Avatar");
+                throw new Exception("FSM is not recovered by Avatar");
 
             // The whole moveset (states + data assets + command mapping) is declared in the inspector
             // State entries; FSM.Init asks the unit (CreateState) which behavior class pairs with each StateSO.
