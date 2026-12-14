@@ -42,7 +42,7 @@ MonoBehaviour:
   _chainable: 1
   _chain:
     _entries: []
-  _routable: 1
+  _routable: 0
   _route:
     _variants: []
     _fallback: {fileID: 0}
