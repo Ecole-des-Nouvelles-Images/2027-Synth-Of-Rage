@@ -1,19 +1,27 @@
 using System;
 using System.Collections.Generic;
 using _Old.BPM_System;
+using SynthOfRage.Scripts.Gameplay.Interfaces;
+using SynthOfRage.Scripts.Utilities;
 using UnityEngine;
 using UnityEngine.AI;
 
 namespace _Dev.Christopher.Scripts
 {
     [RequireComponent(typeof(NavMeshAgent))]
-    public class BrainProto : MonoBehaviour
+    [RequireComponent(typeof(CharacterController))]
+    public class BrainProto : MonoBehaviour, IDamageable
     {
         private static readonly int Move = Animator.StringToHash("Move");
         private static readonly int LightAttack01 = Animator.StringToHash("LightAttack01");
         private static readonly int LightAttack02 = Animator.StringToHash("LightAttack02");
 
         private enum AttackState { Chase, WaitingForBeat, Attacking, Cooldown }
+
+        [Header("Health")]
+        [SerializeField, Min(1)] private int _maxHP = 100;
+        public int MaxHP => _maxHP;
+        public int HP { get; private set; }
 
         [Header("Target")]
         [SerializeField, Min(0f)] private float _attackRange = 2f;
@@ -54,11 +62,17 @@ namespace _Dev.Christopher.Scripts
         [SerializeField] private SpriteRenderer _spriteRenderer;
         [SerializeField] private Animator _animator;
 
+        [Header("Simulation Physics")]
+        [Tooltip("Maximum distance used to reconnect the NavMeshAgent to the NavMesh after landing.")]
+        [SerializeField, Min(0.1f)] private float _navMeshAttachDistance = 2f;
+
         [Header("Debug")]
         [SerializeField] private bool _debugEnabled;
 
         private NavMeshAgent _agent;
+        private CharacterController _characterController;
         private Transform _player;
+        private float _verticalVelocity;
         private Color _originalColor;
         private AttackState _state;
         private double _scheduledAttackBeat;
@@ -78,10 +92,36 @@ namespace _Dev.Christopher.Scripts
         private void Awake()
         {
             _agent = GetComponent<NavMeshAgent>();
+            _characterController = GetComponent<CharacterController>();
+
+            // CharacterController owns the transform. NavMeshAgent provides
+            // horizontal path movement, while SimPhysics owns vertical movement.
+            if (_agent)
+                _agent.updatePosition = false;
+
+            HP = Mathf.Max(1, _maxHP);
             if (!_animator) _animator = GetComponentInChildren<Animator>(true);
             if (!_spriteRenderer) _spriteRenderer = GetComponentInChildren<SpriteRenderer>(true);
             if (_spriteRenderer) _originalColor = _spriteRenderer.color;
             // Hurtbox Collider is driven ONLY by the Animator animation curves.
+        }
+
+        /// <summary>
+        /// Receives damage through the shared IDamageable contract.
+        /// </summary>
+        public void Hit(int amount)
+        {
+            if (amount <= 0 || HP <= 0)
+                return;
+
+            HP = Mathf.Max(0, HP - amount);
+            Log($"Received {amount} damage. HP: {HP}/{MaxHP}");
+
+            if (HP > 0)
+                return;
+
+            Log("Health depleted. BrainProto disabled.");
+            enabled = false;
         }
 
         private void OnEnable()
@@ -121,6 +161,8 @@ namespace _Dev.Christopher.Scripts
 
         private void Update()
         {
+            UpdatePhysicalMovement();
+
             if (!_player && Time.time >= _nextPlayerSearchTime)
             {
                 GameObject player = GameObject.FindGameObjectWithTag("Player");
@@ -227,6 +269,68 @@ namespace _Dev.Christopher.Scripts
                         SetMovementAnimation(false);
                     }
                     break;
+            }
+        }
+
+        /// <summary>
+        /// Applies shared SimPhysics gravity and moves the CharacterController.
+        /// The NavMeshAgent remains responsible for horizontal pathfinding only.
+        /// This also runs while the agent is not yet attached to a NavMesh,
+        /// allowing enemies spawned above the terrain to fall before chasing.
+        /// </summary>
+        private void UpdatePhysicalMovement()
+        {
+            if (!_characterController || !_characterController.enabled)
+                return;
+
+            float deltaTime = Time.deltaTime;
+            if (deltaTime <= 0f)
+                return;
+
+            _verticalVelocity = SimPhysics.ApplyGravity(
+                _verticalVelocity,
+                _characterController.isGrounded,
+                deltaTime);
+
+            Vector3 displacement = Vector3.up * (_verticalVelocity * deltaTime);
+
+            // With updatePosition disabled, nextPosition contains the NavMesh
+            // movement delta. Apply it through the CharacterController so
+            // horizontal navigation and vertical gravity share collision handling.
+            if (_agent && _agent.enabled && _agent.isOnNavMesh)
+            {
+                Vector3 navigationDisplacement =
+                    _agent.nextPosition - transform.position;
+
+                navigationDisplacement.y = 0f;
+                displacement += navigationDisplacement;
+            }
+
+            _characterController.Move(displacement);
+
+            if (!_agent || !_agent.enabled)
+                return;
+
+            if (_agent.isOnNavMesh)
+            {
+                // Keep the NavMesh simulation aligned with the collision-resolved
+                // CharacterController position.
+                _agent.nextPosition = transform.position;
+                return;
+            }
+
+            // An enemy spawned above the NavMesh is allowed to fall first.
+            // Reconnect navigation only after the CharacterController lands.
+            if (_characterController.isGrounded &&
+                NavMesh.SamplePosition(
+                    transform.position,
+                    out NavMeshHit hit,
+                    _navMeshAttachDistance,
+                    _agent.areaMask))
+            {
+                _agent.Warp(hit.position);
+                _agent.nextPosition = transform.position;
+                Log($"Landed and reconnected to NavMesh at {hit.position}.");
             }
         }
 
@@ -373,6 +477,7 @@ namespace _Dev.Christopher.Scripts
 
         private void OnValidate()
         {
+            _maxHP = Mathf.Max(1, _maxHP);
             _attackRange = Mathf.Max(0f, _attackRange);
             _chaseResumeRange = Mathf.Max(_attackRange, _chaseResumeRange);
             _snapEveryBeats = Mathf.Max(0.01f, _snapEveryBeats);
@@ -380,6 +485,7 @@ namespace _Dev.Christopher.Scripts
             _attackDurationBeats = Mathf.Max(0.1f, _attackDurationBeats);
             _attackClipFPS = Mathf.Max(1f, _attackClipFPS);
             _fallbackBPM = Mathf.Max(1f, _fallbackBPM);
+            _navMeshAttachDistance = Mathf.Max(0.1f, _navMeshAttachDistance);
             _hitEndFrame01 = Mathf.Max(_hitStartFrame, _hitEndFrame01);
             _hitEndFrame02 = Mathf.Max(_hitStartFrame, _hitEndFrame02);
         }

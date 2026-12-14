@@ -112,7 +112,9 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
                 return;
 
             Vector3 constrainedPosition =
-                movementSpace.BoundaryConstraintCalculation(avatar.transform.position);
+                movementSpace.BoundaryConstraintCalculation(
+                    avatar.transform.position,
+                    avatar.gameObject);
             Vector3 correction = constrainedPosition - avatar.transform.position;
 
             if (correction.sqrMagnitude > 0.000001f && controller.enabled)

@@ -1,18 +1,19 @@
-#if UNITY_EDITOR
-#endif
 using System.Collections;
 using System.Collections.Generic;
 using _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem.CameraShakes;
 using _Old.BPM_System;
-using _Old.Gameplay;
-using _Old.Gameplay.Core;
-using _Old.Gameplay.Unit.Player;
-using _Old.Gameplay.Unit.Player.Movement.Utils;
 using SynthOfRage.Scripts.Gameplay.SO.Camera;
-using Unity.Cinemachine;
+using SynthOfRage.Scripts.Gameplay.Unit.CombatContainer;
+using SynthOfRage.Scripts.Gameplay.Unit.Movement;
+using SynthOfRage.Scripts.Gameplay.Unit.Movement.Transitions;
+using SynthOfRage.Scripts.Gameplay.Unit.Player;
+#if UNITY_EDITOR
 using UnityEditor;
+#endif
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.Splines;
+using Avatar = SynthOfRage.Scripts.Gameplay.Unit.Player.Avatar;
 using UnityDebug = UnityEngine.Debug;
 
 namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
@@ -51,8 +52,12 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
         [SerializeField] private bool debugGameplaySpline;
 
-        [Header("Player Manager")]
-        [SerializeField] private PlayerManager playerManager;
+        [Header("Avatars")]
+        [Tooltip("Optional explicit Avatar order. Scene Avatars are also discovered automatically.")]
+        [SerializeField] private List<Avatar> avatars = new();
+
+        [Tooltip("Interval used to discover Avatars spawned at runtime.")]
+        [SerializeField, Min(0.05f)] private float avatarRefreshInterval = 0.5f;
 
         [Header("Initial Movement Space")]
         [SerializeField] private MovementSpace initialMovementSpace;
@@ -154,10 +159,8 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
         [Tooltip("Temps de transition entre les valeurs de FOV.")]
         [SerializeField, Min(0f)] private float groupFovSmoothTime = 0.25f;
 
-        [Header("Combat Knots")]
-        [SerializeField] private bool combatEnabled;
-        [SerializeField] private List<CombatKnot> combatKnots = new();
-        [SerializeField] private float combatTolerance = 0.01f;
+        [Header("Combat")]
+        [SerializeField] private CombatManager combatManager;
 
         [Header("Audio - Combat Stem")]
         [SerializeField] private bool useCombatStem = true;
@@ -177,7 +180,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
         private float splineVelocity;
 
         private float currentGameplaySplinePosition;
-        private PlayerMovement focusedTrackingPlayer;
+        private Avatar focusedTrackingPlayer;
         private bool gameplayProjectionInitialized;
         private bool splineCorrespondenceValid;
 
@@ -193,10 +196,10 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
             public bool Initialized;
         }
 
-        private readonly Dictionary<PlayerMovement, PlayerProjectionState>
+        private readonly Dictionary<Avatar, PlayerProjectionState>
             playerProjectionStates = new();
 
-        private readonly List<PlayerMovement> playersToRemove = new();
+        private readonly List<Avatar> playersToRemove = new();
 
         private Vector3[] gameplayProjectionWorldSamples;
         private float[] gameplayProjectionKnotSamples;
@@ -246,17 +249,18 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
         // =========================================================
 
         private bool combatMode;
-        private int currentCombatStep;
         private int debugUpdateCounter;
+        private CombatContainer currentCombatContainer;
 
         private Coroutine pendingCombatShake;
-        private Transform movementSpaceBeforeCombat;
+        private MovementSpace movementSpaceBeforeCombat;
+        private float nextAvatarRefreshTime;
 
         // =========================================================
         // PLAYER COLLECTIONS
         // =========================================================
 
-        private readonly List<PlayerMovement> cachedPlayerMovements = new();
+        private readonly List<Avatar> cachedAvatars = new();
 
         // Réutilisation des positions pour les calculs de groupe.
         // Évite de créer un tableau à chaque FixedUpdate.
@@ -268,8 +272,8 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
         // LEASH / CAMERA CONSTRAINT STATE
         // =========================================================
 
-        private readonly Dictionary<PlayerMovement, Vector3> leashVelocities = new();
-        private readonly Dictionary<PlayerMovement, Vector3> cameraConstraintVelocities = new();
+        private readonly Dictionary<Avatar, Vector3> leashVelocities = new();
+        private readonly Dictionary<Avatar, Vector3> cameraConstraintVelocities = new();
 
         // =========================================================
         // PLAYER 1 RESPAWN STATE
@@ -282,7 +286,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
         private Vector3 player1LastValidPosition;
         private Vector3 player1FallPosition;
 
-        private PlayerMovement trackedPlayer1;
+        private Avatar trackedPlayer1;
 
         private float frozenSplinePosition;
 
@@ -355,22 +359,27 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
             InitializeCameraReference();
             ApplyMovementSpaceCameraRotationImmediate();
 
-            ValidateCombatKnots();
+            if (combatManager != null)
+                combatManager.Initialize(this, autoScrollDolly, cameraSplineContainer);
+            else
+                UnityDebug.LogError(
+                    $"[{nameof(VCameraSetup_Follow)}] Aucun CombatManager assigné.",
+                    this
+                );
+
             InitializePlayer1RespawnTracking();
         }
 
         private void OnEnable()
         {
-            if (GameManager.Instance != null)
-                GameManager.Instance.OnArenaExit += DisableCombat;
+            nextAvatarRefreshTime = 0f;
         }
 
         private void OnDisable()
         {
             SetCombatStem(false);
 
-            if (GameManager.Instance != null)
-                GameManager.Instance.OnArenaExit -= DisableCombat;
+            currentCombatContainer = null;
         }
 
         // =========================================================
@@ -386,7 +395,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
             CollectAllPlayers();
 
-            if (cachedPlayerMovements.Count <= 1)
+            if (cachedAvatars.Count <= 1)
             {
                 leashVelocities.Clear();
                 cameraConstraintVelocities.Clear();
@@ -419,9 +428,9 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
         /// Chaque système conserve son propre cache de vélocité.
         /// </summary>
         private static Vector3 SmoothCorrection(
-            PlayerMovement movement,
+            Avatar movement,
             Vector3 correction,
-            Dictionary<PlayerMovement, Vector3> velocities,
+            Dictionary<Avatar, Vector3> velocities,
             float smoothTime,
             float maxCorrectionSpeed,
             float deltaTime)
@@ -454,6 +463,21 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
             return correction;
         }
 
+        private static void ApplyAvatarMovement(Avatar avatar, Vector3 worldDisplacement)
+        {
+            if (avatar == null || worldDisplacement.sqrMagnitude <= 0.000001f)
+                return;
+
+            CharacterController controller = avatar.GetComponent<CharacterController>();
+
+            if (controller != null &&
+                controller.enabled &&
+                avatar.gameObject.activeInHierarchy)
+            {
+                controller.Move(worldDisplacement);
+            }
+        }
+
         // =========================================================
         // COLLECTIVE PLAYER LEASH
         // =========================================================
@@ -470,7 +494,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
         {
             if (!playerLeashEnabled ||
                 maximumPlayerSpacing <= 0f ||
-                cachedPlayerMovements.Count <= 1)
+                cachedAvatars.Count <= 1)
             {
                 leashVelocities.Clear();
                 return;
@@ -485,9 +509,9 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
             Vector3 groupCenter = Vector3.zero;
             int validPlayerCount = 0;
 
-            for (int i = 0; i < cachedPlayerMovements.Count; i++)
+            for (int i = 0; i < cachedAvatars.Count; i++)
             {
-                PlayerMovement movement = cachedPlayerMovements[i];
+                Avatar movement = cachedAvatars[i];
 
                 if (movement == null)
                 {
@@ -522,9 +546,9 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
             // 2. Correction individuelle autour du centre commun.
             // -----------------------------------------------------
 
-            for (int i = 0; i < cachedPlayerMovements.Count; i++)
+            for (int i = 0; i < cachedAvatars.Count; i++)
             {
-                PlayerMovement movement = cachedPlayerMovements[i];
+                Avatar movement = cachedAvatars[i];
 
                 if (movement == null)
                     continue;
@@ -563,7 +587,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
                 if (correction.sqrMagnitude <= 0.000001f)
                     continue;
 
-                movement.ApplyExternalMovement(correction);
+                ApplyAvatarMovement(movement, correction);
 
                 if (debugPlayerLeash && debugEnabled)
                 {
@@ -596,7 +620,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
                     $"GS={currentGameplaySplinePosition:F3} | " +
                     $"Target={targetSplinePosition:F3} | " +
                     $"Blend={currentBlendActive} | " +
-                    $"Players={cachedPlayerMovements.Count} | " +
+                    $"Players={cachedAvatars.Count} | " +
                     $"GroupCenter={cachedGroupCenter} | " +
                     $"RespawnFrozen={player1CameraFrozen} | " +
                     $"ProjectionStates={playerProjectionStates.Count}",
@@ -609,8 +633,13 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
             if (combatMode)
             {
-                if (!combatEnabled)
+                if (currentCombatContainer == null ||
+                    (currentCombatContainer.State != CombatContainer.FightState.Active &&
+                     currentCombatContainer.State != CombatContainer.FightState.Starting &&
+                     currentCombatContainer.State != CombatContainer.FightState.Ending))
+                {
                     EndCombat();
+                }
 
                 return;
             }
@@ -630,9 +659,6 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
             UpdateFollow();
             UpdateAutoScrollCameraRotation();
             UpdateGroupFraming();
-
-            if (currentCombatStep < combatKnots.Count)
-                CheckCombatKnot();
         }
 
         // =========================================================
@@ -641,30 +667,76 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
         private void CollectAllPlayers()
         {
-            cachedPlayerMovements.Clear();
+            if (Time.unscaledTime >= nextAvatarRefreshTime)
+                RefreshAvatars();
 
-            if (playerManager == null)
-                return;
-
-            playerManager.GetActivePlayers(cachedPlayerMovements);
+            for (int i = cachedAvatars.Count - 1; i >= 0; i--)
+            {
+                Avatar avatar = cachedAvatars[i];
+                if (avatar == null ||
+                    !avatar.isActiveAndEnabled ||
+                    !avatar.gameObject.activeInHierarchy)
+                {
+                    cachedAvatars.RemoveAt(i);
+                }
+            }
         }
 
-        private PlayerMovement GetPlayer1()
+        /// <summary>
+        /// Refreshes the active Avatar cache. Explicitly assigned Avatars keep
+        /// their Inspector order; any other active scene Avatars are appended.
+        /// Call this after a custom spawn workflow when immediate registration is required.
+        /// </summary>
+        public void RefreshAvatars()
+        {
+            cachedAvatars.Clear();
+
+            if (avatars != null)
+            {
+                for (int i = 0; i < avatars.Count; i++)
+                {
+                    Avatar avatar = avatars[i];
+
+                    if (avatar != null &&
+                        avatar.isActiveAndEnabled &&
+                        avatar.gameObject.activeInHierarchy &&
+                        !cachedAvatars.Contains(avatar))
+                    {
+                        cachedAvatars.Add(avatar);
+                    }
+                }
+            }
+
+            Avatar[] sceneAvatars = FindObjectsByType<Avatar>(FindObjectsSortMode.None);
+
+            for (int i = 0; i < sceneAvatars.Length; i++)
+            {
+                Avatar avatar = sceneAvatars[i];
+
+                if (avatar != null && !cachedAvatars.Contains(avatar))
+                    cachedAvatars.Add(avatar);
+            }
+
+            nextAvatarRefreshTime =
+                Time.unscaledTime + Mathf.Max(0.05f, avatarRefreshInterval);
+        }
+
+        private Avatar GetPlayer1()
         {
             CollectAllPlayers();
 
-            return cachedPlayerMovements.Count > 0
-                ? cachedPlayerMovements[0]
+            return cachedAvatars.Count > 0
+                ? cachedAvatars[0]
                 : null;
         }
 
-        private bool HasValidPlayerMovement()
+        private bool HasValidAvatar()
         {
             CollectAllPlayers();
 
-            for (int i = 0; i < cachedPlayerMovements.Count; i++)
+            for (int i = 0; i < cachedAvatars.Count; i++)
             {
-                if (cachedPlayerMovements[i] != null)
+                if (cachedAvatars[i] != null)
                     return true;
             }
 
@@ -691,7 +763,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
             if (!protectCameraDuringPlayer1Respawn)
                 return;
 
-            PlayerMovement player1 = GetPlayer1();
+            Avatar player1 = GetPlayer1();
 
             if (player1 == null)
                 return;
@@ -790,7 +862,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
             }
         }
 
-        private void BeginPlayer1CameraRecovery(PlayerMovement player1)
+        private void BeginPlayer1CameraRecovery(Avatar player1)
         {
             player1CameraFrozen = false;
             player1RespawnPositionDetected = false;
@@ -864,15 +936,21 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
         // MOVEMENT SPACE
         // =========================================================
 
-        private bool TryGetCameraBlend(out MovementSpace.BlendResult blend)
+        private bool TryGetCameraBlend(out MovementSpaceTransitionBlender.BlendResult blend)
         {
             blend = default;
 
             if (focusedTrackingPlayer == null)
                 focusedTrackingPlayer = GetPlayer1();
 
-            return focusedTrackingPlayer != null &&
-                   focusedTrackingPlayer.TryGetActiveMovementSpaceBlend(out blend);
+            MovementSpace movementSpace = focusedTrackingPlayer != null
+                ? focusedTrackingPlayer.CurrentMovementSpace
+                : null;
+
+            return movementSpace != null &&
+                   movementSpace.TryGetActiveBlendRotation(
+                       focusedTrackingPlayer.gameObject,
+                       out blend);
         }
 
         private Quaternion GetCameraMovementSpaceRotation()
@@ -881,21 +959,34 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
                 focusedTrackingPlayer = GetPlayer1();
 
             return focusedTrackingPlayer != null
-                ? focusedTrackingPlayer.GetEffectiveMovementSpaceRotation()
+                ? focusedTrackingPlayer.transform.rotation
                 : Quaternion.identity;
         }
 
-        private void ApplyMovementSpaceToAllPlayers(Transform movementSpace)
+        private void ApplyMovementSpaceToAllPlayers(MovementSpace movementSpace)
         {
             if (movementSpace == null)
                 return;
 
             CollectAllPlayers();
 
-            foreach (PlayerMovement movement in cachedPlayerMovements)
+            foreach (Avatar avatar in cachedAvatars)
             {
-                if (movement != null)
-                    movement.SetMovementSpace(movementSpace);
+                if (avatar == null)
+                    continue;
+
+                MovementSpace previousMovementSpace = avatar.CurrentMovementSpace;
+
+                if (previousMovementSpace != null &&
+                    previousMovementSpace != movementSpace)
+                {
+                    previousMovementSpace.UnregisterPlayer(avatar.gameObject);
+                }
+
+                if (avatar.CurrentMovementSpace != movementSpace)
+                    movementSpace.RegisterPlayer(avatar.gameObject);
+
+                avatar.SetMovementSpaceRotation(movementSpace.transform.rotation);
             }
         }
 
@@ -926,7 +1017,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
                 return;
 
             bool hasBlend = TryGetCameraBlend(
-                out MovementSpace.BlendResult blend
+                out MovementSpaceTransitionBlender.BlendResult blend
             );
 
             if (hasBlend && !previousFrameWasBlend)
@@ -968,7 +1059,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
             );
         }
 
-        private void BeginBlendRail(MovementSpace.BlendResult blend)
+        private void BeginBlendRail(MovementSpaceTransitionBlender.BlendResult blend)
         {
             cachedBlendSource = blend.Source;
             cachedBlendTarget = blend.Target;
@@ -991,13 +1082,13 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
                     $"[{nameof(VCameraSetup_Follow)}] Blend Rail | " +
                     $"Start={cachedBlendStartSplinePosition:F3} | " +
                     $"End={cachedBlendEndSplinePosition:F3} | " +
-                    $"T={blend.T:F3}",
+                    $"T={blend.Progress:F3}",
                     this
                 );
             }
         }
 
-        private void UpdateBlendFollow(MovementSpace.BlendResult blend)
+        private void UpdateBlendFollow(MovementSpaceTransitionBlender.BlendResult blend)
         {
             RefreshBlendRailCacheIfNeeded(blend);
 
@@ -1010,7 +1101,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
             float desiredSplinePosition = Mathf.Lerp(
                 cachedBlendStartSplinePosition,
                 cachedBlendEndSplinePosition,
-                Mathf.Clamp01(blend.T)
+                Mathf.Clamp01(blend.Progress)
             );
 
             targetSplinePosition = blendTargetMaxSpeed <= 0f
@@ -1039,7 +1130,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
         }
 
         private void RefreshBlendRailCacheIfNeeded(
-            MovementSpace.BlendResult blend)
+            MovementSpaceTransitionBlender.BlendResult blend)
         {
             bool newBlend =
                 !blendRailCacheValid ||
@@ -1236,19 +1327,19 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
             CollectAllPlayers();
 
-            if (cachedPlayerMovements.Count == 0)
+            if (cachedAvatars.Count == 0)
                 return currentSplinePosition;
 
-            PlayerMovement leadingPlayer = null;
+            Avatar leadingPlayer = null;
             float leadingKnot = float.MinValue;
             float leadingDistance = 0f;
             int leadingSampleIndex = -1;
 
             // Chaque joueur conserve son propre historique de projection.
             // Le focus est attribué à celui dont le Knot est le plus élevé.
-            for (int i = 0; i < cachedPlayerMovements.Count; i++)
+            for (int i = 0; i < cachedAvatars.Count; i++)
             {
-                PlayerMovement movement = cachedPlayerMovements[i];
+                Avatar movement = cachedAvatars[i];
 
                 if (movement == null)
                     continue;
@@ -1342,11 +1433,11 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
             playersToRemove.Clear();
 
-            foreach (KeyValuePair<PlayerMovement, PlayerProjectionState> pair
+            foreach (KeyValuePair<Avatar, PlayerProjectionState> pair
                      in playerProjectionStates)
             {
                 if (pair.Key == null ||
-                    !cachedPlayerMovements.Contains(pair.Key))
+                    !cachedAvatars.Contains(pair.Key))
                 {
                     playersToRemove.Add(pair.Key);
                 }
@@ -1354,7 +1445,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
             for (int i = 0; i < playersToRemove.Count; i++)
             {
-                PlayerMovement player = playersToRemove[i];
+                Avatar player = playersToRemove[i];
 
                 playerProjectionStates.Remove(player);
                 leashVelocities.Remove(player);
@@ -1685,7 +1776,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
         private void InitializeCameraReference()
         {
             if (autoScrollCamera == null ||
-                !HasValidPlayerMovement())
+                !HasValidAvatar())
                 return;
 
             Quaternion movementSpaceRotation =
@@ -1707,7 +1798,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
         {
             if (autoScrollCamera == null ||
                 player1CameraFrozen ||
-                !HasValidPlayerMovement())
+                !HasValidAvatar())
                 return;
 
             
@@ -1837,7 +1928,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
         {
             if (autoScrollCamera == null ||
                 player1CameraFrozen ||
-                !HasValidPlayerMovement())
+                !HasValidAvatar())
                 return;
 
             if (!cameraReferenceInitialized)
@@ -1866,7 +1957,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
         {
             if (!constrainAllPlayersToCamera ||
                 combatMode ||
-                cachedPlayerMovements.Count <= 1)
+                cachedAvatars.Count <= 1)
                 return;
 
             if (outputCamera == null)
@@ -1884,9 +1975,9 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
             float fixedDeltaTime = Time.fixedDeltaTime;
 
             // Tous les joueurs sont traités, y compris Player 1.
-            for (int i = 0; i < cachedPlayerMovements.Count; i++)
+            for (int i = 0; i < cachedAvatars.Count; i++)
             {
-                PlayerMovement movement = cachedPlayerMovements[i];
+                Avatar movement = cachedAvatars[i];
 
                 if (movement == null)
                     continue;
@@ -1954,7 +2045,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
                 if (correction.sqrMagnitude <= 0.000001f)
                     continue;
 
-                movement.ApplyExternalMovement(correction);
+                ApplyAvatarMovement(movement, correction);
 
                 if (debugCameraConstraint && debugEnabled)
                 {
@@ -2076,15 +2167,14 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 #endif
 
             if (!Application.isPlaying ||
-                !drawBoundsAtEachPlayerDepth ||
-                playerManager == null)
+                !drawBoundsAtEachPlayerDepth)
                 return;
 
             CollectAllPlayers();
 
-            for (int i = 0; i < cachedPlayerMovements.Count; i++)
+            for (int i = 0; i < cachedAvatars.Count; i++)
             {
-                PlayerMovement movement = cachedPlayerMovements[i];
+                Avatar movement = cachedAvatars[i];
 
                 if (movement == null)
                     continue;
@@ -2272,7 +2362,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
             CollectAllPlayers();
 
             // En solo, le FOV revient à sa valeur de base/minimale.
-            if (cachedPlayerMovements.Count <= 1 ||
+            if (cachedAvatars.Count <= 1 ||
                 !groupFramingEnabled)
             {
                 float soloFov = Mathf.Clamp(
@@ -2294,7 +2384,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
             float requiredTangent = 0f;
 
-            foreach (PlayerMovement movement in cachedPlayerMovements)
+            foreach (Avatar movement in cachedAvatars)
             {
                 if (movement == null)
                     continue;
@@ -2367,145 +2457,78 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
         }
 
         // =========================================================
-        // COMBAT KNOTS
+        // COMBAT CONTAINERS
         // =========================================================
 
-        private void CheckCombatKnot()
+        /// <summary>
+        /// Called by CombatManager when the camera rail reaches a configured knot.
+        /// This method only handles camera/gameplay presentation; CombatManager
+        /// remains responsible for activating the encounter itself.
+        /// </summary>
+        public void BeginCombatPresentation(CombatContainer container)
         {
-            if (currentCombatStep >= combatKnots.Count)
+            if (container == null || combatMode)
                 return;
 
-            CombatKnot combatKnot = combatKnots[currentCombatStep];
-
-            if (combatKnot == null)
-            {
-                currentCombatStep++;
-                return;
-            }
-
-            if (autoScrollDolly.CameraPosition >=
-                combatKnot.KnotIndex - combatTolerance)
-            {
-                StartCombat(combatKnot);
-            }
-        }
-
-        private void StartCombat(CombatKnot combatKnot)
-        {
-            if (combatKnot == null)
-                return;
-
-            PlayerMovement player1 = GetPlayer1();
-
+            Avatar player1 = GetPlayer1();
             movementSpaceBeforeCombat = player1 != null
-                ? player1.GetMovementSpace()
+                ? player1.CurrentMovementSpace
                 : null;
 
-            combatMode = true;
-            combatEnabled = true;
+            currentCombatContainer = container;
 
+            combatMode = true;
             SetCombatStem(true);
 
-            GameManager.Instance.OnArenaEnter.Invoke();
-
-            currentSplinePosition = combatKnot.KnotIndex;
+            currentSplinePosition = container.KnotIndex;
             targetSplinePosition = currentSplinePosition;
             splineVelocity = 0f;
 
             previousFrameWasBlend = false;
             currentBlendActive = false;
-
             ClearBlendRailCache();
 
             autoScrollDolly.CameraPosition = currentSplinePosition;
 
-            ApplyCombatPreset(combatKnot);
-
+            ApplyCombatPreset(container);
             ApplyCameraState();
 
             QueueCombatShake(
-                combatKnot.StartShakePresetSo,
-                combatKnot.StartShakeDelay
+                container.StartShakePreset,
+                container.StartShakeDelay
             );
-
-            combatKnot.EnableCombatObjects();
 
             if (debugEnabled)
             {
                 UnityDebug.Log(
                     $"[{nameof(VCameraSetup_Follow)}] " +
-                    $"Combat commencé : {combatKnot.name}.",
-                    combatKnot
+                    $"Présentation du combat : {container.name}.",
+                    container
                 );
             }
         }
 
-        private void ApplyCombatPreset(CombatKnot combatKnot)
+        /// <summary>
+        /// Called by CombatManager when the active CombatContainer completes.
+        /// </summary>
+        public void EndCombatPresentation(CombatContainer completedContainer)
         {
-            VCameraPresetSO presetSo = combatKnot.CameraPresetSo;
-
-            if (presetSo == null)
+            if (!combatMode)
                 return;
 
-            if (combatKnot.CombatCenter != null)
-            {
-                Vector3 cameraPosition =
-                    combatKnot.CombatCenter.TransformPoint(presetSo.CameraOffset);
+            if (currentCombatContainer != null &&
+                completedContainer != currentCombatContainer)
+                return;
 
-                Quaternion cameraRotation =
-                    combatKnot.CombatCenter.rotation *
-                    Quaternion.Euler(presetSo.CameraRotation);
+            if (completedContainer == null)
+                completedContainer = currentCombatContainer;
 
-                combatCamera.ForceCameraPosition(
-                    cameraPosition,
-                    cameraRotation
-                );
-            }
-
-            if (combatKnot.MovementSpace != null)
-            {
-                combatKnot.MovementSpace.localRotation =
-                    Quaternion.Euler(presetSo.MovementSpaceRotation);
-
-                ApplyMovementSpaceToAllPlayers(combatKnot.MovementSpace);
-            }
-
-            combatCamera.Lens.FieldOfView = presetSo.FieldOfView;
-        }
-
-        private void ApplyInitialMovementSpace()
-        {
-            if (initialMovementSpace != null)
-            {
-                ApplyMovementSpaceToAllPlayers(
-                    initialMovementSpace.transform
-                );
-            }
-        }
-
-        private void EndCombat()
-        {
             SetCombatStem(false);
 
-            CombatKnot completedCombatKnot =
-                currentCombatStep >= 0 &&
-                currentCombatStep < combatKnots.Count
-                    ? combatKnots[currentCombatStep]
-                    : null;
-
-            completedCombatKnot?.DisableCombatObjects();
-
-            Transform nextMovementSpace = null;
-
-            if (completedCombatKnot?.NextMovementSpace != null)
-            {
-                nextMovementSpace =
-                    completedCombatKnot.NextMovementSpace.transform;
-            }
-            else
-            {
-                nextMovementSpace = movementSpaceBeforeCombat;
-            }
+            MovementSpace nextMovementSpace = completedContainer != null &&
+                                               completedContainer.NextMovementSpace != null
+                ? completedContainer.NextMovementSpace
+                : movementSpaceBeforeCombat;
 
             if (nextMovementSpace != null)
             {
@@ -2521,18 +2544,16 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
             }
 
             movementSpaceBeforeCombat = null;
+            currentCombatContainer = null;
 
             combatMode = false;
-            currentCombatStep++;
 
             currentSplinePosition = autoScrollDolly.CameraPosition;
             targetSplinePosition = currentSplinePosition;
-
             splineVelocity = 0f;
 
             previousFrameWasBlend = false;
             currentBlendActive = false;
-
             ClearBlendRailCache();
 
             ApplyCameraState();
@@ -2542,21 +2563,125 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
             ApplyMovementSpaceCameraRotationImmediate();
 
-            if (completedCombatKnot != null)
+            if (completedContainer != null)
             {
                 QueueCombatShake(
-                    completedCombatKnot.EndShakePresetSo,
-                    completedCombatKnot.EndShakeDelay
+                    completedContainer.EndShakePreset,
+                    completedContainer.EndShakeDelay
+                );
+
+                if (debugEnabled)
+                {
+                    UnityDebug.Log(
+                        $"[{nameof(VCameraSetup_Follow)}] " +
+                        $"Combat terminé : {completedContainer.name}.",
+                        completedContainer
+                    );
+                }
+            }
+        }
+
+        private void ApplyCombatPreset(CombatContainer container)
+        {
+            if (container == null)
+                return;
+
+            VCameraPresetSO presetSo = container.CameraPreset;
+
+            if (container.CombatCenter != null && presetSo != null)
+            {
+                Vector3 cameraPosition =
+                    container.CombatCenter.TransformPoint(presetSo.CameraOffset);
+
+                Quaternion cameraRotation =
+                    container.CombatCenter.rotation *
+                    Quaternion.Euler(presetSo.CameraRotation);
+
+                combatCamera.ForceCameraPosition(
+                    cameraPosition,
+                    cameraRotation
                 );
             }
 
-            if (debugEnabled && completedCombatKnot != null)
+            // MovementSpace owns cached world/local bounds. Its Transform must
+            // remain stable at runtime; the Avatar adopts the authored space rotation.
+            // VCameraPresetSO.MovementSpaceRotation is intentionally not applied here:
+            // rotating the MovementSpace Transform would invalidate its cached bounds.
+            if (container.CombatMovementSpace != null)
+                ApplyMovementSpaceToAllPlayers(container.CombatMovementSpace);
+
+            if (presetSo != null)
+                combatCamera.Lens.FieldOfView = presetSo.FieldOfView;
+        }
+
+        private void ApplyInitialMovementSpace()
+        {
+            if (initialMovementSpace != null)
+                ApplyMovementSpaceToAllPlayers(initialMovementSpace);
+        }
+
+        private void EndCombat()
+        {
+            if (!combatMode)
+                return;
+
+            CombatContainer completedContainer = currentCombatContainer;
+
+            SetCombatStem(false);
+
+            MovementSpace nextMovementSpace = completedContainer != null &&
+                                               completedContainer.NextMovementSpace != null
+                ? completedContainer.NextMovementSpace
+                : movementSpaceBeforeCombat;
+
+            if (nextMovementSpace != null)
             {
-                UnityDebug.Log(
+                ApplyMovementSpaceToAllPlayers(nextMovementSpace);
+            }
+            else
+            {
+                UnityDebug.LogWarning(
                     $"[{nameof(VCameraSetup_Follow)}] " +
-                    $"Combat terminé : {completedCombatKnot.name}.",
-                    completedCombatKnot
+                    "Aucun Movement Space disponible à la sortie du combat.",
+                    this
                 );
+            }
+
+            movementSpaceBeforeCombat = null;
+            currentCombatContainer = null;
+
+            combatMode = false;
+
+            currentSplinePosition = autoScrollDolly.CameraPosition;
+            targetSplinePosition = currentSplinePosition;
+            splineVelocity = 0f;
+
+            previousFrameWasBlend = false;
+            currentBlendActive = false;
+            ClearBlendRailCache();
+
+            ApplyCameraState();
+
+            currentHorizontalCorrection = 0f;
+            horizontalCorrectionVelocity = 0f;
+
+            ApplyMovementSpaceCameraRotationImmediate();
+
+            if (completedContainer != null)
+            {
+                QueueCombatShake(
+                    completedContainer.EndShakePreset,
+                    completedContainer.EndShakeDelay
+                );
+
+                if (debugEnabled)
+                {
+                    UnityDebug.Log(
+                        $"[{nameof(VCameraSetup_Follow)}] " +
+                        $"Combat terminé : {completedContainer.name}.",
+                        completedContainer
+                    );
+                }
             }
         }
 
@@ -2662,18 +2787,12 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
                 valid = false;
             }
 
-            if (playerManager == null)
-            {
-                UnityDebug.LogError(
-                    $"[{nameof(VCameraSetup_Follow)}] PlayerManager non assigné.",
-                    this
-                );
-                valid = false;
-            }
-            else if (!HasValidPlayerMovement())
+            RefreshAvatars();
+
+            if (!HasValidAvatar())
             {
                 UnityDebug.LogWarning(
-                    $"[{nameof(VCameraSetup_Follow)}] Aucun joueur actif dans le PlayerManager.",
+                    $"[{nameof(VCameraSetup_Follow)}] Aucun Avatar actif trouvé dans la scène.",
                     this
                 );
             }
@@ -2711,32 +2830,8 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
         }
 
         // =========================================================
-        // COMBAT KNOT VALIDATION
+        // COMBAT CONTAINER VALIDATION
         // =========================================================
-
-        private void ValidateCombatKnots()
-        {
-            if (combatKnots == null ||
-                cameraSplineContainer == null)
-                return;
-
-            for (int i = 0; i < combatKnots.Count; i++)
-            {
-                CombatKnot knot = combatKnots[i];
-
-                if (knot != null &&
-                    (knot.KnotIndex < 0 ||
-                     knot.KnotIndex >= cameraSplineContainer.Spline.Count))
-                {
-                    UnityDebug.LogError(
-                        $"[{nameof(VCameraSetup_Follow)}] " +
-                        $"Combat Knot '{knot.name}' : " +
-                        $"Knot Index {knot.KnotIndex} invalide.",
-                        knot
-                    );
-                }
-            }
-        }
 
         // =========================================================
         // CAMERA STATE
@@ -2753,9 +2848,5 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
                 autoScrollCamera.Prioritize();
         }
 
-        private void DisableCombat()
-        {
-            combatEnabled = false;
-        }
     }
 }

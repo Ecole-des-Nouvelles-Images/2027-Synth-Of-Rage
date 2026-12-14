@@ -14,6 +14,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
     /// The main class that represents the player.
     /// Act as a hub or context for all other required components and gameplay logic
     /// </summary>
+    [DefaultExecutionOrder(-100)]
     [RequireComponent(typeof(AvatarController), typeof(CharacterController))]
     public class Avatar : UnitBase, IMovementSpaceParticipant, IMovementSpaceRotationReceiver
     {
@@ -28,13 +29,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         private bool hasStableBlendProgress;
 
         private CharacterController characterController;
-
-        [Header("Elevator Transport")]
-        [Tooltip("Allows external moving platforms, such as elevators, to move this Avatar through its CharacterController.")]
-        [SerializeField]
-        private bool allowElevatorTransport = true;
-
-        private bool isElevatorTransporting;
+        private Vector3 pendingExternalMovement;
 
         /// <summary>
         /// Latest directional input received from the Move command. Kept by Avatar so
@@ -49,8 +44,6 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         public Vector3 HorizontalVelocity { get; set; }
 
         public MovementSpace CurrentMovementSpace => currentMovementSpace;
-
-        public bool IsElevatorTransporting => isElevatorTransporting;
 
         #region Unity Lifecycle
 
@@ -92,7 +85,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
 
         private void OnDisable()
         {
-            EndElevatorTransport();
+            pendingExternalMovement = Vector3.zero;
 
             if (currentMovementSpace != null)
             {
@@ -338,70 +331,44 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
 
         #endregion
 
-        #region Elevator Transport
+        #region External Movement
 
         /// <summary>
-        /// Starts external elevator transport.
-        /// The Avatar remains in its current FSM state; the elevator displacement
-        /// is applied separately through the CharacterController.
+        /// Queues displacement supplied by an external moving platform.
+        /// The displacement is accumulated until the next FixedUpdate and
+        /// applied before the FSM performs the Avatar's normal state movement.
         /// </summary>
-        /// <returns>True if transport was successfully started.</returns>
-        public bool BeginElevatorTransport()
+        public void QueueExternalMovement(Vector3 displacement)
         {
-            if (!allowElevatorTransport)
-                return false;
+            if (!isActiveAndEnabled ||
+                !gameObject.activeInHierarchy ||
+                displacement.sqrMagnitude <= 0.0000001f)
+                return;
 
-            if (!isActiveAndEnabled || !gameObject.activeInHierarchy)
-                return false;
+            pendingExternalMovement += displacement;
+        }
+
+        /// <summary>
+        /// Runs before the FSM FixedUpdate (see DefaultExecutionOrder).
+        /// Applies queued platform displacement through the CharacterController
+        /// in the same physics tick as the normal Avatar state movement.
+        /// </summary>
+        private void FixedUpdate()
+        {
+            if (pendingExternalMovement.sqrMagnitude <= 0.0000001f)
+            {
+                pendingExternalMovement = Vector3.zero;
+                return;
+            }
+
+            Vector3 displacement = pendingExternalMovement;
+            pendingExternalMovement = Vector3.zero;
 
             if (characterController == null)
                 characterController = GetComponent<CharacterController>();
 
-            if (characterController == null || !characterController.enabled)
-                return false;
-
-            isElevatorTransporting = true;
-            return true;
-        }
-
-        /// <summary>
-        /// Applies the elevator's world-space displacement to the Avatar.
-        /// CharacterController.Move preserves collision handling while allowing
-        /// the elevator to carry the Avatar independently of its movement state.
-        /// </summary>
-        public void ApplyElevatorTransportMovement(Vector3 worldDisplacement)
-        {
-            if (!isElevatorTransporting || !allowElevatorTransport)
-                return;
-
-            if (!isActiveAndEnabled || !gameObject.activeInHierarchy)
-            {
-                EndElevatorTransport();
-                return;
-            }
-
-            if (characterController == null)
-                characterController = GetComponent<CharacterController>();
-
-            if (characterController == null || !characterController.enabled)
-            {
-                EndElevatorTransport();
-                return;
-            }
-
-            if (worldDisplacement.sqrMagnitude <= 0.0000001f)
-                return;
-
-            characterController.Move(worldDisplacement);
-        }
-
-        /// <summary>
-        /// Stops external elevator transport.
-        /// Does not modify the Avatar's FSM, velocity or MovementSpace.
-        /// </summary>
-        public void EndElevatorTransport()
-        {
-            isElevatorTransporting = false;
+            if (characterController != null && characterController.enabled)
+                characterController.Move(displacement);
         }
 
         #endregion

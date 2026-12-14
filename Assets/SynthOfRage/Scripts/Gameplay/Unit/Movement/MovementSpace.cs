@@ -142,10 +142,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
 
         private void RebuildBoundsCache()
         {
-            cachedWorldToLocal = transform.worldToLocalMatrix;
-            cachedLocalToWorld = transform.localToWorldMatrix;
-            cachedCenterWorld = cachedLocalToWorld.MultiplyPoint3x4(centerPos);
-            cachedWorldRotation = transform.rotation;
+            RefreshWorldTransformCache(force: true);
 
             MSBoundary.BoundarySide left = boundaries.LeftSide;
             MSBoundary.BoundarySide right = boundaries.RightSide;
@@ -162,6 +159,24 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
         }
 
         /// <summary>
+        /// Refreshes only the world-space transform snapshot when this MovementSpace
+        /// (or one of its parents, such as a moving elevator cabin) has moved.
+        /// Authored local bounds remain baked and are never recalculated here.
+        /// Call sites are part of the FixedUpdate movement path.
+        /// </summary>
+        private void RefreshWorldTransformCache(bool force = false)
+        {
+            Matrix4x4 currentLocalToWorld = transform.localToWorldMatrix;
+            if (!force && boundsCacheReady && currentLocalToWorld == cachedLocalToWorld)
+                return;
+
+            cachedLocalToWorld = currentLocalToWorld;
+            cachedWorldToLocal = transform.worldToLocalMatrix;
+            cachedCenterWorld = currentLocalToWorld.MultiplyPoint3x4(centerPos);
+            cachedWorldRotation = transform.rotation;
+        }
+
+        /// <summary>
         /// Runtime transition processing belongs to this MovementSpace, not the
         /// plain C# editor/debug manager.
         /// </summary>
@@ -172,6 +187,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
         /// </summary>
         public void ProcessPlayer(GameObject player)
         {
+            RefreshWorldTransformCache();
+
             if (player == null ||
                 !playerRegistrations.TryGetValue(player, out PlayerRegistration registration))
                 return;
@@ -428,6 +445,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
         /// </summary>
         public Vector3 GetBoundaryWorldPoint(Boundary boundary, float normalizedAlongBoundary)
         {
+            RefreshWorldTransformCache();
+
             MSBoundary.BoundarySide side = boundaries.GetSide(boundary);
             Vector3 localPoint = centerPos + side.Position;
             float t = Mathf.Clamp01(normalizedAlongBoundary);
@@ -490,6 +509,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
         {
             if (!boundsCacheReady)
                 RebuildBoundsCache();
+            else
+                RefreshWorldTransformCache();
 
             return cachedWorldToLocal.MultiplyPoint3x4(worldPosition);
         }
@@ -544,6 +565,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
         {
             if (!boundsCacheReady)
                 RebuildBoundsCache();
+            else
+                RefreshWorldTransformCache();
 
             Vector3 localPosition = cachedWorldToLocal.MultiplyPoint3x4(worldPosition) - centerPos;
             const float tolerance = 0.001f;
@@ -570,6 +593,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
         {
             if (!boundsCacheReady)
                 RebuildBoundsCache();
+            else
+                RefreshWorldTransformCache();
 
             Vector3 localPosition = cachedWorldToLocal.MultiplyPoint3x4(worldPosition) - centerPos;
             const float tolerance = 0.001f;
@@ -614,6 +639,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
             MovementSpace target = active.Target;
             if (target == null)
                 return worldPosition;
+
+            target.RefreshWorldTransformCache();
 
             if (!TryGetBlendRotation(
                     active.SourceBoundary,
@@ -774,6 +801,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
         {
             if (!boundsCacheReady)
                 RebuildBoundsCache();
+            else
+                RefreshWorldTransformCache();
 
             Vector3 localPosition = cachedWorldToLocal.MultiplyPoint3x4(worldPosition) - centerPos;
 
@@ -808,6 +837,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
         {
             if (!boundsCacheReady)
                 RebuildBoundsCache();
+            else
+                RefreshWorldTransformCache();
 
             Vector3 localPosition = cachedWorldToLocal.MultiplyPoint3x4(worldPosition) - centerPos;
 
@@ -829,6 +860,12 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
             bool allowPastEnd = false,
             float normalizedAlongBoundary = -1f)
         {
+            RefreshWorldTransformCache();
+
+            MovementSpace target = GetConnection(sourceBoundary)?.Target;
+            if (target != null)
+                target.RefreshWorldTransformCache();
+
             return transitionBlender.BlendingCalculation(
                 this,
                 sourceBoundary,

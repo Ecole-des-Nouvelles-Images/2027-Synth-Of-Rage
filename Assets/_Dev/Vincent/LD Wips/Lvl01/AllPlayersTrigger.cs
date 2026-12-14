@@ -74,6 +74,10 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
         [SerializeField] private bool stopCarryingOnExit = true;
 
         [Header("Behaviour")]
+        [Tooltip("Si coché, le trigger ne peut s'activer qu'une seule fois pendant la session, même si les joueurs sortent puis reviennent ou si le composant est réactivé.")]
+        [SerializeField] private bool triggerOnce;
+
+        [Tooltip("Répète l'événement tant que la condition reste remplie. Ignoré si Trigger Once est activé.")]
         [SerializeField] private bool repeatWhileAllInside;
 
         [Min(0.05f)]
@@ -135,6 +139,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
         private int _triggerHash;
 
         private bool _hasActivated;
+        private bool _hasTriggeredOnce;
         private bool _hasBool;
         private bool _hasTrigger;
         private bool _hasPreviousCarryPosition;
@@ -240,6 +245,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
                 _hasActivated &&
                 !ActivationPending &&
                 repeatWhileAllInside &&
+                (!triggerOnce || !_hasTriggeredOnce) &&
                 Time.unscaledTime >= _nextRepeatTime)
             {
                 _nextRepeatTime = Time.unscaledTime + repeatInterval;
@@ -248,11 +254,10 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
         }
 
         /// <summary>
-        /// Applique aux Avatars le déplacement monde exact de la cabine.
+        /// Récupère le déplacement monde exact de la cabine.
         /// Fonctionne avec les déplacements diagonaux.
-        ///
-        /// Le déplacement est appliqué au CharacterController :
-        /// l'Avatar conserve ainsi son propre Transform et son propre cycle de mouvement.
+        /// Le déplacement est mis en file sur Avatar puis consommé dans FixedUpdate,
+        /// dans le même cycle physique que le FSM.
         /// </summary>
         private void LateUpdate()
         {
@@ -293,9 +298,9 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
                         continue;
                     }
 
-                    // Déplacement externe de plateforme.
-                    // Aucun calcul de MovementSpace n'est effectué ici.
-                    controller.Move(cabinDisplacement);
+                    // Queue le déplacement de plateforme : Avatar le consommera
+                    // au prochain FixedUpdate, avant son déplacement FSM normal.
+                    player.QueueExternalMovement(cabinDisplacement);
                 }
 
                 if (invalidPlayers != null)
@@ -446,10 +451,15 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
                 }
                 else
                 {
-                    // Une sortie autorise un prochain transport.
-                    _releasedUntilExit.Remove(player);
-
-                    StopCarryingPlayer(player);
+                    // Pendant le trajet, le transport reste attaché aux Avatars
+                    // présents au départ. Le trigger peut temporairement se décaler
+                    // d'un tick physique pendant que le déplacement est mis en file.
+                    if (!_transportInProgress)
+                    {
+                        // Une sortie autorise un prochain transport.
+                        _releasedUntilExit.Remove(player);
+                        StopCarryingPlayer(player);
+                    }
                 }
             }
 
@@ -622,6 +632,15 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
 
             if (ready)
             {
+                // Une activation unique déjà consommée ne doit jamais repartir,
+                // même après une sortie du trigger ou une réactivation du composant.
+                if (triggerOnce && _hasTriggeredOnce)
+                {
+                    ActivationPending = false;
+                    _activationTimer = 0f;
+                    return;
+                }
+
                 // Ne jamais redémarrer un délai simplement parce qu'un refresh
                 // ou un ForceRefresh a été exécuté.
                 if (!changed)
@@ -658,11 +677,14 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
 
         private void Activate()
         {
-            if (!AllPlayersInside)
+            if (!AllPlayersInside || (triggerOnce && _hasTriggeredOnce))
                 return;
 
             ActivationPending = false;
             _hasActivated = true;
+
+            if (triggerOnce)
+                _hasTriggeredOnce = true;
             _nextRepeatTime = Time.unscaledTime + repeatInterval;
 
             InvokeReady();
