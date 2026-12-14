@@ -8,24 +8,27 @@ using UnityEngine.UI;
 namespace _Old.Gameplay.Common.Modules
 {
     /// <summary>
-    /// Simple module that represent and manages the health of any unit.
-    /// Raise an event when the unit's HP reach 0.
+    /// Simple module that represents and manages the health of any unit.
+    /// Raises events when health changes and when the unit reaches zero HP.
     /// </summary>
+    [DisallowMultipleComponent]
     public class HealthModule : MonoBehaviour
     {
-        [Min(0)] [SerializeField] private int _maxHP = 100;
+        [Header("Health")]
+        [SerializeField, Min(1)] private int _maxHP = 100;
         private int _hp;
 
         [Header("Hit Reaction")]
         [SerializeField] private CharacterController _controller;
         [SerializeField] private SpriteRenderer _spriteRenderer;
 
+        [Header("UI")]
+        [SerializeField] private Slider _healthBar;
+
         private PlayerMovement _playerMovement;
-        private Color _originalColor;
+        private Color _originalColor = Color.white;
         private Coroutine _reactionCoroutine;
         private bool _isStunned;
-
-        [SerializeField] private Slider _healthBar;
 
         public event Action<int, int> OnHealthChanged;
         public event Action OnEmptyHealth;
@@ -34,44 +37,29 @@ namespace _Old.Gameplay.Common.Modules
         public event Action OnDeath;
 
         /// <summary>
-        /// True only during the active frames of a player attack
-        /// or while explicitly enabled by another gameplay system.
+        /// True only during active frames of a player attack, or while explicitly
+        /// enabled by another gameplay system.
         /// </summary>
         public bool IsAttackInvincible { get; private set; }
-
-        /// <summary>
-        /// Called by AttackInvincibilityState on animator attack states.
-        /// This does not change the HP Set/Apply APIs.
-        /// </summary>
-        public void SetAttackInvincibility(bool on)
-        {
-            IsAttackInvincible = on && isActiveAndEnabled && HP > 0;
-        }
-
-        /// <summary>
-        /// Enables damage immunity.
-        /// Incoming ReceiveHit calls will be completely ignored.
-        /// Scripted damage through Apply or Set remains possible.
-        /// </summary>
-        public void EnableAttackInvincibility()
-        {
-            SetAttackInvincibility(true);
-        }
-
-        /// <summary>
-        /// Disables damage immunity.
-        /// </summary>
-        public void DisableAttackInvincibility()
-        {
-            SetAttackInvincibility(false);
-        }
 
         public bool IsStunned => _isStunned;
 
         public int MaxHP
         {
             get => _maxHP;
-            set => _maxHP = Mathf.Max(1, value);
+            set
+            {
+                int newMaxHP = Mathf.Max(1, value);
+                if (_maxHP == newMaxHP)
+                    return;
+
+                _maxHP = newMaxHP;
+
+                if (_hp > _maxHP)
+                    HP = _maxHP;
+
+                RefreshHealthBar();
+            }
         }
 
         public int HP
@@ -79,12 +67,14 @@ namespace _Old.Gameplay.Common.Modules
             get => _hp;
             set
             {
-                int newHP = Mathf.Max(0, value);
-                if (_hp == newHP) return;
+                int newHP = Mathf.Clamp(value, 0, MaxHP);
+                if (_hp == newHP)
+                    return;
 
                 int previousHP = _hp;
                 _hp = newHP;
 
+                RefreshHealthBar();
                 OnHealthChanged?.Invoke(previousHP, _hp);
 
                 if (_hp < previousHP)
@@ -97,11 +87,17 @@ namespace _Old.Gameplay.Common.Modules
                         this);
                 }
 
+                // Both death events are transition events: they fire once when
+                // HP crosses from a positive value to zero, regardless of API.
                 if (previousHP > 0 && _hp == 0)
                 {
                     SetAttackInvincibility(false);
                     StopReaction();
                     OnEmptyHealth?.Invoke();
+                    OnDeath?.Invoke();
+
+                    // The owning player is removed after death callbacks have run.
+                    Destroy(gameObject);
                 }
             }
         }
@@ -109,22 +105,52 @@ namespace _Old.Gameplay.Common.Modules
         private void Awake()
         {
             _maxHP = Mathf.Max(1, _maxHP);
-            _hp = MaxHP;
+            _hp = _maxHP;
 
             if (!_controller)
                 _controller = GetComponent<CharacterController>();
 
             if (!_spriteRenderer)
-                _spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+                _spriteRenderer = GetComponentInChildren<SpriteRenderer>(true);
 
             _playerMovement = GetComponent<PlayerMovement>();
 
             if (_spriteRenderer)
                 _originalColor = _spriteRenderer.color;
+
+            RefreshHealthBar();
         }
 
         /// <summary>
-        /// Simply set a health parameter to a fixed value.
+        /// Restores health without exceeding MaxHP.
+        /// Returns the actual amount of HP restored.
+        /// </summary>
+        public int Heal(int amount)
+        {
+            if (amount <= 0 || HP <= 0 || HP >= MaxHP)
+                return 0;
+
+            int previousHP = HP;
+            HP += amount;
+
+            return HP - previousHP;
+        }
+
+        /// <summary>
+        /// Called by attack states. Does not change the HP Set/Apply APIs.
+        /// </summary>
+        public void SetAttackInvincibility(bool on)
+        {
+            IsAttackInvincible = on && isActiveAndEnabled && HP > 0;
+        }
+
+        public void EnableAttackInvincibility() => SetAttackInvincibility(true);
+
+        public void DisableAttackInvincibility() => SetAttackInvincibility(false);
+
+        /// <summary>
+        /// Sets health to a fixed value. When setMaxHP is true, value becomes
+        /// the new maximum; otherwise it becomes current HP.
         /// </summary>
         public void Set(int value, bool clamped = true, bool setMaxHP = false)
         {
@@ -144,40 +170,36 @@ namespace _Old.Gameplay.Common.Modules
         }
 
         /// <summary>
-        /// Variant method that changes health relative to an incoming value.
-        /// Positive values heal, negative values hurt.
+        /// Positive values heal; negative values deal damage.
+        /// If updateMaxHP is true, delta changes the maximum health.
         /// </summary>
         public void Apply(
             int delta,
             bool updateMaxHP = false,
             bool reflectMaxHPChangeToCurrent = false)
         {
-            if (delta == 0) return;
+            if (delta == 0)
+                return;
 
             if (updateMaxHP)
             {
+                int previousMaxHP = MaxHP;
                 MaxHP = Mathf.Max(1, MaxHP + delta);
 
                 if (!reflectMaxHPChangeToCurrent)
                     return;
 
-                if (delta > 0)
-                    HP += delta;
+                // Increasing maximum health can optionally grant the same
+                // amount of current health. Decreasing it clamps current HP.
+                if (MaxHP > previousMaxHP)
+                    HP += MaxHP - previousMaxHP;
+                else
+                    HP = Mathf.Min(HP, MaxHP);
 
-                HP = Mathf.Clamp(HP, 0, MaxHP);
-            }
-            else
-            {
-                HP = Mathf.Clamp(HP + delta, 0, MaxHP);
+                return;
             }
 
-            if (_healthBar != null)
-                _healthBar.value = HP;
-
-            if (HP <= 0)
-            {
-                OnDeath?.Invoke();
-            }
+            HP = Mathf.Clamp(HP + delta, 0, MaxHP);
         }
 
         /// <summary>
@@ -196,16 +218,9 @@ namespace _Old.Gameplay.Common.Modules
             Color blinkColor)
         {
             StartHitReaction(
-                damage,
-                hitOrigin,
-                knockbackDistance,
-                knockbackDuration,
-                knockbackCurve,
-                stunDuration,
-                blinkDuration,
-                blinkInterval,
-                blinkColor,
-                false);
+                damage, hitOrigin, knockbackDistance, knockbackDuration,
+                knockbackCurve, stunDuration, blinkDuration, blinkInterval,
+                blinkColor, false);
         }
 
         /// <summary>
@@ -223,16 +238,9 @@ namespace _Old.Gameplay.Common.Modules
             Color blinkColor)
         {
             StartHitReaction(
-                damage,
-                hitOrigin,
-                knockbackDistance,
-                knockbackBeats,
-                knockbackCurve,
-                stunBeats,
-                blinkBeats,
-                blinkIntervalBeats,
-                blinkColor,
-                true);
+                damage, hitOrigin, knockbackDistance, knockbackBeats,
+                knockbackCurve, stunBeats, blinkBeats, blinkIntervalBeats,
+                blinkColor, true);
         }
 
         private void StartHitReaction(
@@ -247,14 +255,13 @@ namespace _Old.Gameplay.Common.Modules
             Color blinkColor,
             bool useBeats)
         {
-            // Attack i-frames cancel the entire hit,
-            // including damage, stun and knockback.
-
-            if (HP <= 0 || IsAttackInvincible)
+            // Attack i-frames cancel the entire hit, including damage and reactions.
+            if (HP <= 0 || IsAttackInvincible || damage <= 0)
                 return;
 
-            Apply(-Mathf.Max(0, damage));
+            Apply(-damage);
 
+            // Lethal hits do not start a reaction coroutine.
             if (HP <= 0)
                 return;
 
@@ -266,6 +273,9 @@ namespace _Old.Gameplay.Common.Modules
                 direction = transform.forward;
                 direction.y = 0f;
             }
+
+            if (direction.sqrMagnitude < 0.0001f)
+                direction = Vector3.right;
 
             direction.Normalize();
 
@@ -297,32 +307,25 @@ namespace _Old.Gameplay.Common.Modules
         {
             float elapsed = 0f;
             float previousProgress = 0f;
+            float totalDuration = Mathf.Max(knockbackDuration, stunDuration, blinkDuration);
 
-            float totalDuration = Mathf.Max(
-                knockbackDuration,
-                stunDuration,
-                blinkDuration);
-
-            RhythmManager clock = useBeats
-                ? RhythmManager.Instance
-                : null;
-
-            double beginBeat = clock && clock.IsReady
-                ? clock.CurrentBeat
-                : 0.0;
+            RhythmManager clock = useBeats ? RhythmManager.Instance : null;
+            bool useRhythmClock = useBeats && clock && clock.IsReady;
+            double beginBeat = useRhythmClock ? clock.CurrentBeat : 0d;
 
             SetStunned(stunDuration > 0f);
 
             while (elapsed < totalDuration)
             {
-                if (useBeats && clock && clock.IsReady)
+                if (useRhythmClock)
                 {
-                    elapsed = Mathf.Max(
-                        elapsed,
-                        (float)(clock.CurrentBeat - beginBeat));
+                    // Durations are in beats; elapsed remains in beat units.
+                    elapsed = Mathf.Max(elapsed, (float)(clock.CurrentBeat - beginBeat));
                 }
                 else
                 {
+                    // If the rhythm clock is unavailable, preserve beat-based
+                    // timing using the project's current default tempo (87 BPM).
                     elapsed += Time.deltaTime * (useBeats ? 87f / 60f : 1f);
                 }
 
@@ -331,20 +334,21 @@ namespace _Old.Gameplay.Common.Modules
                 if (knockbackDuration > 0f && previousProgress < 1f)
                 {
                     float t = Mathf.Clamp01(frameElapsed / knockbackDuration);
-
-                    float progress = Mathf.Clamp01(
-                        curve != null ? curve.Evaluate(t) : t);
-
-                    float movement = Mathf.Max(
-                        0f,
-                        progress - previousProgress) * distance;
+                    float progress = Mathf.Clamp01(curve != null ? curve.Evaluate(t) : t);
+                    float movement = Mathf.Max(0f, progress - previousProgress) * distance;
 
                     if (_playerMovement && _playerMovement.enabled)
+                    {
                         _playerMovement.ApplyExternalMovement(direction * movement);
+                    }
                     else if (_controller && _controller.enabled)
+                    {
                         _controller.Move(direction * movement);
+                    }
                     else
+                    {
                         transform.position += direction * movement;
+                    }
 
                     previousProgress = Mathf.Max(previousProgress, progress);
                 }
@@ -352,11 +356,8 @@ namespace _Old.Gameplay.Common.Modules
                 if (_spriteRenderer)
                 {
                     bool blink = frameElapsed < blinkDuration &&
-                        Mathf.FloorToInt(frameElapsed / blinkInterval) % 2 == 0;
-
-                    _spriteRenderer.color = blink
-                        ? blinkColor
-                        : _originalColor;
+                                 Mathf.FloorToInt(frameElapsed / blinkInterval) % 2 == 0;
+                    _spriteRenderer.color = blink ? blinkColor : _originalColor;
                 }
 
                 if (_isStunned && frameElapsed >= stunDuration)
@@ -397,10 +398,25 @@ namespace _Old.Gameplay.Common.Modules
             ResetReaction();
         }
 
+        private void RefreshHealthBar()
+        {
+            if (!_healthBar)
+                return;
+
+            _healthBar.maxValue = MaxHP;
+            _healthBar.value = HP;
+        }
+
         private void OnDisable()
         {
             IsAttackInvincible = false;
             StopReaction();
+        }
+
+        private void OnValidate()
+        {
+            _maxHP = Mathf.Max(1, _maxHP);
+            RefreshHealthBar();
         }
 
         [ContextMenu("DIE MOTHERFUCKER")]

@@ -295,9 +295,9 @@ GameObject:
   - component: {fileID: 3029971377129044046}
   - component: {fileID: 6811338878037472667}
   - component: {fileID: 8638480407706936366}
-  m_Layer: 7
+  m_Layer: 6
   m_Name: MSH_BigTrash
-  m_TagString: Untagged
+  m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -338,21 +338,23 @@ MonoBehaviour:
   fragments:
   - {fileID: 9068084546754853652}
   - {fileID: 5282139953309301995}
-  - {fileID: 6388896583859803405}
   - {fileID: 917593310275509542}
   - {fileID: 2807034671547906300}
   - {fileID: 4064600509835695561}
+  fragmentShrinkDelay: 0.5
+  fragmentShrinkDuration: 0.4
   explosionForce: 5
   upwardForce: 2
   randomTorque: 3
   physicalCollider: {fileID: 8638480407706936366}
-  collisionMode: 1
-  hitsToBreak: 5
+  collisionMode: 2
+  hitsToBreak: 30
   shakeDuration: 0.12
   shakeMagnitude: 0.035
   shakeTarget: {fileID: 0}
   enemySpawner: {fileID: 0}
-  enemyPrefab: {fileID: 9200217704156353752, guid: c5decd909599c274eae9afc4a91bd7bc, type: 3}
+  enemyPrefab: {fileID: 0}
+  healthPickupSpawner: {fileID: 0}
 --- !u!54 &3029971377129044046
 Rigidbody:
   m_ObjectHideFlags: 0

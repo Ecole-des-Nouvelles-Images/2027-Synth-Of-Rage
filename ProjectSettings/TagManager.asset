@@ -9,6 +9,7 @@ TagManager:
   - PlayerHitbox
   - HitBox
   - RenderCam
+  - Pickup
   layers:
   - Default
   - TransparentFX

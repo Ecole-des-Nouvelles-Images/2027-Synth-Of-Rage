@@ -5,7 +5,6 @@ using SynthOfRage.Scripts.Gameplay.Interfaces;
 using SynthOfRage.Scripts.Utilities;
 using UnityEngine;
 using UnityEngine.AI;
-using UnityEngine.Serialization;
 
 namespace _Dev.Christopher.Scripts
 {
@@ -13,16 +12,28 @@ namespace _Dev.Christopher.Scripts
     [RequireComponent(typeof(CharacterController))]
     public class BrainProto : MonoBehaviour, IDamageable
     {
-        private static readonly int _move = Animator.StringToHash("Move");
-        private static readonly int _lightAttack01 = Animator.StringToHash("LightAttack01");
-        private static readonly int _lightAttack02 = Animator.StringToHash("LightAttack02");
+        private static readonly int Move = Animator.StringToHash("Move");
+        private static readonly int Hurt = Animator.StringToHash("Hurt");
+        private static readonly int Death = Animator.StringToHash("Death");
+        private static readonly int LightAttack01 = Animator.StringToHash("LightAttack01");
+        private static readonly int LightAttack02 = Animator.StringToHash("LightAttack02");
 
         private enum AttackState { Chase, WaitingForBeat, Attacking, Cooldown }
 
         [Header("Health")]
         [SerializeField, Min(1)] private int _maxHP = 100;
+        [SerializeField, Min(0f)] private float _deathAnimationDuration = 1f;
         public int MaxHP => _maxHP;
         public int HP { get; private set; }
+
+        [Header("Damage Flicker")]
+        [SerializeField] private Color _damageColor = Color.red;
+        [SerializeField, Min(0f)] private float _damageFlickerDuration = 0.3f;
+        [SerializeField, Min(0.01f)] private float _damageFlickerInterval = 0.05f;
+
+        private float _damageFlickerTimer;
+        private float _damageFlickerNextToggle;
+        private bool _damageFlickerVisible;
 
         [Header("Target")]
         [SerializeField, Min(0f)] private float _attackRange = 2f;
@@ -38,7 +49,7 @@ namespace _Dev.Christopher.Scripts
         [SerializeField, Min(0.1f)] private float _attackDurationBeats = 2f;
         [Tooltip("Additional recovery time, after the complete attack animation.")]
         [SerializeField, Min(0f)] private float _attackCooldownBeats = 1f;
-        [FormerlySerializedAs("fallbackBpm")] [SerializeField, Min(1f)] private float _fallbackBPM = 87f;
+        [SerializeField, Min(1f)] private float _fallbackBPM = 87f;
 
         [Header("Rhythm - Hit Confirm Combo")]
         [Tooltip("When LightAttack01 hits the player, automatically chain into LightAttack02.")]
@@ -62,6 +73,9 @@ namespace _Dev.Christopher.Scripts
         [Header("References")]
         [SerializeField] private SpriteRenderer _spriteRenderer;
         [SerializeField] private Animator _animator;
+        [SerializeField] private Transform _rotationRoot;
+
+        private Quaternion _rotationRootInitialLocalRotation;
 
         [Header("Simulation Physics")]
         [Tooltip("Maximum distance used to reconnect the NavMeshAgent to the NavMesh after landing.")]
@@ -103,6 +117,24 @@ namespace _Dev.Christopher.Scripts
             HP = Mathf.Max(1, _maxHP);
             if (!_animator) _animator = GetComponentInChildren<Animator>(true);
             if (!_spriteRenderer) _spriteRenderer = GetComponentInChildren<SpriteRenderer>(true);
+            if (!_rotationRoot)
+            {
+                Transform[] children = GetComponentsInChildren<Transform>(true);
+                foreach (Transform child in children)
+                {
+                    if (child.name == "RotationRoot")
+                    {
+                        _rotationRoot = child;
+                        break;
+                    }
+                }
+            }
+
+            if (_rotationRoot)
+                _rotationRootInitialLocalRotation = _rotationRoot.localRotation;
+            else
+                Debug.LogWarning("[BrainProto] RotationRoot was not assigned or found in the hierarchy.", this);
+
             if (_spriteRenderer) _originalColor = _spriteRenderer.color;
             // Hurtbox Collider is driven ONLY by the Animator animation curves.
         }
@@ -119,10 +151,39 @@ namespace _Dev.Christopher.Scripts
             Log($"Received {amount} damage. HP: {HP}/{MaxHP}");
 
             if (HP > 0)
-                return;
+            {
+                StartDamageFlicker();
 
-            Log("Health depleted. BrainProto disabled.");
+                if (_animator)
+                {
+                    _animator.ResetTrigger(Hurt);
+                    _animator.SetTrigger(Hurt);
+                }
+
+                return;
+            }
+
+            StopDamageFlicker();
+            Log("Health depleted. Playing Death animation.");
+
+            // Stop gameplay logic and navigation while the death animation plays.
+            if (_agent && _agent.enabled && _agent.isOnNavMesh)
+            {
+                _agent.isStopped = true;
+                _agent.ResetPath();
+            }
+
+            if (_animator)
+            {
+                _animator.ResetTrigger(Hurt);
+                _animator.ResetTrigger(Death);
+                _animator.SetTrigger(Death);
+            }
+
             enabled = false;
+
+            // Keep the GameObject alive long enough for the Death animation to play.
+            Destroy(gameObject, _deathAnimationDuration);
         }
 
         private void OnEnable()
@@ -138,6 +199,8 @@ namespace _Dev.Christopher.Scripts
             UpdateAttackAnimationSpeed();
             _nextPlayerSearchTime = 0f;
             _showAttackColor = false;
+            _damageFlickerTimer = 0f;
+            _damageFlickerVisible = false;
             if (_spriteRenderer) _spriteRenderer.color = _originalColor;
         }
 
@@ -160,8 +223,27 @@ namespace _Dev.Christopher.Scripts
                 : Time.timeAsDouble * _fallbackBPM / 60.0;
         }
 
+        private void LateUpdate()
+        {
+            UpdateRotationRootFacing();
+        }
+
+        /// <summary>
+        /// Rotates the dedicated RotationRoot 180 degrees around local Y
+        /// whenever the sprite is flipped horizontally.
+        /// </summary>
+        private void UpdateRotationRootFacing()
+        {
+            if (!_spriteRenderer || !_rotationRoot)
+                return;
+
+            _rotationRoot.localRotation = _rotationRootInitialLocalRotation *
+                (_spriteRenderer.flipX ? Quaternion.Euler(0f, 180f, 0f) : Quaternion.identity);
+        }
+
         private void Update()
         {
+            UpdateDamageFlicker();
             UpdatePhysicalMovement();
 
             if (!_player && Time.time >= _nextPlayerSearchTime)
@@ -365,10 +447,10 @@ namespace _Dev.Christopher.Scripts
             UpdateAttackAnimationSpeed();
             if (_animator)
             {
-                _animator.SetBool(_move, false);
-                _animator.ResetTrigger(_lightAttack01);
-                _animator.ResetTrigger(_lightAttack02);
-                _animator.SetTrigger(combo ? _lightAttack02 : _lightAttack01);
+                _animator.SetBool(Move, false);
+                _animator.ResetTrigger(LightAttack01);
+                _animator.ResetTrigger(LightAttack02);
+                _animator.SetTrigger(combo ? LightAttack02 : LightAttack01);
             }
 
             Log($"{(combo ? "LightAttack02 (confirmed combo)" : "LightAttack01")} triggered at beat {now:F3}");
@@ -448,16 +530,70 @@ namespace _Dev.Christopher.Scripts
             _animator.SetFloat(_attackSpeedParameter, Mathf.Max(0.05f, speed));
         }
 
+        private void StartDamageFlicker()
+        {
+            if (!_spriteRenderer || _damageFlickerDuration <= 0f)
+                return;
+
+            // Restart the feedback when another hit lands during the current flicker.
+            _damageFlickerTimer = _damageFlickerDuration;
+            _damageFlickerNextToggle = Time.time;
+            _damageFlickerVisible = false;
+            UpdateSpriteColor();
+        }
+
+        private void UpdateDamageFlicker()
+        {
+            if (_damageFlickerTimer <= 0f)
+                return;
+
+            _damageFlickerTimer -= Time.deltaTime;
+
+            if (Time.time >= _damageFlickerNextToggle)
+            {
+                _damageFlickerVisible = !_damageFlickerVisible;
+                _damageFlickerNextToggle = Time.time + _damageFlickerInterval;
+            }
+
+            if (_damageFlickerTimer <= 0f)
+            {
+                _damageFlickerTimer = 0f;
+                _damageFlickerVisible = false;
+            }
+
+            UpdateSpriteColor();
+        }
+
+        private void StopDamageFlicker()
+        {
+            _damageFlickerTimer = 0f;
+            _damageFlickerVisible = false;
+            UpdateSpriteColor();
+        }
+
+        private void UpdateSpriteColor()
+        {
+            if (!_spriteRenderer)
+                return;
+
+            // Damage feedback takes priority over the green attack tint.
+            _spriteRenderer.color = _damageFlickerVisible
+                ? _damageColor
+                : (_showAttackColor ? _attackColor : _originalColor);
+        }
+
         private void SetAttackColor(bool active)
         {
-            if (_showAttackColor == active) return;
+            if (_showAttackColor == active)
+                return;
+
             _showAttackColor = active;
-            if (_spriteRenderer) _spriteRenderer.color = active ? _attackColor : _originalColor;
+            UpdateSpriteColor();
         }
 
         private void SetMovementAnimation(bool moving)
         {
-            if (_animator) _animator.SetBool(_move, moving);
+            if (_animator) _animator.SetBool(Move, moving);
         }
 
         private void Log(string message)
@@ -471,6 +607,7 @@ namespace _Dev.Christopher.Scripts
                 if (hurtbox) hurtbox.OnHitConfirmed -= HandleAttackHitConfirmed;
             _ownedHurtboxes.Clear();
             _comboQueued = false;
+            StopDamageFlicker();
             SetAttackColor(false);
             ReleaseOwnNavigation();
             SetMovementAnimation(false);
@@ -487,6 +624,7 @@ namespace _Dev.Christopher.Scripts
             _attackClipFPS = Mathf.Max(1f, _attackClipFPS);
             _fallbackBPM = Mathf.Max(1f, _fallbackBPM);
             _navMeshAttachDistance = Mathf.Max(0.1f, _navMeshAttachDistance);
+            _deathAnimationDuration = Mathf.Max(0f, _deathAnimationDuration);
             _hitEndFrame01 = Mathf.Max(_hitStartFrame, _hitEndFrame01);
             _hitEndFrame02 = Mathf.Max(_hitStartFrame, _hitEndFrame02);
         }
