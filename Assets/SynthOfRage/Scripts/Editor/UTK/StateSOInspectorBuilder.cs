@@ -9,7 +9,7 @@ namespace SynthOfRage.Scripts.Editor.UTK
 {
     /// <summary>
     /// Editor-only static helper that constructs the custom UI Toolkit inspector for <c>StateSO</c> assets:
-    /// loads the UXML layout + USS stylesheet, then wires up the script field, the <see cref="StateSO.DatalessState">DatalessState</see>
+    /// loads the UXML layout + USS stylesheet, then wires up the script field, the <see cref="SynthOfRage.Scripts.Gameplay.SO.States.StateSO.DatalessState">StateSO.DatalessState</see>
     /// toggle (with blank-state visibility), the remaining serialized properties, the phase dictionary (IMGUI),
     /// a phase timeline, and the autofill / cancellable-sync logic.
     /// </summary>
@@ -39,7 +39,7 @@ namespace SynthOfRage.Scripts.Editor.UTK
             PropertyField fieldScript = UXMLEditor.Get<PropertyField>(root, UXMLEditor.FieldScriptName)
                                         ?? AddFallback<PropertyField>(container, UXMLEditor.FieldScriptName);
             Toggle toggleDataless = UXMLEditor.Get<Toggle>(root, UXMLEditor.ToggleDatalessName)
-                                       ?? AddFallback<Toggle>(container, UXMLEditor.ToggleDatalessName);
+                                    ?? AddFallback<Toggle>(container, UXMLEditor.ToggleDatalessName);
             HelpBox helpBlank = UXMLEditor.Get<HelpBox>(root, UXMLEditor.HelpBlankName)
                                 ?? AddFallback<HelpBox>(container, UXMLEditor.HelpBlankName);
             VisualElement sectionCancellable = UXMLEditor.Get<VisualElement>(root, UXMLEditor.SectionCancellableName)
@@ -86,7 +86,7 @@ namespace SynthOfRage.Scripts.Editor.UTK
         }
 
         /// <summary>
-        /// Wires the <see cref="StateSO.DatalessState">DatalessState</see> toggle (manual binding, no <c>bindingPath</c>)
+        /// Wires the <see cref="SynthOfRage.Scripts.Gameplay.SO.States.StateSO.DatalessState">DatalessState</see> toggle (manual binding, no <c>bindingPath</c>)
         /// and the blank-state visibility: when the flag is on,
         /// only the script field, the toggle and the warning <see cref="HelpBox"/> stay visible. The toggle is
         /// refreshed on external changes (undo/redo, multi-edit) through <c>TrackPropertyValue</c>.
@@ -96,7 +96,7 @@ namespace SynthOfRage.Scripts.Editor.UTK
             void ApplyBlankVisibility()
             {
                 SerializedProperty dataless = StatePhasePropertyHelper.ResolveDataless(serializedObject);
-                bool blank = dataless != null && dataless.boolValue;
+                bool blank = dataless is { boolValue: true };
 
                 helpBlank.style.display = blank ? DisplayStyle.Flex : DisplayStyle.None;
 
@@ -115,7 +115,7 @@ namespace SynthOfRage.Scripts.Editor.UTK
 
                 // ⚠️ On 6000.7.0b2 the INotifyValueChanged<T> extension is RegisterValueChangedCallback
                 // (RegisterValueChangeCallback was renamed in this beta).
-                toggleDataless.RegisterValueChangedCallback<bool>(evt =>
+                toggleDataless.RegisterValueChangedCallback(evt =>
                 {
                     SerializedProperty dataless = StatePhasePropertyHelper.ResolveDataless(serializedObject);
                     if (dataless == null)
@@ -178,7 +178,7 @@ namespace SynthOfRage.Scripts.Editor.UTK
 
             bool dataless = StatePhasePropertyHelper.ResolveDataless(serializedObject)?.boolValue ?? false;
             SerializedProperty sequence = StatePhasePropertyHelper.ResolveSequence(serializedObject);
-            bool hasRows = sequence != null && sequence.isArray && sequence.arraySize > 0;
+            bool hasRows = sequence is { isArray: true, arraySize: > 0 };
             bool phasesDrive = hasRows && !dataless;
 
             field.SetEnabled(!phasesDrive);
@@ -230,7 +230,7 @@ namespace SynthOfRage.Scripts.Editor.UTK
             {
                 SerializedProperty sequence = StatePhasePropertyHelper.ResolveSequence(serializedObject);
                 if (sequence != null)
-                    imguiWatcher.Watch(sequence); // track newly added row leaves
+                    imguiWatcher!.Watch(sequence); // track newly added row leaves (possible NRE - null-forgiving)
                 imgui.MarkDirtyRepaint();
             });
             imguiWatcher.Watch(sequenceProp);
@@ -269,7 +269,7 @@ namespace SynthOfRage.Scripts.Editor.UTK
                     if (sequence == null)
                         return;
 
-                    watcher.Watch(sequence); // track newly added row leaves
+                    watcher!.Watch(sequence); // track newly added row leaves (possible NRE - null-forgiving)
                     StatePhasePropertyHelper.AutoFillNewRowsOnGrowth(serializedObject, sequence, rowCount);
                     SyncCanBeCancellable(serializedObject);
                     RefreshCancellableEditability(root, serializedObject);
@@ -340,7 +340,7 @@ namespace SynthOfRage.Scripts.Editor.UTK
         private static void SyncCanBeCancellable(SerializedObject serializedObject)
         {
             SerializedProperty dataless = StatePhasePropertyHelper.ResolveDataless(serializedObject);
-            if (dataless != null && dataless.boolValue)
+            if (dataless is { boolValue: true })
                 return;
 
             SerializedProperty canBeCancellable = StatePhasePropertyHelper.ResolveCanBeCancellable(serializedObject);

@@ -12,13 +12,13 @@ namespace _Dev.Christopher.Scripts
     [RequireComponent(typeof(PlayerCore))]
     public class AcCharacterHandler : MonoBehaviour
     {
-        private static readonly int Move = Animator.StringToHash("Move");
-        private static readonly int LightAttack01 = Animator.StringToHash("LightAttack01");
-        private static readonly int LightAttack02 = Animator.StringToHash("LightAttack02");
-        private static readonly int LightAttack03 = Animator.StringToHash("LightAttack03");
-        private static readonly int HeavyAttack01 = Animator.StringToHash("HeavyAttack01");
-        private static readonly int Hurt = Animator.StringToHash("Hurt");
-        private static readonly int Death = Animator.StringToHash("Death");
+        // private static readonly int _move = Animator.StringToHash("Move");
+        private static readonly int _lightAttack01 = Animator.StringToHash("LightAttack01");
+        private static readonly int _lightAttack02 = Animator.StringToHash("LightAttack02");
+        private static readonly int _lightAttack03 = Animator.StringToHash("LightAttack03");
+        private static readonly int _heavyAttack01 = Animator.StringToHash("HeavyAttack01");
+        // private static readonly int _hurt = Animator.StringToHash("Hurt");
+        // private static readonly int _death = Animator.StringToHash("Death");
 
         [Header("References")]
         [SerializeField] private PlayerCore playerCore;
@@ -39,7 +39,7 @@ namespace _Dev.Christopher.Scripts
         [SerializeField] private string _idleStateFullPath = "Base Layer.Idle";
 
         [Tooltip("Animator layer containing the Idle state.")]
-        [SerializeField] private int _idleAnimatorLayer = 0;
+        [SerializeField] private int _idleAnimatorLayer;
 
         [Tooltip("Float parameter used as the Idle state Speed Multiplier.")]
         [SerializeField] private string _idleSpeedParameter = "IdleSpeed";
@@ -238,7 +238,6 @@ namespace _Dev.Christopher.Scripts
         private double _nextAllowedBeat;
         private double _comboExpireBeat;
         private double _attackFinishBeat;
-        private double _attackStartBeat;
 
         private bool _pendingHeavyAttack;
         private double _scheduledHeavyBeat;
@@ -261,7 +260,6 @@ namespace _Dev.Christopher.Scripts
         private bool _warnedThirdTrigger;
 
         // Idle animation synchronization.
-        private bool _idleSpeedParameterPresent;
         private bool _warnedIdleSpeedParameter;
         private float _lastIdleSpeed = -1f;
 
@@ -303,7 +301,7 @@ namespace _Dev.Christopher.Scripts
             _idleStateHash = Animator.StringToHash(_idleStateFullPath);
 
             _attackSpeedParameterPresent = HasFloatParameter(_attackSpeedParameter);
-            _idleSpeedParameterPresent = HasFloatParameter(_idleSpeedParameter);
+            HasFloatParameter(_idleSpeedParameter);
 
             _warnedAnimatorParameter = false;
             _warnedAnimatorSpeed = false;
@@ -518,8 +516,6 @@ namespace _Dev.Christopher.Scripts
 
             if (!HasFloatParameter(_idleSpeedParameter))
             {
-                _idleSpeedParameterPresent = false;
-
                 if (_syncIdleAnimationToBpm && !_warnedIdleSpeedParameter)
                 {
                     Debug.LogWarning(
@@ -532,8 +528,6 @@ namespace _Dev.Christopher.Scripts
 
                 return;
             }
-
-            _idleSpeedParameterPresent = true;
 
             float speed = 1f;
 
@@ -800,7 +794,7 @@ namespace _Dev.Christopher.Scripts
         private bool CanLaunchHeavy(double now) =>
             RhythmReady() &&
             MyAnimator &&
-            HasTriggerParameter(HeavyAttack01) &&
+            HasTriggerParameter(_heavyAttack01) &&
             (!_healthModule || (!_healthModule.IsStunned && _healthModule.HP > 0)) &&
             now + 1e-6 >= _nextHeavyAllowedBeat;
 
@@ -899,14 +893,14 @@ namespace _Dev.Christopher.Scripts
                     damageMultiplier);
             }
 
-            MyAnimator.ResetTrigger(LightAttack01);
-            MyAnimator.ResetTrigger(LightAttack02);
+            MyAnimator.ResetTrigger(_lightAttack01);
+            MyAnimator.ResetTrigger(_lightAttack02);
 
-            if (HasTriggerParameter(LightAttack03))
-                MyAnimator.ResetTrigger(LightAttack03);
+            if (HasTriggerParameter(_lightAttack03))
+                MyAnimator.ResetTrigger(_lightAttack03);
 
-            MyAnimator.ResetTrigger(HeavyAttack01);
-            MyAnimator.SetTrigger(HeavyAttack01);
+            MyAnimator.ResetTrigger(_heavyAttack01);
+            MyAnimator.SetTrigger(_heavyAttack01);
 
             _nextHeavyAllowedBeat = now + Math.Max(
                 _heavyAttackDurationBeats,
@@ -1437,7 +1431,7 @@ namespace _Dev.Christopher.Scripts
             if (!RhythmReady() || !MyAnimator)
                 return;
 
-            if (step == 3 && !HasTriggerParameter(LightAttack03))
+            if (step == 3 && !HasTriggerParameter(_lightAttack03))
             {
                 if (!_warnedThirdTrigger)
                 {
@@ -1464,9 +1458,9 @@ namespace _Dev.Christopher.Scripts
 
             int trigger = step switch
             {
-                2 => LightAttack02,
-                3 => LightAttack03,
-                _ => LightAttack01
+                2 => _lightAttack02,
+                3 => _lightAttack03,
+                _ => _lightAttack01
             };
 
             float firstHitDelaySeconds = (float)(
@@ -1497,18 +1491,17 @@ namespace _Dev.Christopher.Scripts
                     damageMultiplier);
             }
 
-            MyAnimator.ResetTrigger(LightAttack01);
-            MyAnimator.ResetTrigger(LightAttack02);
+            MyAnimator.ResetTrigger(_lightAttack01);
+            MyAnimator.ResetTrigger(_lightAttack02);
 
-            if (HasTriggerParameter(LightAttack03))
-                MyAnimator.ResetTrigger(LightAttack03);
+            if (HasTriggerParameter(_lightAttack03))
+                MyAnimator.ResetTrigger(_lightAttack03);
 
             MyAnimator.SetTrigger(trigger);
 
             _comboCounter = step;
             _hitConfirmed = false;
 
-            _attackStartBeat = now;
             _attackFinishBeat = now + _attackDurationBeats;
 
             _nextAllowedBeat = now + Math.Max(
@@ -1675,41 +1668,41 @@ namespace _Dev.Christopher.Scripts
         // ANIMATION EVENT HELPERS
         // ============================================================
 
-        private void HandleAtkL01Animation()
+        /*private void HandleAtkL01Animation()
         {
             if (MyAnimator)
-                MyAnimator.SetTrigger(LightAttack01);
+                MyAnimator.SetTrigger(_lightAttack01);
         }
 
         private void HandleAtkL02Animation()
         {
             if (MyAnimator)
-                MyAnimator.SetTrigger(LightAttack02);
+                MyAnimator.SetTrigger(_lightAttack02);
         }
 
         private void HandleAtkL03Animation()
         {
             if (MyAnimator)
-                MyAnimator.SetTrigger(LightAttack03);
+                MyAnimator.SetTrigger(_lightAttack03);
         }
 
         private void HandleAtkH01Animation()
         {
             if (MyAnimator)
-                MyAnimator.SetTrigger(HeavyAttack01);
+                MyAnimator.SetTrigger(_heavyAttack01);
         }
 
         private void HandleHurtAnimation()
         {
             if (MyAnimator)
-                MyAnimator.SetTrigger(Hurt);
+                MyAnimator.SetTrigger(_hurt);
         }
 
         private void HandleDeathAnimation()
         {
             if (MyAnimator)
-                MyAnimator.SetTrigger(Death);
-        }
+                MyAnimator.SetTrigger(_death);
+        }*/
 
         // ============================================================
         // INSPECTOR VALIDATION

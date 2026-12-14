@@ -21,7 +21,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem.CameraShakes
         {
             if (Instance != null && Instance != this)
             {
-                UnityEngine.Debug.LogError($"[{nameof(CameraShakeManager)}] Plusieurs CameraShakeManager présents dans la scène.", this);
+                Debug.LogError($"[{nameof(CameraShakeManager)}] Plusieurs CameraShakeManager présents dans la scène.", this);
                 enabled = false;
                 return;
             }
@@ -32,7 +32,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem.CameraShakes
                 impulseSource = GetComponent<CinemachineImpulseSource>();
 
             if (impulseSource == null)
-                UnityEngine.Debug.LogError($"[{nameof(CameraShakeManager)}] CinemachineImpulseSource introuvable.", this);
+                Debug.LogError($"[{nameof(CameraShakeManager)}] CinemachineImpulseSource introuvable.", this);
         }
 
         private void OnDestroy()
@@ -84,7 +84,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem.CameraShakes
             impulseSource.GenerateImpulseWithVelocity(velocity);
 
             if (debugEnabled)
-                UnityEngine.Debug.Log($"[{nameof(CameraShakeManager)}] Play '{presetSo.name}' | Shape={presetSo.Shape} | Duration={presetSo.Duration:F2} | Direction={direction} | Power={presetSo.Power * powerMultiplier:F2}", this);
+                Debug.Log($"[{nameof(CameraShakeManager)}] Play '{presetSo.name}' | Shape={presetSo.Shape} | Duration={presetSo.Duration:F2} | Direction={direction} | Power={presetSo.Power * powerMultiplier:F2}", this);
         }
 
         public void Stop()

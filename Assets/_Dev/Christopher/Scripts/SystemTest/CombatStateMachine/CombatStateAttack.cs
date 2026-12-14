@@ -6,11 +6,11 @@ namespace _Dev.Christopher.Scripts.SystemTest.CombatStateMachine
     public class CombatStateAttack : CombatState
     {
         private float timerSim;
-        
+
         public CombatStateAttack(FsmCombat fsmCombat, Avatar avatar) : base(fsmCombat, avatar)
         {
-            _fsmCombat = fsmCombat;
-            _avatar = avatar;
+            FSMCombat = fsmCombat;
+            Avatar = avatar;
         }
 
         public override void OnStart()
@@ -27,7 +27,7 @@ namespace _Dev.Christopher.Scripts.SystemTest.CombatStateMachine
             }
             else
             {
-                _fsmCombat.ChangeState(_fsmCombat.OtherState);
+                FSMCombat.ChangeState(FSMCombat.OtherState);
             }
         }
 

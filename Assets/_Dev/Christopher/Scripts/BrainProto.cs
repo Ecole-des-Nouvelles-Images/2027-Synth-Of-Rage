@@ -3,15 +3,16 @@ using System.Collections.Generic;
 using _Old.BPM_System;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Serialization;
 
 namespace _Dev.Christopher.Scripts
 {
     [RequireComponent(typeof(NavMeshAgent))]
     public class BrainProto : MonoBehaviour
     {
-        private static readonly int Move = Animator.StringToHash("Move");
-        private static readonly int LightAttack01 = Animator.StringToHash("LightAttack01");
-        private static readonly int LightAttack02 = Animator.StringToHash("LightAttack02");
+        private static readonly int _move = Animator.StringToHash("Move");
+        private static readonly int _lightAttack01 = Animator.StringToHash("LightAttack01");
+        private static readonly int _lightAttack02 = Animator.StringToHash("LightAttack02");
 
         private enum AttackState { Chase, WaitingForBeat, Attacking, Cooldown }
 
@@ -29,7 +30,7 @@ namespace _Dev.Christopher.Scripts
         [SerializeField, Min(0.1f)] private float _attackDurationBeats = 2f;
         [Tooltip("Additional recovery time, after the complete attack animation.")]
         [SerializeField, Min(0f)] private float _attackCooldownBeats = 1f;
-        [SerializeField, Min(1f)] private float _fallbackBPM = 87f;
+        [FormerlySerializedAs("_fallbackBPM")] [SerializeField, Min(1f)] private float fallbackBpm = 87f;
 
         [Header("Rhythm - Hit Confirm Combo")]
         [Tooltip("When LightAttack01 hits the player, automatically chain into LightAttack02.")]
@@ -116,7 +117,7 @@ namespace _Dev.Christopher.Scripts
         {
             return RhythmReady()
                 ? RhythmManager.Instance.CurrentBeat
-                : Time.timeAsDouble * _fallbackBPM / 60.0;
+                : Time.timeAsDouble * fallbackBpm / 60.0;
         }
 
         private void Update()
@@ -260,10 +261,10 @@ namespace _Dev.Christopher.Scripts
             UpdateAttackAnimationSpeed();
             if (_animator)
             {
-                _animator.SetBool(Move, false);
-                _animator.ResetTrigger(LightAttack01);
-                _animator.ResetTrigger(LightAttack02);
-                _animator.SetTrigger(combo ? LightAttack02 : LightAttack01);
+                _animator.SetBool(_move, false);
+                _animator.ResetTrigger(_lightAttack01);
+                _animator.ResetTrigger(_lightAttack02);
+                _animator.SetTrigger(combo ? _lightAttack02 : _lightAttack01);
             }
 
             Log($"{(combo ? "LightAttack02 (confirmed combo)" : "LightAttack01")} triggered at beat {now:F3}");
@@ -335,7 +336,7 @@ namespace _Dev.Christopher.Scripts
                 return;
             }
 
-            double beatSeconds = RhythmReady() ? RhythmManager.Instance.SecondsPerBeat : 60.0 / _fallbackBPM;
+            double beatSeconds = RhythmReady() ? RhythmManager.Instance.SecondsPerBeat : 60.0 / fallbackBpm;
             float nativeSeconds = _attackClipFrames / _attackClipFPS;
             float speed = _syncAttackAnimationSpeed
                 ? (float)(nativeSeconds / (Math.Max(0.1, _attackDurationBeats) * beatSeconds))
@@ -352,7 +353,7 @@ namespace _Dev.Christopher.Scripts
 
         private void SetMovementAnimation(bool moving)
         {
-            if (_animator) _animator.SetBool(Move, moving);
+            if (_animator) _animator.SetBool(_move, moving);
         }
 
         private void Log(string message)
@@ -379,7 +380,7 @@ namespace _Dev.Christopher.Scripts
             _comboEveryBeats = Mathf.Max(0.01f, _comboEveryBeats);
             _attackDurationBeats = Mathf.Max(0.1f, _attackDurationBeats);
             _attackClipFPS = Mathf.Max(1f, _attackClipFPS);
-            _fallbackBPM = Mathf.Max(1f, _fallbackBPM);
+            fallbackBpm = Mathf.Max(1f, fallbackBpm);
             _hitEndFrame01 = Mathf.Max(_hitStartFrame, _hitEndFrame01);
             _hitEndFrame02 = Mathf.Max(_hitStartFrame, _hitEndFrame02);
         }

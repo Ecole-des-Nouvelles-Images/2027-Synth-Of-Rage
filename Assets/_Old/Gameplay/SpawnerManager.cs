@@ -63,7 +63,7 @@ namespace _Old.Gameplay
 
             if (group?.Spawners == null || group.Spawners.Length == 0)
             {
-                UnityEngine.Debug.LogWarning("[SpawnerManager] Empty combat group.");
+                Debug.LogWarning("[SpawnerManager] Empty combat group.");
                 return;
             }
 
@@ -74,7 +74,7 @@ namespace _Old.Gameplay
 
                 spawner.ResetSpawner();
                 obj.SetActive(true);
-                spawner._SquadEnable = true;
+                spawner.SquadEnable = true;
             }
 
             _combatActive = true;
@@ -99,7 +99,7 @@ namespace _Old.Gameplay
                         if (!obj) continue;
 
                         if (obj.TryGetComponent(out Spawner spawner))
-                            spawner._SquadEnable = false;
+                            spawner.SquadEnable = false;
 
                         obj.SetActive(false);
                     }

@@ -43,9 +43,9 @@ namespace _Old.Gameplay.Common.Modules
         /// Called by AttackInvincibilityState on animator attack states.
         /// This does not change the HP Set/Apply APIs.
         /// </summary>
-        public void SetAttackInvincibility(bool enabled)
+        public void SetAttackInvincibility(bool on)
         {
-            IsAttackInvincible = enabled && isActiveAndEnabled && HP > 0;
+            IsAttackInvincible = on && isActiveAndEnabled && HP > 0;
         }
 
         /// <summary>
@@ -92,7 +92,7 @@ namespace _Old.Gameplay.Common.Modules
                     int damageTaken = previousHP - _hp;
                     OnDamageTaken?.Invoke(damageTaken);
 
-                    UnityEngine.Debug.Log(
+                    Debug.Log(
                         $"[HealthModule] {name} took {damageTaken} damage. HP: {_hp}/{MaxHP}",
                         this);
                 }
@@ -404,7 +404,7 @@ namespace _Old.Gameplay.Common.Modules
         }
 
         [ContextMenu("DIE MOTHERFUCKER")]
-        public void ForceDIE()
+        public void ForceDie()
         {
             Set(0);
         }

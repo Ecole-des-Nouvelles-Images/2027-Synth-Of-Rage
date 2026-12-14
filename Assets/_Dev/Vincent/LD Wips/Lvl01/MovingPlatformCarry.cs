@@ -11,7 +11,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
     [NoAutoStaticsCleanup]
     public class MovingPlatformCarry : MonoBehaviour
     {
-        private static readonly Dictionary<CharacterController, MovingPlatformCarry> CarriesByController = new();
+        private static readonly Dictionary<CharacterController, MovingPlatformCarry> _carriesByController = new();
 
         private readonly Dictionary<CharacterController, Vector3> _pendingDeltas = new();
 
@@ -52,7 +52,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
         {
             if (controller == null) return;
             _riders.Add(controller);
-            CarriesByController[controller] = this;
+            _carriesByController[controller] = this;
             _pendingDeltas[controller] = Vector3.zero;
         }
 
@@ -60,7 +60,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
         {
             if (controller == null) return;
             _riders.Remove(controller);
-            CarriesByController.Remove(controller);
+            _carriesByController.Remove(controller);
             _pendingDeltas.Remove(controller);
         }
 
@@ -72,7 +72,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
         public static bool TryConsumeDelta(CharacterController controller, out Vector3 delta)
         {
             if (controller != null &&
-                CarriesByController.TryGetValue(controller, out MovingPlatformCarry carry) &&
+                _carriesByController.TryGetValue(controller, out MovingPlatformCarry carry) &&
                 carry._pendingDeltas.TryGetValue(controller, out Vector3 pending) &&
                 pending.sqrMagnitude > 1e-10f)
             {

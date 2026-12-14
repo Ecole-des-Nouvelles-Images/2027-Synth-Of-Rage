@@ -6,7 +6,7 @@ namespace _Dev.Vincent.DebugTools
     {
         private void Awake()
         {
-            DestroyImmediate(this.gameObject);
+            DestroyImmediate(gameObject);
         }
     }
 }

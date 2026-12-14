@@ -4,7 +4,7 @@ using SynthOfRage.Scripts.Gameplay.Unit.Movement.Transitions;
 using UnityEditor;
 using UnityEngine;
 
-namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Debug
+namespace SynthOfRage.Scripts.Debug.MovementSpace
 {
     /// <summary>
     /// Scene visualization only. It contains no gameplay state or update loop.
@@ -32,7 +32,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Debug
         [SerializeField] private Color blendDebugColor = Color.yellow;
         [SerializeField, Min(0.001f)] private float blendDebugPointRadius = 0.08f;
 
-        public void Draw(MovementSpace owner, bool includeBlendDebug = true)
+        public void Draw(Gameplay.Unit.Movement.MovementSpace owner, bool includeBlendDebug = true)
         {
             if (owner == null)
                 return;
@@ -44,7 +44,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Debug
                 DrawAllBlendDebug(owner);
         }
 
-        private void DrawVisualBox(MovementSpace owner)
+        private void DrawVisualBox(Gameplay.Unit.Movement.MovementSpace owner)
         {
             Matrix4x4 previousMatrix = Gizmos.matrix;
             Gizmos.matrix = owner.transform.localToWorldMatrix;
@@ -65,26 +65,26 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Debug
             DrawLimits(owner);
         }
 
-        private void DrawLimits(MovementSpace owner)
+        private void DrawLimits(Gameplay.Unit.Movement.MovementSpace owner)
         {
             MSBoundary boundaries = owner.Boundaries;
             if (boundaries == null)
                 return;
 
-            DrawSide(owner, boundaries.LeftSide, MovementSpace.Boundary.SideLeft);
-            DrawSide(owner, boundaries.RightSide, MovementSpace.Boundary.SideRight);
-            DrawSide(owner, boundaries.FrontSide, MovementSpace.Boundary.DepthMin);
-            DrawSide(owner, boundaries.BackSide, MovementSpace.Boundary.DepthMax);
+            DrawSide(owner, boundaries.LeftSide, Gameplay.Unit.Movement.MovementSpace.Boundary.SideLeft);
+            DrawSide(owner, boundaries.RightSide, Gameplay.Unit.Movement.MovementSpace.Boundary.SideRight);
+            DrawSide(owner, boundaries.FrontSide, Gameplay.Unit.Movement.MovementSpace.Boundary.DepthMin);
+            DrawSide(owner, boundaries.BackSide, Gameplay.Unit.Movement.MovementSpace.Boundary.DepthMax);
         }
 
         private void DrawSide(
-            MovementSpace owner,
+            Gameplay.Unit.Movement.MovementSpace owner,
             MSBoundary.BoundarySide side,
-            MovementSpace.Boundary boundary)
+            Gameplay.Unit.Movement.MovementSpace.Boundary boundary)
         {
             Vector3 center = owner.CenterPos + side.Position;
-            bool isDepth = boundary == MovementSpace.Boundary.DepthMin ||
-                           boundary == MovementSpace.Boundary.DepthMax;
+            bool isDepth = boundary == Gameplay.Unit.Movement.MovementSpace.Boundary.DepthMin ||
+                           boundary == Gameplay.Unit.Movement.MovementSpace.Boundary.DepthMax;
 
             float halfHorizontal = isDepth
                 ? visualBoxSize.x * 0.5f
@@ -120,7 +120,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Debug
         /// including the depth rails and both cross-sections at the outside elbow.
         /// Editor visualization only; it does not participate in runtime movement.
         /// </summary>
-        public void DrawBlendConnection(MovementSpace owner, MovementSpace.Boundary boundary)
+        public void DrawBlendConnection(Gameplay.Unit.Movement.MovementSpace owner, Gameplay.Unit.Movement.MovementSpace.Boundary boundary)
         {
 #if UNITY_EDITOR
             if (owner == null || !showBlendDebug)
@@ -131,7 +131,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Debug
                 connection.Target == null || connection.Target == owner)
                 return;
 
-            MovementSpace target = connection.Target;
+            Gameplay.Unit.Movement.MovementSpace target = connection.Target;
             if (!owner.TryGetBlendCorridorPath(boundary, out Vector3[] points) ||
                 points == null || points.Length != 3)
                 return;
@@ -158,14 +158,14 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Debug
 
 #if UNITY_EDITOR
         private void DrawDepthRails(
-            MovementSpace owner,
-            MovementSpace.Boundary entryBoundary,
+            Gameplay.Unit.Movement.MovementSpace owner,
+            Gameplay.Unit.Movement.MovementSpace.Boundary entryBoundary,
             Vector3 pathStart,
             Vector3 pathEnd)
         {
             bool sideEntry =
-                entryBoundary == MovementSpace.Boundary.SideLeft ||
-                entryBoundary == MovementSpace.Boundary.SideRight;
+                entryBoundary == Gameplay.Unit.Movement.MovementSpace.Boundary.SideLeft ||
+                entryBoundary == Gameplay.Unit.Movement.MovementSpace.Boundary.SideRight;
 
             MSBoundary.BoundarySide minSide = sideEntry
                 ? owner.Boundaries.FrontSide
@@ -208,15 +208,15 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Debug
         }
 #endif
 
-        private void DrawAllBlendDebug(MovementSpace owner)
+        private void DrawAllBlendDebug(Gameplay.Unit.Movement.MovementSpace owner)
         {
-            DrawBlendDebug(owner, MovementSpace.Boundary.DepthMin);
-            DrawBlendDebug(owner, MovementSpace.Boundary.DepthMax);
-            DrawBlendDebug(owner, MovementSpace.Boundary.SideLeft);
-            DrawBlendDebug(owner, MovementSpace.Boundary.SideRight);
+            DrawBlendDebug(owner, Gameplay.Unit.Movement.MovementSpace.Boundary.DepthMin);
+            DrawBlendDebug(owner, Gameplay.Unit.Movement.MovementSpace.Boundary.DepthMax);
+            DrawBlendDebug(owner, Gameplay.Unit.Movement.MovementSpace.Boundary.SideLeft);
+            DrawBlendDebug(owner, Gameplay.Unit.Movement.MovementSpace.Boundary.SideRight);
         }
 
-        private void DrawBlendDebug(MovementSpace owner, MovementSpace.Boundary boundary)
+        private void DrawBlendDebug(Gameplay.Unit.Movement.MovementSpace owner, Gameplay.Unit.Movement.MovementSpace.Boundary boundary)
         {
             DrawBlendConnection(owner, boundary);
         }

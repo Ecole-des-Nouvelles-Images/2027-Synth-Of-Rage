@@ -8,9 +8,9 @@ namespace SynthOfRage.Scripts.Editor.CustomEditor
     [UnityEditor.CustomEditor(typeof(CombatContainer))]
     public sealed class CombatContainerEditor : UnityEditor.Editor
     {
-        private static readonly Color ActiveColor = new Color(0.20f, 0.72f, 0.48f);
-        private static readonly Color CompleteColor = new Color(0.28f, 0.58f, 0.86f);
-        private static readonly Color PendingColor = new Color(0.42f, 0.44f, 0.48f);
+        private static readonly Color _activeColor = new Color(0.20f, 0.72f, 0.48f);
+        private static readonly Color _completeColor = new Color(0.28f, 0.58f, 0.86f);
+        private static readonly Color _pendingColor = new Color(0.42f, 0.44f, 0.48f);
 
         private CombatContainer Combat => (CombatContainer)target;
         private SerializedProperty wavesProperty;
@@ -151,7 +151,6 @@ namespace SynthOfRage.Scripts.Editor.CustomEditor
                         {
                             wavesProperty.DeleteArrayElementAtIndex(index);
                             waveFoldouts = ResizeFoldouts(waveFoldouts, wavesProperty.arraySize);
-                            return;
                         }
                     }
                 }
@@ -221,7 +220,7 @@ namespace SynthOfRage.Scripts.Editor.CustomEditor
                     using (new EditorGUI.DisabledScope(Combat.IsFightActive))
                     {
                         if (GUILayout.Button("▶  START COMBAT", GUILayout.Height(32f)))
-                            Combat.ActivateFight(true);
+                            Combat.ActivateFight();
                     }
 
                     using (new EditorGUI.DisabledScope(!Combat.IsFightActive))
@@ -238,7 +237,7 @@ namespace SynthOfRage.Scripts.Editor.CustomEditor
             if (!Application.isPlaying)
             {
                 label = "READY";
-                color = PendingColor;
+                color = _pendingColor;
                 return;
             }
 
@@ -246,24 +245,24 @@ namespace SynthOfRage.Scripts.Editor.CustomEditor
                 index < Combat.CurrentWaveIndex)
             {
                 label = "CLEARED";
-                color = CompleteColor;
+                color = _completeColor;
             }
             else if (index == Combat.CurrentWaveIndex &&
                      Combat.State == CombatContainer.FightState.Active)
             {
                 label = "ACTIVE";
-                color = ActiveColor;
+                color = _activeColor;
             }
             else if (index == Combat.CurrentWaveIndex &&
                      Combat.State == CombatContainer.FightState.Ending)
             {
                 label = "ENDING";
-                color = PendingColor;
+                color = _pendingColor;
             }
             else
             {
                 label = "PENDING";
-                color = PendingColor;
+                color = _pendingColor;
             }
         }
 
@@ -272,14 +271,14 @@ namespace SynthOfRage.Scripts.Editor.CustomEditor
             switch (state)
             {
                 case CombatContainer.FightState.Active:
-                    return ActiveColor;
+                    return _activeColor;
                 case CombatContainer.FightState.Completed:
-                    return CompleteColor;
+                    return _completeColor;
                 case CombatContainer.FightState.Starting:
                 case CombatContainer.FightState.Ending:
                     return new Color(0.88f, 0.62f, 0.22f);
                 default:
-                    return PendingColor;
+                    return _pendingColor;
             }
         }
 

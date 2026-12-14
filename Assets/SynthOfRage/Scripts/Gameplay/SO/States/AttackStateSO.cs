@@ -1,7 +1,6 @@
 using SynthOfRage.Scripts.Gameplay.Common.Data;
 using SynthOfRage.Scripts.Utilities.Attributes;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 // TODO: Refactor
 namespace SynthOfRage.Scripts.Gameplay.SO.States

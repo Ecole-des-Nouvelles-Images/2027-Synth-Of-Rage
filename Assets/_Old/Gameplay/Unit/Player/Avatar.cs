@@ -88,14 +88,14 @@ namespace _Old.Gameplay.Unit.Player
             }
             else if (!(Animator.isInitialized && Animator.runtimeAnimatorController))
             {
-                UnityEngine.Debug.LogError("[Avatar] Animator is missing a controller or is not correctly initialized.");
+                Debug.LogError("[Avatar] Animator is missing a controller or is not correctly initialized.");
             }
 
             HealthModule = GetComponent<HealthModule>();
             if (!HealthModule)
             {
                 HealthModule = gameObject.AddComponent<HealthModule>();
-                UnityEngine.Debug.LogWarning("[Avatar] No HealthModule was found. Automatically attach a new one but you should add it manually !");
+                Debug.LogWarning("[Avatar] No HealthModule was found. Automatically attach a new one but you should add it manually !");
             }
         }
 

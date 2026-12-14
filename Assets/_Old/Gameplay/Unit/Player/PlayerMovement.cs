@@ -8,10 +8,10 @@ namespace _Old.Gameplay.Unit.Player
     [RequireComponent(typeof(CharacterController))]
     public class PlayerMovement : MonoBehaviour
     {
-        private static readonly int Move = Animator.StringToHash("Move");
-        private static readonly int IsJumping = Animator.StringToHash("IsJumping");
-        private static readonly int IsDashing = Animator.StringToHash("IsDashing");
-        private static readonly int VerticalVelocity = Animator.StringToHash("VerticalVelocity");
+        private static readonly int _move = Animator.StringToHash("Move");
+        private static readonly int _isJumpingAnimID = Animator.StringToHash("IsJumping");
+        private static readonly int _isDashingAnimID = Animator.StringToHash("IsDashing");
+        private static readonly int _verticalVelocityAnimID = Animator.StringToHash("VerticalVelocity");
 
         [Header("References")]
         [SerializeField] private PlayerObserver _playerObserver;
@@ -150,10 +150,10 @@ namespace _Old.Gameplay.Unit.Player
             _healthModule = GetComponent<HealthModule>();
 
             if (!_controller)
-                UnityEngine.Debug.LogError("[PlayerMovement] CharacterController component is not found on Player !", this);
+                Debug.LogError("[PlayerMovement] CharacterController component is not found on Player !", this);
 
             if (!_animator)
-                UnityEngine.Debug.LogError("[PlayerMovement] Animator component is not found on Player !", this);
+                Debug.LogError("[PlayerMovement] Animator component is not found on Player !", this);
 
             if (_spriteRenderer == null)
                 _spriteRenderer = GetComponentInChildren<SpriteRenderer>();
@@ -181,7 +181,7 @@ namespace _Old.Gameplay.Unit.Player
 
             if (_playerObserver == null)
             {
-                UnityEngine.Debug.LogError($"[{nameof(PlayerMovement)}] PlayerObserver reference is missing.", this);
+                Debug.LogError($"[{nameof(PlayerMovement)}] PlayerObserver reference is missing.", this);
                 return;
             }
 
@@ -218,12 +218,12 @@ namespace _Old.Gameplay.Unit.Player
             _moveInput = input;
 
             if (_animator)
-                _animator.SetBool(Move, _moveInput != Vector2.zero);
+                _animator.SetBool(_move, _moveInput != Vector2.zero);
 
             UpdateSpriteDirection(input);
 
             if (_debugEnabled)
-                UnityEngine.Debug.Log("[PlayerMovement] " + $"Move Input : {_moveInput}", this);
+                Debug.Log("[PlayerMovement] " + $"Move Input : {_moveInput}", this);
         }
 
         private void HandlePlayerJump()
@@ -244,7 +244,7 @@ namespace _Old.Gameplay.Unit.Player
 
             if (_animator)
             {
-                _animator.SetBool(IsJumping, true);
+                _animator.SetBool(_isJumpingAnimID, true);
                 SetAnimatorVerticalVelocity(0f);
             }
         }
@@ -254,8 +254,8 @@ namespace _Old.Gameplay.Unit.Player
             if ((_healthModule && _healthModule.IsStunned) || _isDashing)
                 return;
 
-            RhythmManager rhythm = null;
-            bool rhythmAvailable = false;
+            RhythmManager rhythm;
+            bool rhythmAvailable;
 
             // In rhythm mode, the central clock is mandatory.
             // No seconds-based fallback is allowed if it is unavailable.
@@ -298,7 +298,7 @@ namespace _Old.Gameplay.Unit.Player
 
                 if (_animator)
                 {
-                    _animator.SetBool(IsJumping, false);
+                    _animator.SetBool(_isJumpingAnimID, false);
                     SetAnimatorVerticalVelocity(0f);
                 }
             }
@@ -319,12 +319,15 @@ namespace _Old.Gameplay.Unit.Player
 
             if (_dashUsingRhythm)
             {
-                _dashStartBeat = rhythm.CurrentBeat;
-                _nextDashAvailableBeat = _dashStartBeat + _dashCooldownBeats;
+                if (rhythm != null)
+                {
+                    _dashStartBeat = rhythm.CurrentBeat;
+                    _nextDashAvailableBeat = _dashStartBeat + _dashCooldownBeats;
 
-                _dashActiveDurationSeconds = Mathf.Max(
-                    0.001f,
-                    (float)rhythm.BeatsToSeconds(_dashDurationBeats));
+                    _dashActiveDurationSeconds = Mathf.Max(
+                        0.001f,
+                        (float)rhythm.BeatsToSeconds(_dashDurationBeats));
+                }
 
                 // The cooldown is tracked by the beat clock, not by a seconds timer.
                 _dashCooldownUsesRhythm = true;
@@ -340,7 +343,7 @@ namespace _Old.Gameplay.Unit.Player
 
             if (_animator)
             {
-                _animator.SetBool(IsDashing, true);
+                _animator.SetBool(_isDashingAnimID, true);
                 SetAnimatorVerticalVelocity(0f);
             }
 
@@ -359,7 +362,7 @@ namespace _Old.Gameplay.Unit.Player
 
             if (_debugEnabled)
             {
-                UnityEngine.Debug.Log(
+                Debug.Log(
                     _dashUsingRhythm
                         ? $"[PlayerMovement] Dash started | Beat: {_dashStartBeat:F3} | Duration: {_dashDurationBeats:F2} beats | Cooldown: {_dashCooldownBeats:F2} beats | On-Beat: {IsLastDashOnBeat}."
                         : $"[PlayerMovement] Dash started | Duration: {_dashDuration:F2}s | Cooldown: {_dashCooldown:F2}s | On-Beat: {IsLastDashOnBeat}.",
@@ -388,7 +391,7 @@ namespace _Old.Gameplay.Unit.Player
 
             if (_debugEnabled)
             {
-                UnityEngine.Debug.Log(
+                Debug.Log(
                     $"[PlayerMovement] Dash rhythm judgement | " +
                     $"Beat: {currentBeat:F3} | " +
                     $"Nearest grid: {nearestGridBeat:F3} | " +
@@ -417,7 +420,7 @@ namespace _Old.Gameplay.Unit.Player
             _isElevatorTransportActive = true;
 
             if (_debugEnabled)
-                UnityEngine.Debug.Log("[PlayerMovement] Transport ascenseur démarré.", this);
+                Debug.Log("[PlayerMovement] Transport ascenseur démarré.", this);
 
             return true;
         }
@@ -448,7 +451,7 @@ namespace _Old.Gameplay.Unit.Player
             _isElevatorTransportActive = false;
 
             if (_debugEnabled)
-                UnityEngine.Debug.Log("[PlayerMovement] Transport ascenseur terminé.", this);
+                Debug.Log("[PlayerMovement] Transport ascenseur terminé.", this);
         }
 
         // =========================================================
@@ -512,16 +515,16 @@ namespace _Old.Gameplay.Unit.Player
 
             if (_animator)
             {
-                _animator.SetBool(Move, false);
-                _animator.SetBool(IsJumping, false);
-                _animator.SetBool(IsDashing, false);
+                _animator.SetBool(_move, false);
+                _animator.SetBool(_isJumpingAnimID, false);
+                _animator.SetBool(_isDashingAnimID, false);
 
                 SetAnimatorVerticalVelocity(0f);
             }
 
             if (_debugEnabled)
             {
-                UnityEngine.Debug.Log(
+                Debug.Log(
                     "[PlayerMovement] All movement immediately cancelled.",
                     this);
             }
@@ -541,8 +544,8 @@ namespace _Old.Gameplay.Unit.Player
 
             if (_animator)
             {
-                _animator.SetBool(Move, false);
-                _animator.SetBool(IsDashing, false);
+                _animator.SetBool(_move, false);
+                _animator.SetBool(_isDashingAnimID, false);
             }
         }
 
@@ -615,7 +618,7 @@ namespace _Old.Gameplay.Unit.Player
 
             if (_debugEnabled)
             {
-                UnityEngine.Debug.Log(
+                Debug.Log(
                     "[PlayerMovement] " +
                     $"Blend commencé | {result.Source.name} -> {result.Target.name} | " +
                     $"Raw={result.T:F3} | Stable={_stableBlendT:F3}",
@@ -653,7 +656,7 @@ namespace _Old.Gameplay.Unit.Player
                 {
                     if (_debugEnabled)
                     {
-                        UnityEngine.Debug.Log(
+                        Debug.Log(
                             "[PlayerMovement] " +
                             $"Blend terminé | {_blendSourceMovementSpace.name} -> {_blendTargetMovementSpace.name}",
                             this);
@@ -690,7 +693,7 @@ namespace _Old.Gameplay.Unit.Player
 
             if (_debugEnabled)
             {
-                UnityEngine.Debug.Log(
+                Debug.Log(
                     "[PlayerMovement] " +
                     $"Blend terminé | {_blendSourceMovementSpace.name} -> {_blendTargetMovementSpace.name}",
                     this);
@@ -827,7 +830,7 @@ namespace _Old.Gameplay.Unit.Player
                 -maxReference,
                 maxReference);
 
-            _animator.SetFloat(VerticalVelocity, clampedVelocity);
+            _animator.SetFloat(_verticalVelocityAnimID, clampedVelocity);
         }
 
         // =========================================================
@@ -838,7 +841,7 @@ namespace _Old.Gameplay.Unit.Player
         {
             if (_gravity >= 0f)
             {
-                UnityEngine.Debug.LogWarning(
+                Debug.LogWarning(
                     $"[{nameof(PlayerMovement)}] Gravity must be negative.",
                     this);
 
@@ -889,7 +892,7 @@ namespace _Old.Gameplay.Unit.Player
             _verticalVelocity = -2f;
 
             if (_animator)
-                _animator.SetBool(IsJumping, false);
+                _animator.SetBool(_isJumpingAnimID, false);
         }
 
         private void HandleGravity()
@@ -996,12 +999,12 @@ namespace _Old.Gameplay.Unit.Player
 
             if (_animator)
             {
-                _animator.SetBool(IsDashing, false);
+                _animator.SetBool(_isDashingAnimID, false);
                 SetAnimatorVerticalVelocity(0f);
             }
 
             if (_debugEnabled)
-                UnityEngine.Debug.Log("[PlayerMovement] Dash ended.", this);
+                Debug.Log("[PlayerMovement] Dash ended.", this);
         }
 
         private void HandleDashCooldown()
@@ -1165,7 +1168,7 @@ namespace _Old.Gameplay.Unit.Player
 
             if (!_currentMovementSpace)
             {
-                UnityEngine.Debug.LogWarning(
+                Debug.LogWarning(
                     $"[{nameof(PlayerMovement)}] Le Movement Space '{_movementSpace.name}' ne possède pas de composant MovementSpace.",
                     _movementSpace);
             }
@@ -1175,7 +1178,7 @@ namespace _Old.Gameplay.Unit.Player
         {
             if (!newMovementSpace)
             {
-                UnityEngine.Debug.LogWarning(
+                Debug.LogWarning(
                     $"[{nameof(PlayerMovement)}] Impossible d'assigner un Movement Space null.",
                     this);
 
@@ -1203,7 +1206,7 @@ namespace _Old.Gameplay.Unit.Player
 
             if (_debugEnabled)
             {
-                UnityEngine.Debug.Log(
+                Debug.Log(
                     "[PlayerMovement] " +
                     "Movement Space changé : " +
                     $"{_movementSpace.name}",

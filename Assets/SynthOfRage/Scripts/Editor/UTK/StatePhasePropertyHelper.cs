@@ -28,7 +28,7 @@ namespace SynthOfRage.Scripts.Editor.UTK
         public const string SequenceRelativeName = "_sequence";
 
         /// <summary>Pick order for auto-assigned keys (Standby first, None last).</summary>
-        private static readonly EPhaseType[] KeyPriority = {
+        private static readonly EPhaseType[] _keyPriority = {
             EPhaseType.Standby, EPhaseType.Windup, EPhaseType.Active, EPhaseType.Recover, EPhaseType.None
         };
 
@@ -39,7 +39,7 @@ namespace SynthOfRage.Scripts.Editor.UTK
         /// </summary>
         public sealed class AutofillRowCount
         {
-            /// <summary>Array size seen at the last autofill pass; -1 = not initialized (the first pass never autofills).</summary>
+            /// <summary>Array size seen at the last autofill pass; -1 = not initialized (the first pass never autofill).</summary>
             public int LastRowCount = -1;
         }
 
@@ -116,7 +116,7 @@ namespace SynthOfRage.Scripts.Editor.UTK
             return null;
         }
 
-        /// <summary>Serialized names of the <see cref="StateSO.DatalessState">DatalessState</see> flag. Single source shared by the whole inspector chain.</summary>
+        /// <summary>Serialized names of the <see cref="SynthOfRage.Scripts.Gameplay.SO.States.StateSO.DatalessState">StateSO.DatalessState</see> flag. Single source shared by the whole inspector chain.</summary>
         public static readonly string[] DatalessNames = { "DatalessState" };
 
         /// <summary>Serialized name of the phases field.</summary>
@@ -125,7 +125,7 @@ namespace SynthOfRage.Scripts.Editor.UTK
         /// <summary>Serialized name of the read-only cancellable flag.</summary>
         public static readonly string[] CanBeCancellableNames = { "CanBeCancellable" };
 
-        /// <summary>Resolves the <see cref="StateSO.DatalessState">DatalessState</see> property.</summary>
+        /// <summary>Resolves the <see cref="SynthOfRage.Scripts.Gameplay.SO.States.StateSO.DatalessState">StateSO.DatalessState</see> property.</summary>
         public static SerializedProperty ResolveDataless(SerializedObject serializedObject) => ResolveProperty(serializedObject, DatalessNames);
 
         /// <summary>Resolves the <see cref="StatePhase"/> property.</summary>
@@ -158,7 +158,7 @@ namespace SynthOfRage.Scripts.Editor.UTK
         /// <summary>The <c>value.Cancellable</c> property of a dictionary row.</summary>
         public static SerializedProperty RowCancellable(SerializedProperty row) => RowValue(row)?.FindPropertyRelative("Cancellable");
 
-        /// <summary>Extracts the array index from a row's <c>propertyPath</c> ("...Array.data[N]") — a plain string read, no reflection walk.</summary>
+        /// <summary>Extracts the array index from a row's <c>propertyPath</c> ("Array.data[N]") — a plain string read, no reflection walk.</summary>
         public static int ArrayIndexOf(SerializedProperty row)
         {
             string path = row?.propertyPath;
@@ -196,14 +196,14 @@ namespace SynthOfRage.Scripts.Editor.UTK
 
             SerializedProperty sequence = valueProperty.serializedObject.FindProperty(
                 path.Substring(0, markerIndex + SequenceRelativeName.Length));
-            return sequence != null && sequence.isArray && index >= 0 && index < sequence.arraySize
+            return sequence is { isArray: true } && index >= 0 && index < sequence.arraySize
                 ? sequence.GetArrayElementAtIndex(index)
                 : null;
         }
 
         /// <summary>
         /// Lower bound for a row's <see cref="FrameInterval.Start"/>: 0 for the first entry in sorted order, the
-        /// previous sorted entry's <c>End + 1</c> afterwards — the contiguity rule the timeline knob drag enforces.
+        /// previous sorted entry's <c>End + 1</c> afterward — the contiguity rule the timeline knob drag enforces.
         /// Rows the runtime dictionary ignores are skipped (same as <see cref="EntriesSortedByStart"/>).
         /// </summary>
         public static int StartLowerBound(SerializedProperty row)
@@ -257,7 +257,7 @@ namespace SynthOfRage.Scripts.Editor.UTK
         /// </summary>
         public static int PickUnusedKey(HashSet<int> usedKeyValues)
         {
-            foreach (EPhaseType candidate in KeyPriority)
+            foreach (EPhaseType candidate in _keyPriority)
             {
                 if (usedKeyValues == null || !usedKeyValues.Contains((int)candidate))
                     return (int)candidate;
@@ -362,8 +362,8 @@ namespace SynthOfRage.Scripts.Editor.UTK
 
         /// <summary>
         /// Growth-gated autofill: rewrites the duplicate/<see cref="EPhaseType.None"/>-key rows — typically a fresh
-        /// native "+" dictionary row — with an unused key (<see cref="PickUnusedKey"/> priority), the next free
-        /// range <c>[maxEnd + 1, maxEnd + 2]</c> (first entry <c>[0, 1]</c>) and <c>Cancellable = true</c>.<br/>
+        /// native "+" dictionary row — with an unused key (<see cref="PickUnusedKey"/> priority), the next
+        /// free-range <c>[maxEnd + 1, maxEnd + 2]</c> (first entry <c>[0, 1]</c>) and <c>Cancellable = true</c>.<br/>
         /// The rewrite only runs when the array GREW since the last pass (<paramref name="rowCount"/>): a manually
         /// set None/duplicate key is a legal temporary state (the runtime dictionary ignores it) and must NOT be
         /// rewritten. All writes go through <see cref="SerializedProperty"/> rows with Undo +
@@ -383,7 +383,7 @@ namespace SynthOfRage.Scripts.Editor.UTK
             }
 
             int count = sequence.arraySize;
-            bool grew = rowCount != null && rowCount.LastRowCount >= 0 && count > rowCount.LastRowCount;
+            bool grew = rowCount is { LastRowCount: >= 0 } && count > rowCount.LastRowCount;
             if (rowCount != null)
                 rowCount.LastRowCount = count;
 
@@ -395,7 +395,7 @@ namespace SynthOfRage.Scripts.Editor.UTK
 
         /// <summary>
         /// Rewrites every row the runtime dictionary would ignore (duplicate/None key) with an unused key, the
-        /// next free range and Cancellable = true. Shared by <see cref="AutoFillNewRowsOnGrowth"/>.
+        /// next free-range and Cancellable = true. Shared by <see cref="AutoFillNewRowsOnGrowth"/>.
         /// </summary>
         private static bool RewriteIgnoredRows(SerializedObject serializedObject, SerializedProperty sequence)
         {

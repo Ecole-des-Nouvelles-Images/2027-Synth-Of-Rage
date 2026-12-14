@@ -41,7 +41,7 @@ namespace SynthOfRage.MaterialLibrary.Shaders.LightShafts
         [Header("Realtime Light")]
 
         [SerializeField]
-        private bool enableRealtimeLight = false;
+        private bool enableRealtimeLight;
 
         [SerializeField]
         private LightType lightType = LightType.Spot;
@@ -66,7 +66,7 @@ namespace SynthOfRage.MaterialLibrary.Shaders.LightShafts
 
         [Tooltip("Automatically calculate the angle from the mesh.")]
         [SerializeField]
-        private bool overrideSpotAngle = false;
+        private bool overrideSpotAngle;
 
         [Range(1f, 179f)]
         [SerializeField]
@@ -79,7 +79,7 @@ namespace SynthOfRage.MaterialLibrary.Shaders.LightShafts
         [Header("Realtime Shadows")]
 
         [SerializeField]
-        private bool enableShadows = false;
+        private bool enableShadows;
 
         [Range(0, 1)]
         [SerializeField]
@@ -107,12 +107,12 @@ namespace SynthOfRage.MaterialLibrary.Shaders.LightShafts
         private MeshRenderer emissionRenderer;
 
         [SerializeField, Min(0)]
-        private int emissionMaterialIndex = 0;
+        private int emissionMaterialIndex;
 
         private readonly List<Material> emissionMaterials =
             new List<Material>(4);
 
-        private static readonly int EmissionColorID =
+        private static readonly int _emissionColorID =
             Shader.PropertyToID("_EmissionColor");
 
         // =========================================================
@@ -497,8 +497,7 @@ namespace SynthOfRage.MaterialLibrary.Shaders.LightShafts
 
             emissionRenderer.GetSharedMaterials(emissionMaterials);
 
-            if (emissionMaterialIndex < 0 ||
-                emissionMaterialIndex >= emissionMaterials.Count)
+            if (/* emissionMaterialIndex < 0 ||*/ emissionMaterialIndex >= emissionMaterials.Count) // Expression always false ?
             {
                 realtimeLight.color = lightColor;
                 return;
@@ -508,14 +507,14 @@ namespace SynthOfRage.MaterialLibrary.Shaders.LightShafts
                 emissionMaterials[emissionMaterialIndex];
 
             if (material == null ||
-                !material.HasProperty(EmissionColorID))
+                !material.HasProperty(_emissionColorID))
             {
                 realtimeLight.color = lightColor;
                 return;
             }
 
             realtimeLight.color =
-                material.GetColor(EmissionColorID);
+                material.GetColor(_emissionColorID);
         }
 
         // =========================================================
@@ -528,9 +527,9 @@ namespace SynthOfRage.MaterialLibrary.Shaders.LightShafts
             Synchronize(true);
         }
 
-        public void SetRealtimeLightEnabled(bool enabled)
+        public void SetRealtimeLightEnabled(bool isEnabled)
         {
-            enableRealtimeLight = enabled;
+            enableRealtimeLight = isEnabled;
             dirty = true;
             Synchronize(true);
         }
@@ -575,9 +574,9 @@ namespace SynthOfRage.MaterialLibrary.Shaders.LightShafts
             Synchronize(true);
         }
 
-        public void SetSpotAngleOverride(bool enabled)
+        public void SetSpotAngleOverride(bool isEnabled)
         {
-            overrideSpotAngle = enabled;
+            overrideSpotAngle = isEnabled;
 
             dirty = true;
             Synchronize(true);

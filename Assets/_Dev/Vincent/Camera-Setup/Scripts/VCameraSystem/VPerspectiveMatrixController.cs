@@ -14,7 +14,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
         [Tooltip("Positive = Perspective compression. Negative = Optical zoom. 0 = Standard perspective.")]
         [SerializeField, Range(-50f, 50f)]
-        private float depthCompression = 0f;
+        private float depthCompression;
 
         [Header("Zoom")]
         [Tooltip("Zoom sensitivity for negative compression values.")]
@@ -29,7 +29,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
         private float verticalScale = 1f;
 
         [Header("Debug")]
-        [SerializeField] private bool showDebug = false;
+        [SerializeField] private bool showDebug;
 
         private Camera targetCamera;
 

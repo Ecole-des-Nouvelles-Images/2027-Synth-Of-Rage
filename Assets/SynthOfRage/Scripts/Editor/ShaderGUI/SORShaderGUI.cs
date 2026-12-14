@@ -11,14 +11,14 @@ namespace SynthOfRage.Scripts.Editor.ShaderGUI
         private const float HelpWidth = 22f;
 
         [AutoStaticsCleanup]
-        private static readonly Color HelpColor = new Color(0.1f, 1f, 0.55f, 0.95f);
+        private static readonly Color _helpColor = new Color(0.1f, 1f, 0.55f, 0.95f);
         [AutoStaticsCleanup]
-        private static readonly Color HelpHoverColor = new Color(0.1f, 1f, 0.55f, 0.45f);
+        private static readonly Color _helpHoverColor = new Color(0.1f, 1f, 0.55f, 0.45f);
         [AutoStaticsCleanup]
         private static GUIStyle _helpStyle;
 
         [AutoStaticsCleanup]
-        private static readonly Dictionary<string, string> Tooltips =
+        private static readonly Dictionary<string, string> _tooltips =
             new Dictionary<string, string>(StringComparer.Ordinal)
             {
                 { "_BaseMap", "Texture couleur principale du matériau." },
@@ -183,7 +183,7 @@ namespace SynthOfRage.Scripts.Editor.ShaderGUI
             float height = materialEditor.GetPropertyHeight(property, property.displayName);
             Rect fullRect = EditorGUILayout.GetControlRect(true, height);
 
-            bool hasTooltip = Tooltips.TryGetValue(property.name, out string tooltip);
+            bool hasTooltip = _tooltips.TryGetValue(property.name, out string tooltip);
 
             Rect propertyRect = fullRect;
             if (hasTooltip)
@@ -212,7 +212,7 @@ namespace SynthOfRage.Scripts.Editor.ShaderGUI
 
             EditorGUI.DrawRect(
                 badgeRect,
-                hovered ? HelpHoverColor : HelpColor
+                hovered ? _helpHoverColor : _helpColor
             );
 
             if (_helpStyle == null)

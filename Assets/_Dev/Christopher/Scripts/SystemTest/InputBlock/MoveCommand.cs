@@ -1,6 +1,4 @@
-using SynthOfRage.Scripts.Utilities;
-
-namespace _Dev.Christopher.Scripts.SystemTest.InputBlock
+/*namespace _Dev.Christopher.Scripts.SystemTest.InputBlock
 {
     /*public class MoveCommand : ICommand
     {
@@ -11,5 +9,5 @@ namespace _Dev.Christopher.Scripts.SystemTest.InputBlock
         {
             throw new System.NotImplementedException();
         }
-    }*/
-}
+    }#1#
+}*/

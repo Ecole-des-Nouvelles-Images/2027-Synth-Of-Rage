@@ -219,7 +219,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
         {
             if (!_transportInProgress ||
                 _carriedPlayers.Count == 0 ||
-                playerCarryTarget == null)
+                !playerCarryTarget)
                 return;
 
             Vector3 currentCarryPosition = playerCarryTarget.position;
@@ -240,7 +240,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
 
                 foreach (PlayerMovement player in _carriedPlayers)
                 {
-                    if (player == null ||
+                    if (!player ||
                         !player.isActiveAndEnabled ||
                         !player.gameObject.activeInHierarchy)
                     {
@@ -571,7 +571,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             {
                 case DetectionMode.FirstPlayerEnters:
                     // Un seul joueur actif dans la zone suffit.
-                    return inside >= 1;
+                    return /* inside >= 1; */ true; // TODO: Expression always true ?
 
                 case DetectionMode.AllPlayersInside:
                 default:
@@ -580,7 +580,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
         }
 
         /// <summary>
-        ///     Met à jour l'état de disponibilité du trigger.
+        /// Met à jour l'état de disponibilité du trigger.
         /// </summary>
         private void SetReady(bool ready, bool forceEvents)
         {

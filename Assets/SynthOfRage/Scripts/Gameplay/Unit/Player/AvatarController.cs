@@ -60,7 +60,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         private float _moveHeldUntil;
 
         private InputActionMap _gameplayMap;
-        private InputActionMap _uiMap;
+        private InputActionMap _uiMap; // TODO: Add methods to swap Gameplay and UI action maps
 
         private InputAction _move;
         private InputAction _jump;

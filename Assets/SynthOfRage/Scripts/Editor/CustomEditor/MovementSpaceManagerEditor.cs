@@ -1,10 +1,11 @@
 #if UNITY_EDITOR
+using SynthOfRage.Scripts.Gameplay.Unit.Movement;
 using UnityEditor;
 using UnityEngine;
 
-namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Editor
+namespace SynthOfRage.Scripts.Editor.CustomEditor
 {
-    [CustomEditor(typeof(MovementSpaceManager))]
+    [UnityEditor.CustomEditor(typeof(MovementSpaceManager))]
     public sealed class MovementSpaceManagerEditor : UnityEditor.Editor
     {
         public override void OnInspectorGUI()
@@ -14,9 +15,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Editor
             EditorGUILayout.Space(10f);
             EditorGUILayout.LabelField("Loaded Scene Overview", EditorStyles.boldLabel);
 
-            MovementSpace[] spaces = Object.FindObjectsByType<MovementSpace>(
-                FindObjectsInactive.Include,
-                FindObjectsSortMode.None);
+            MovementSpace[] spaces = FindObjectsByType<MovementSpace>(FindObjectsInactive.Include);
 
             int configured = 0;
             int readySpaces = 0;
@@ -24,7 +23,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Editor
             for (int i = 0; i < spaces.Length; i++)
             {
                 MovementSpace space = spaces[i];
-                if (space == null)
+                if (!space)
                     continue;
 
                 int spaceConfigured = 0;

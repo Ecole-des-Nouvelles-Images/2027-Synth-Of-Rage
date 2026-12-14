@@ -33,10 +33,10 @@ namespace SynthOfRage.Scripts.Editor.UTK
         /// <summary>Name of the disabled <c>m_Script</c> <see cref="UnityEditor.UIElements.PropertyField"/>.</summary>
         public const string FieldScriptName = "field-script";
 
-        /// <summary>Name of the <see cref="StateSO.DatalessState">DatalessState</see> <see cref="Toggle"/>. Bound manually in code (no <c>bindingPath</c>).</summary>
+        /// <summary>Name of the <see cref="SynthOfRage.Scripts.Gameplay.SO.States.StateSO.DatalessState">DatalessState</see> <see cref="Toggle"/>. Bound manually in code (no <c>bindingPath</c>).</summary>
         public const string ToggleDatalessName = "toggle-dataless";
 
-        /// <summary>Name of the blank-state warning <see cref="UnityEditor.UIElements.HelpBox"/>.</summary>
+        /// <summary>Name of the blank-state warning <see cref="UnityEngine.UIElements.HelpBox"/>.</summary>
         public const string HelpBlankName = "help-blank";
 
         /// <summary>Name of the mount point of the phase dictionary — drawn as the default IMGUI dictionary inside an <c>IMGUIContainer</c> (this Unity build's ListView add/remove chrome is unreliable, so no custom UTK ListView here).</summary>

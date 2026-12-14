@@ -9,7 +9,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
 
         private void OnTriggerEnter(Collider other)
         {
-            if (other.GetComponent<IDamageable>() != null && other.CompareTag("Ennemi"))
+            if (other.GetComponent<IDamageable>() != null && other.CompareTag("Enemy"))
             {
                 UnityEngine.Debug.Log("Hurtbox collided with " + other.transform.name);
                 other.GetComponent<IDamageable>().Hit(Damage);

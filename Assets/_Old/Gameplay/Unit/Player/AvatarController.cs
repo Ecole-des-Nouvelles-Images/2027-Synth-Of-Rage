@@ -1,5 +1,5 @@
 using System;
-using SynthOfRage.Scripts.Debug;
+using SynthOfRage.Scripts.Debug.Console;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -16,7 +16,7 @@ namespace _Old.Gameplay.Unit.Player
 
         /// <summary>Controls whenever <c>PlayerControllers</c> should log the input events for debugging.</summary>
         /// <seealso cref="DebugController"/>
-        [AutoStaticsCleanup] private static bool _debugInputEvent = false;
+        [AutoStaticsCleanup] private static bool _debugInputEvent;
 
         /// <summary>
         /// Leverage Unity's InputSystem event bus to debug <i><b>any</b></i> InputAction performed, depending on the state of <see cref="_debugInputEvent"/>.
@@ -32,7 +32,7 @@ namespace _Old.Gameplay.Unit.Player
             else if (!_debugInputEvent && wasEnabled)
                 InputSystem.onActionChange -= OnGlobalActionChange;
 
-            UnityEngine.Debug.Log($"[AvatarController] Input debugging is now {(_debugInputEvent ? "ENABLED" : "DISABLED")}.");
+            Debug.Log($"[AvatarController] Input debugging is now {(_debugInputEvent ? "ENABLED" : "DISABLED")}.");
         }
 
         private static void OnGlobalActionChange(object obj, InputActionChange change)
@@ -41,7 +41,7 @@ namespace _Old.Gameplay.Unit.Player
 
             InputAction action = (InputAction)obj;
 
-            UnityEngine.Debug.Log($"[AvatarController] Input {action.name} was performed.");
+            Debug.Log($"[AvatarController] Input {action.name} was performed.");
         }
 
 #endif
@@ -108,28 +108,28 @@ namespace _Old.Gameplay.Unit.Player
             {
                 if (!_warnedMissingAsset)
                 {
-                    UnityEngine.Debug.LogError("[AvatarController] No InputActionAsset available. Assign Input Action Asset on Avatar (same asset as PlayerCore) in the Inspector.");
+                    Debug.LogError("[AvatarController] No InputActionAsset available. Assign Input Action Asset on Avatar (same asset as PlayerCore) in the Inspector.");
                     _warnedMissingAsset = true;
                 }
                 return;
             }
 
-            _mapGameplay = _inputActionAsset.FindActionMap("Gameplay", false);
-            _mapUI = _inputActionAsset.FindActionMap("UI", false);
+            _mapGameplay = _inputActionAsset.FindActionMap("Gameplay");
+            _mapUI = _inputActionAsset.FindActionMap("UI");
             if (_mapGameplay == null)
             {
-                UnityEngine.Debug.LogError($"[AvatarController] Gameplay Action Map missing from {_inputActionAsset.name}.");
+                Debug.LogError($"[AvatarController] Gameplay Action Map missing from {_inputActionAsset.name}.");
                 return;
             }
 
-            _move = _mapGameplay.FindAction("Move", false);
-            _jump = _mapGameplay.FindAction("Jump", false);
-            _dash = _mapGameplay.FindAction("Dash", false);
-            _guard = _mapGameplay.FindAction("Guard", false);
-            _attackLight = _mapGameplay.FindAction("AttackLight", false);
-            _attackHeavy = _mapGameplay.FindAction("AttackHeavy", false);
-            _special = _mapGameplay.FindAction("Special", false);
-            _interaction = _mapGameplay.FindAction("Interact", false);
+            _move = _mapGameplay.FindAction("Move");
+            _jump = _mapGameplay.FindAction("Jump");
+            _dash = _mapGameplay.FindAction("Dash");
+            _guard = _mapGameplay.FindAction("Guard");
+            _attackLight = _mapGameplay.FindAction("AttackLight");
+            _attackHeavy = _mapGameplay.FindAction("AttackHeavy");
+            _special = _mapGameplay.FindAction("Special");
+            _interaction = _mapGameplay.FindAction("Interact");
         }
 
         /// <summary>

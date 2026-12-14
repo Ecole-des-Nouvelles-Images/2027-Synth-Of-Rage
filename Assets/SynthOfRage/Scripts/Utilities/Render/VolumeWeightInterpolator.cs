@@ -16,7 +16,7 @@ namespace SynthOfRage.Scripts.Utilities.Render
 
         [Header("Initial State")]
         [SerializeField, Range(0f, 1f)] private float _initialWeightA = 1f;
-        [SerializeField, Range(0f, 1f)] private float _initialWeightB = 0f;
+        [SerializeField, Range(0f, 1f)] private float _initialWeightB;
 
         private Coroutine _transitionCoroutine;
 

@@ -1,6 +1,4 @@
-using SynthOfRage.Scripts.Utilities;
-using UnityEngine;
-
+/*
 namespace _Dev.Christopher.Scripts.SystemTest.InputBlock
 {
     /*public class AtkLCommand : ICommand
@@ -39,5 +37,6 @@ namespace _Dev.Christopher.Scripts.SystemTest.InputBlock
                     return;
             }
         }
-    }*/
+    }#1#
 }
+*/

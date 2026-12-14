@@ -48,7 +48,7 @@ namespace SynthOfRage.Scripts.Debug.Console
                 "debug-input",
                 "Toggle the input event logging",
                 "debug-input",
-                args => AvatarController.ToggleInputEventsDebug()
+                _ => AvatarController.ToggleInputEventsDebug()
             ),
             new DebugCommand(
                 "perf-monitor",

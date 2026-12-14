@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace _Old.Gameplay
 {
@@ -7,7 +8,7 @@ namespace _Old.Gameplay
     {
         public List<GameObject> Enemy;
         public float SpawnRate;
-        public bool _SquadEnable;
+        [FormerlySerializedAs("_SquadEnable")] public bool SquadEnable;
 
         private float _currentTime;
         private readonly List<GameObject> _livingEnemies = new();
@@ -15,7 +16,7 @@ namespace _Old.Gameplay
         private Transform _dynamicContainer;
 
         public bool IsCompleted =>
-            _SquadEnable &&
+            SquadEnable &&
             _enemySpawnIndex >= (Enemy?.Count ?? 0) &&
             _livingEnemies.Count == 0;
 
@@ -24,17 +25,17 @@ namespace _Old.Gameplay
             _dynamicContainer = GameObject.FindGameObjectWithTag("DynamicInstances")?.transform;
 
             if (!_dynamicContainer)
-                UnityEngine.Debug.LogWarning("[Spawner] DynamicInstances container missing.");
+                Debug.LogWarning("[Spawner] DynamicInstances container missing.");
 
             if (Enemy == null || Enemy.Count == 0)
-                UnityEngine.Debug.LogWarning($"[Spawner] No enemies configured on {name}.");
+                Debug.LogWarning($"[Spawner] No enemies configured on {name}.");
 
             gameObject.SetActive(false);
         }
 
         private void Update()
         {
-            if (!_SquadEnable) return;
+            if (!SquadEnable) return;
 
             if (_enemySpawnIndex < (Enemy?.Count ?? 0))
             {
@@ -77,7 +78,7 @@ namespace _Old.Gameplay
             _enemySpawnIndex = 0;
             _currentTime = 0f;
             _livingEnemies.Clear();
-            _SquadEnable = false;
+            SquadEnable = false;
         }
     }
 }

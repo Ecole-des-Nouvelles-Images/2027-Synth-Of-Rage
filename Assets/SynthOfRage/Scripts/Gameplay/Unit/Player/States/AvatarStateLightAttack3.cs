@@ -9,7 +9,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
     public class AvatarStateLightAttack3 : BaseState
     {
         private static readonly int _animatorActiveState = Animator.StringToHash("LightAttack3");
-        
+
         public AvatarStateLightAttack3(FSM fsm) : base(fsm) {}
 
         public override void EnterState()
@@ -18,10 +18,10 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
             FSM.Context.Animator.Play(_animatorActiveState);
         }
 
-        public override void UpdateState()
-        {
-            base.UpdateState(); // increments ExecDuration — required for FSM.IsOver/auto-end and chain windows
-        }
+        // public override void UpdateState()
+        // {
+        //     base.UpdateState(); // increments ExecDuration — required for FSM.IsOver/auto-end and chain windows
+        // }
 
         public override void ExitState()
         {

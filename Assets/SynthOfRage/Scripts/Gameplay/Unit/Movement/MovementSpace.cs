@@ -1,6 +1,6 @@
 using System.Collections.Generic;
+using SynthOfRage.Scripts.Debug.MovementSpace;
 using SynthOfRage.Scripts.Gameplay.Unit.Movement.Boundaries;
-using SynthOfRage.Scripts.Gameplay.Unit.Movement.Debug;
 using SynthOfRage.Scripts.Gameplay.Unit.Movement.Transitions;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
@@ -47,7 +47,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
             public Boundary SourceBoundary;
             public MovementSpace Target;
             public float NormalizedAlongBoundary;
-            public float GeometricProgress;
+            public float GeometricProgress; // TODO: Unused variable ?
         }
 
         private readonly Dictionary<GameObject, ActiveTransition> activeTransitions = new Dictionary<GameObject, ActiveTransition>();
@@ -65,7 +65,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
         // Global exclusive ownership prevents overlapping trigger volumes from
         // registering one pawn in two MovementSpaces, even without a participant
         // implementation on the controlled GameObject.
-        [AutoStaticsCleanup] private static readonly Dictionary<GameObject, MovementSpace> PlayerOwners = new Dictionary<GameObject, MovementSpace>();
+        [AutoStaticsCleanup] private static readonly Dictionary<GameObject, MovementSpace> _playerOwners = new Dictionary<GameObject, MovementSpace>();
 
         // Immutable runtime snapshot: rebuilt only when the component is initialized/validated.
         private Matrix4x4 cachedWorldToLocal;
@@ -228,7 +228,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
             if (player == null)
                 return;
 
-            if (PlayerOwners.TryGetValue(player, out MovementSpace currentOwner) &&
+            if (_playerOwners.TryGetValue(player, out MovementSpace currentOwner) &&
                 currentOwner != null && currentOwner != this)
                 return;
 
@@ -252,7 +252,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
                 Participant = participant,
                 RotationReceiver = rotationReceiver
             });
-            PlayerOwners[player] = this;
+            _playerOwners[player] = this;
 
             participant?.OnMovementSpaceChanged(this);
         }
@@ -318,8 +318,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
             playerRegistrations.TryGetValue(player, out PlayerRegistration registration);
             playerRegistrations.Remove(player);
 
-            if (PlayerOwners.TryGetValue(player, out MovementSpace owner) && owner == this)
-                PlayerOwners.Remove(player);
+            if (_playerOwners.TryGetValue(player, out MovementSpace owner) && owner == this)
+                _playerOwners.Remove(player);
 
             for (int i = internalPlayer.Count - 1; i >= 0; i--)
             {
@@ -639,14 +639,14 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
                 0f,
                 firstLength);
             Vector3 firstPoint = startPoint + sourceTravel * firstAlong;
-            float firstError = (flatPosition - firstPoint).sqrMagnitude;
+            // float firstError = (flatPosition - firstPoint).sqrMagnitude; // Unused ?
 
             float secondAlong = Mathf.Clamp(
                 Vector3.Dot(flatPosition - corner, targetTravel),
                 0f,
                 secondLength);
             Vector3 secondPoint = corner + targetTravel * secondAlong;
-            float secondError = (flatPosition - secondPoint).sqrMagnitude;
+            // float secondError = (flatPosition - secondPoint).sqrMagnitude; // Unused ?
 
             // Switch the active cross-section at the actual corner plane.
             // Choosing the Euclidean-nearest leg creates a diagonal bisector:
@@ -775,7 +775,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
             return cachedLocalToWorld.MultiplyPoint3x4(localPosition + centerPos);
         }
 
-        private Boundary GetOppositeBoundary(Boundary boundary)
+        // Unused ?
+        /* private Boundary GetOppositeBoundary(Boundary boundary)
         {
             switch (boundary)
             {
@@ -785,7 +786,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
                 case Boundary.SideRight: return Boundary.SideLeft;
                 default: return boundary;
             }
-        }
+        } */
 
         /// <summary>
         /// Returns a world-space constrained position. This method does not move a Transform.
