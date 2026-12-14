@@ -13,12 +13,12 @@ namespace SynthOfRage.Scripts.Editor.CustomEditor
         private static readonly Color _pendingColor = new Color(0.42f, 0.44f, 0.48f);
 
         private CombatContainer Combat => (CombatContainer)target;
-        private SerializedProperty wavesProperty;
-        private bool[] waveFoldouts = new bool[0];
+        private SerializedProperty _wavesProperty;
+        private bool[] _waveFoldouts = new bool[0];
 
         private void OnEnable()
         {
-            wavesProperty = serializedObject.FindProperty("waves");
+            _wavesProperty = serializedObject.FindProperty("waves");
             EditorApplication.update += RepaintWhilePlaying;
         }
 
@@ -53,22 +53,22 @@ namespace SynthOfRage.Scripts.Editor.CustomEditor
             EditorGUILayout.LabelField("WAVE OVERVIEW", EditorStyles.boldLabel);
             EditorGUILayout.Space(3f);
 
-            if (wavesProperty == null)
+            if (_wavesProperty == null)
             {
                 EditorGUILayout.HelpBox("Unable to find the waves list.", MessageType.Warning);
                 return;
             }
 
-            EnsureFoldoutCapacity(wavesProperty.arraySize);
+            EnsureFoldoutCapacity(_wavesProperty.arraySize);
 
-            if (wavesProperty.arraySize == 0)
+            if (_wavesProperty.arraySize == 0)
             {
                 EditorGUILayout.HelpBox(
                     "No waves configured. This encounter will stay active until ActivateFight(false) is called.",
                     MessageType.Info);
             }
 
-            for (int i = 0; i < wavesProperty.arraySize; i++)
+            for (int i = 0; i < _wavesProperty.arraySize; i++)
                 DrawWaveCard(i);
 
             EditorGUILayout.Space(4f);
@@ -77,20 +77,20 @@ namespace SynthOfRage.Scripts.Editor.CustomEditor
                 GUILayout.FlexibleSpace();
                 if (GUILayout.Button("+ Add Wave", GUILayout.Width(110f), GUILayout.Height(24f)))
                 {
-                    int newIndex = wavesProperty.arraySize;
-                    wavesProperty.InsertArrayElementAtIndex(newIndex);
-                    SerializedProperty newWave = wavesProperty.GetArrayElementAtIndex(newIndex);
+                    int newIndex = _wavesProperty.arraySize;
+                    _wavesProperty.InsertArrayElementAtIndex(newIndex);
+                    SerializedProperty newWave = _wavesProperty.GetArrayElementAtIndex(newIndex);
                     newWave.FindPropertyRelative("displayName").stringValue = $"Wave {newIndex + 1}";
                     newWave.FindPropertyRelative("spawners").arraySize = 0;
-                    waveFoldouts = ResizeFoldouts(waveFoldouts, wavesProperty.arraySize);
-                    waveFoldouts[newIndex] = true;
+                    _waveFoldouts = ResizeFoldouts(_waveFoldouts, _wavesProperty.arraySize);
+                    _waveFoldouts[newIndex] = true;
                 }
             }
         }
 
         private void DrawWaveCard(int index)
         {
-            SerializedProperty wave = wavesProperty.GetArrayElementAtIndex(index);
+            SerializedProperty wave = _wavesProperty.GetArrayElementAtIndex(index);
             SerializedProperty nameProperty = wave.FindPropertyRelative("displayName");
             SerializedProperty spawnersProperty = wave.FindPropertyRelative("spawners");
 
@@ -111,8 +111,8 @@ namespace SynthOfRage.Scripts.Editor.CustomEditor
                     headerRect.x + 8f, headerRect.y,
                     headerRect.width - 95f, headerRect.height);
 
-                waveFoldouts[index] = EditorGUI.Foldout(
-                    foldoutRect, waveFoldouts[index],
+                _waveFoldouts[index] = EditorGUI.Foldout(
+                    foldoutRect, _waveFoldouts[index],
                     $"{index + 1:00}  {waveName}", true, EditorStyles.boldLabel);
 
                 Rect statusRect = new Rect(
@@ -127,7 +127,7 @@ namespace SynthOfRage.Scripts.Editor.CustomEditor
                 };
                 GUI.Label(statusRect, status, statusStyle);
 
-                if (waveFoldouts[index])
+                if (_waveFoldouts[index])
                 {
                     EditorGUILayout.Space(3f);
                     EditorGUILayout.PropertyField(nameProperty, new GUIContent("Wave Name"));
@@ -149,8 +149,8 @@ namespace SynthOfRage.Scripts.Editor.CustomEditor
                         GUILayout.FlexibleSpace();
                         if (GUILayout.Button("Remove Wave", EditorStyles.miniButton, GUILayout.Width(90f)))
                         {
-                            wavesProperty.DeleteArrayElementAtIndex(index);
-                            waveFoldouts = ResizeFoldouts(waveFoldouts, wavesProperty.arraySize);
+                            _wavesProperty.DeleteArrayElementAtIndex(index);
+                            _waveFoldouts = ResizeFoldouts(_waveFoldouts, _wavesProperty.arraySize);
                         }
                     }
                 }
@@ -284,8 +284,8 @@ namespace SynthOfRage.Scripts.Editor.CustomEditor
 
         private void EnsureFoldoutCapacity(int count)
         {
-            if (waveFoldouts.Length != count)
-                waveFoldouts = ResizeFoldouts(waveFoldouts, count);
+            if (_waveFoldouts.Length != count)
+                _waveFoldouts = ResizeFoldouts(_waveFoldouts, count);
         }
 
         private static bool[] ResizeFoldouts(bool[] source, int count)

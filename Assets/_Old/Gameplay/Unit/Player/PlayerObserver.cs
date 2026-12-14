@@ -1,15 +1,18 @@
 using System;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace _Old.Gameplay.Unit.Player
 {
     public class PlayerObserver : MonoBehaviour
     {
+        [FormerlySerializedAs("playerCore")]
         [Header("References")]
-        [SerializeField] private PlayerCore playerCore;
+        [SerializeField] private PlayerCore _playerCore;
 
+        [FormerlySerializedAs("debugEnabled")]
         [Header("Dev Settings")]
-        [SerializeField] private bool debugEnabled;
+        [SerializeField] private bool _debugEnabled;
 
         // ─────────────────────────────────────────────
         // Gameplay Events
@@ -49,10 +52,10 @@ namespace _Old.Gameplay.Unit.Player
         {
             get
             {
-                if (playerCore == null)
+                if (_playerCore == null)
                     return PlayerCore.PlayerInputMap.Gameplay;
 
-                return playerCore.CurrentInputMap;
+                return _playerCore.CurrentInputMap;
             }
         }
 
@@ -62,7 +65,7 @@ namespace _Old.Gameplay.Unit.Player
 
         private void OnEnable()
         {
-            if (playerCore == null)
+            if (_playerCore == null)
             {
                 Debug.LogError(
                     $"[{nameof(PlayerObserver)}] PlayerCore reference is missing.",
@@ -73,52 +76,52 @@ namespace _Old.Gameplay.Unit.Player
             }
 
             // Gameplay
-            playerCore.OnPlayerMove += HandlePlayerMove;
-            playerCore.OnPlayerJump += HandlePlayerJump;
-            playerCore.OnPlayerDash += HandlePlayerDash;
-            playerCore.OnPlayerAtkL += HandlePlayerAtkL;
-            playerCore.OnPlayerAtkH += HandlePlayerAtkH;
-            playerCore.OnPlayerGuard += HandlePlayerGuard;
-            playerCore.OnPlayerAtkSp += HandlePlayerAtkSp;
-            playerCore.OnPlayerPause += HandlePlayerPause;
+            _playerCore.OnPlayerMove += HandlePlayerMove;
+            _playerCore.OnPlayerJump += HandlePlayerJump;
+            _playerCore.OnPlayerDash += HandlePlayerDash;
+            _playerCore.OnPlayerAtkL += HandlePlayerAtkL;
+            _playerCore.OnPlayerAtkH += HandlePlayerAtkH;
+            _playerCore.OnPlayerGuard += HandlePlayerGuard;
+            _playerCore.OnPlayerAtkSp += HandlePlayerAtkSp;
+            _playerCore.OnPlayerPause += HandlePlayerPause;
 
             // UI
-            playerCore.OnUIMove += HandleUIMove;
-            playerCore.OnUIPause += HandleUIPause;
-            playerCore.OnUIValidate += HandleUIValidate;
-            playerCore.OnUICancel += HandleUICancel;
-            playerCore.OnUIPanelPrevious += HandleUIPanelPrevious;
-            playerCore.OnUIPanelNext += HandleUIPanelNext;
+            _playerCore.OnUIMove += HandleUIMove;
+            _playerCore.OnUIPause += HandleUIPause;
+            _playerCore.OnUIValidate += HandleUIValidate;
+            _playerCore.OnUICancel += HandleUICancel;
+            _playerCore.OnUIPanelPrevious += HandleUIPanelPrevious;
+            _playerCore.OnUIPanelNext += HandleUIPanelNext;
 
             // Input Map
-            playerCore.OnInputMapChanged += HandleInputMapChanged;
+            _playerCore.OnInputMapChanged += HandleInputMapChanged;
         }
 
         private void OnDisable()
         {
-            if (playerCore == null)
+            if (_playerCore == null)
                 return;
 
             // Gameplay
-            playerCore.OnPlayerMove -= HandlePlayerMove;
-            playerCore.OnPlayerJump -= HandlePlayerJump;
-            playerCore.OnPlayerDash -= HandlePlayerDash;
-            playerCore.OnPlayerAtkL -= HandlePlayerAtkL;
-            playerCore.OnPlayerAtkH -= HandlePlayerAtkH;
-            playerCore.OnPlayerGuard -= HandlePlayerGuard;
-            playerCore.OnPlayerAtkSp -= HandlePlayerAtkSp;
-            playerCore.OnPlayerPause -= HandlePlayerPause;
+            _playerCore.OnPlayerMove -= HandlePlayerMove;
+            _playerCore.OnPlayerJump -= HandlePlayerJump;
+            _playerCore.OnPlayerDash -= HandlePlayerDash;
+            _playerCore.OnPlayerAtkL -= HandlePlayerAtkL;
+            _playerCore.OnPlayerAtkH -= HandlePlayerAtkH;
+            _playerCore.OnPlayerGuard -= HandlePlayerGuard;
+            _playerCore.OnPlayerAtkSp -= HandlePlayerAtkSp;
+            _playerCore.OnPlayerPause -= HandlePlayerPause;
 
             // UI
-            playerCore.OnUIMove -= HandleUIMove;
-            playerCore.OnUIPause -= HandleUIPause;
-            playerCore.OnUIValidate -= HandleUIValidate;
-            playerCore.OnUICancel -= HandleUICancel;
-            playerCore.OnUIPanelPrevious -= HandleUIPanelPrevious;
-            playerCore.OnUIPanelNext -= HandleUIPanelNext;
+            _playerCore.OnUIMove -= HandleUIMove;
+            _playerCore.OnUIPause -= HandleUIPause;
+            _playerCore.OnUIValidate -= HandleUIValidate;
+            _playerCore.OnUICancel -= HandleUICancel;
+            _playerCore.OnUIPanelPrevious -= HandleUIPanelPrevious;
+            _playerCore.OnUIPanelNext -= HandleUIPanelNext;
 
             // Input Map
-            playerCore.OnInputMapChanged -= HandleInputMapChanged;
+            _playerCore.OnInputMapChanged -= HandleInputMapChanged;
         }
 
         // ─────────────────────────────────────────────
@@ -127,7 +130,7 @@ namespace _Old.Gameplay.Unit.Player
 
         private void HandlePlayerMove(Vector2 direction)
         {
-            if (debugEnabled)
+            if (_debugEnabled)
                 Debug.Log(
                     $"[PlayerObserver] OnPlayerMove : {direction}"
                 );
@@ -137,7 +140,7 @@ namespace _Old.Gameplay.Unit.Player
 
         private void HandlePlayerJump()
         {
-            if (debugEnabled)
+            if (_debugEnabled)
                 Debug.Log("[PlayerObserver] OnPlayerJump");
 
             OnPlayerJump?.Invoke();
@@ -145,7 +148,7 @@ namespace _Old.Gameplay.Unit.Player
 
         private void HandlePlayerDash()
         {
-            if (debugEnabled)
+            if (_debugEnabled)
                 Debug.Log("[PlayerObserver] OnPlayerDash");
 
             OnPlayerDash?.Invoke();
@@ -153,7 +156,7 @@ namespace _Old.Gameplay.Unit.Player
 
         private void HandlePlayerAtkL()
         {
-            if (debugEnabled)
+            if (_debugEnabled)
                 Debug.Log("[PlayerObserver] OnPlayerAtkL");
 
             OnPlayerAtkL?.Invoke();
@@ -161,7 +164,7 @@ namespace _Old.Gameplay.Unit.Player
 
         private void HandlePlayerAtkH()
         {
-            if (debugEnabled)
+            if (_debugEnabled)
                 Debug.Log("[PlayerObserver] OnPlayerAtkH");
 
             OnPlayerAtkH?.Invoke();
@@ -169,7 +172,7 @@ namespace _Old.Gameplay.Unit.Player
 
         private void HandlePlayerGuard(bool isGuarding)
         {
-            if (debugEnabled)
+            if (_debugEnabled)
                 Debug.Log(
                     $"[PlayerObserver] OnPlayerGuard : {isGuarding}"
                 );
@@ -179,7 +182,7 @@ namespace _Old.Gameplay.Unit.Player
 
         private void HandlePlayerAtkSp()
         {
-            if (debugEnabled)
+            if (_debugEnabled)
                 Debug.Log("[PlayerObserver] OnPlayerAtkSp");
 
             OnPlayerAtkSp?.Invoke();
@@ -187,7 +190,7 @@ namespace _Old.Gameplay.Unit.Player
 
         private void HandlePlayerPause()
         {
-            if (debugEnabled)
+            if (_debugEnabled)
                 Debug.Log("[PlayerObserver] OnPlayerPause");
 
             OnPlayerPause?.Invoke();
@@ -199,7 +202,7 @@ namespace _Old.Gameplay.Unit.Player
 
         private void HandleUIMove(Vector2 direction)
         {
-            if (debugEnabled)
+            if (_debugEnabled)
                 Debug.Log(
                     $"[PlayerObserver] OnUIMove : {direction}"
                 );
@@ -209,7 +212,7 @@ namespace _Old.Gameplay.Unit.Player
 
         private void HandleUIPause()
         {
-            if (debugEnabled)
+            if (_debugEnabled)
                 Debug.Log("[PlayerObserver] OnUIPause");
 
             OnUIPause?.Invoke();
@@ -217,7 +220,7 @@ namespace _Old.Gameplay.Unit.Player
 
         private void HandleUIValidate()
         {
-            if (debugEnabled)
+            if (_debugEnabled)
                 Debug.Log("[PlayerObserver] OnUIValidate");
 
             OnUIValidate?.Invoke();
@@ -225,7 +228,7 @@ namespace _Old.Gameplay.Unit.Player
 
         private void HandleUICancel()
         {
-            if (debugEnabled)
+            if (_debugEnabled)
                 Debug.Log("[PlayerObserver] OnUICancel");
 
             OnUICancel?.Invoke();
@@ -233,7 +236,7 @@ namespace _Old.Gameplay.Unit.Player
 
         private void HandleUIPanelPrevious()
         {
-            if (debugEnabled)
+            if (_debugEnabled)
                 Debug.Log("[PlayerObserver] OnUIPanelPrevious");
 
             OnUIPanelPrevious?.Invoke();
@@ -241,7 +244,7 @@ namespace _Old.Gameplay.Unit.Player
 
         private void HandleUIPanelNext()
         {
-            if (debugEnabled)
+            if (_debugEnabled)
                 Debug.Log("[PlayerObserver] OnUIPanelNext");
 
             OnUIPanelNext?.Invoke();
@@ -255,7 +258,7 @@ namespace _Old.Gameplay.Unit.Player
             PlayerCore.PlayerInputMap inputMap
         )
         {
-            if (debugEnabled)
+            if (_debugEnabled)
             {
                 Debug.Log(
                     $"[PlayerObserver] OnInputMapChanged : {inputMap}"
@@ -271,28 +274,28 @@ namespace _Old.Gameplay.Unit.Player
 
         public void SwitchToGameplay()
         {
-            if (playerCore == null)
+            if (_playerCore == null)
                 return;
 
-            playerCore.SwitchToGameplay();
+            _playerCore.SwitchToGameplay();
         }
 
         public void SwitchToUI()
         {
-            if (playerCore == null)
+            if (_playerCore == null)
                 return;
 
-            playerCore.SwitchToUI();
+            _playerCore.SwitchToUI();
         }
 
         public void SwitchInputMap(
             PlayerCore.PlayerInputMap inputMap
         )
         {
-            if (playerCore == null)
+            if (_playerCore == null)
                 return;
 
-            playerCore.SwitchInputMap(inputMap);
+            _playerCore.SwitchInputMap(inputMap);
         }
     }
 }

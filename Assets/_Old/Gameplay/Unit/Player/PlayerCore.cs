@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Users;
+using UnityEngine.Serialization;
 
 namespace _Old.Gameplay.Unit.Player
 {
@@ -18,52 +19,56 @@ namespace _Old.Gameplay.Unit.Player
         // Dev Settings
         // ─────────────────────────────────────────────
 
+        [FormerlySerializedAs("debugEnabled")]
         [Header("Dev Settings")]
-        [SerializeField] private bool debugEnabled;
+        [SerializeField] private bool _debugEnabled;
 
         // ─────────────────────────────────────────────
         // Local Multiplayer
         // ─────────────────────────────────────────────
 
+        [FormerlySerializedAs("playerIndex")]
         [Header("Local Multiplayer")]
         [Tooltip("0 = Player 1 / First Gamepad. 1 = Player 2 / Second Gamepad.")]
-        [SerializeField, Range(0, 4)] private int playerIndex;
+        [SerializeField, Range(0, 4)] private int _playerIndex;
 
-        public int PlayerIndex => playerIndex;
+        public int PlayerIndex => _playerIndex;
         public Gamepad AssignedGamepad { get; private set; }
         public bool HasAssignedGamepad => AssignedGamepad != null;
 
-        private InputActionAsset runtimeActions;
-        private InputUser inputUser;
-        private bool inputUserInitialized;
+        private InputActionAsset _runtimeActions;
+        private InputUser _inputUser;
+        private bool _inputUserInitialized;
 
-        private InputActionReference[] originalActionReferences;
-        private readonly List<InputActionReference> runtimeActionReferences = new();
+        private InputActionReference[] _originalActionReferences;
+        private readonly List<InputActionReference> _runtimeActionReferences = new();
 
         // ─────────────────────────────────────────────
         // Gameplay Input Actions
         // ─────────────────────────────────────────────
 
+        [FormerlySerializedAs("moveAction")]
         [Header("Gameplay Input Actions")]
-        [SerializeField] private InputActionReference moveAction;
-        [SerializeField] private InputActionReference jumpAction;
-        [SerializeField] private InputActionReference dashAction;
-        [SerializeField] private InputActionReference atkLAction;
-        [SerializeField] private InputActionReference atkHAction;
-        [SerializeField] private InputActionReference guardAction;
-        [SerializeField] private InputActionReference atkSpAction;
-        [SerializeField] private InputActionReference pauseAction;
+        [SerializeField] private InputActionReference _moveAction;
+        [FormerlySerializedAs("jumpAction")] [SerializeField] private InputActionReference _jumpAction;
+        [FormerlySerializedAs("dashAction")] [SerializeField] private InputActionReference _dashAction;
+        [FormerlySerializedAs("atkLAction")] [SerializeField] private InputActionReference _atkLAction;
+        [FormerlySerializedAs("atkHAction")] [SerializeField] private InputActionReference _atkHAction;
+        [FormerlySerializedAs("guardAction")] [SerializeField] private InputActionReference _guardAction;
+        [FormerlySerializedAs("atkSpAction")] [SerializeField] private InputActionReference _atkSpAction;
+        [FormerlySerializedAs("pauseAction")] [SerializeField] private InputActionReference _pauseAction;
 
         // ─────────────────────────────────────────────
         // UI Input Actions
         // ─────────────────────────────────────────────
 
+        [FormerlySerializedAs("uiMoveAction")]
         [Header("UI Input Actions")]
-        [SerializeField] private InputActionReference uiMoveAction;
-        [SerializeField] private InputActionReference uiPauseAction;
-        [SerializeField] private InputActionReference validateAction;
-        [SerializeField] private InputActionReference cancelAction;
-        [SerializeField] private InputActionReference panelAction;
+        [SerializeField] private InputActionReference _uiMoveAction;
+        [FormerlySerializedAs("uiPauseAction")] [SerializeField] private InputActionReference _uiPauseAction;
+        [FormerlySerializedAs("validateAction")] [SerializeField] private InputActionReference _validateAction;
+        [FormerlySerializedAs("cancelAction")] [SerializeField] private InputActionReference _cancelAction;
+        [FormerlySerializedAs("panelAction")] [SerializeField] private InputActionReference _panelAction;
 
         // ─────────────────────────────────────────────
         // Gameplay Events
@@ -101,7 +106,7 @@ namespace _Old.Gameplay.Unit.Player
 
         public PlayerInputMap CurrentInputMap { get; private set; }
 
-        private bool inputMapInitialized;
+        private bool _inputMapInitialized;
 
         // ─────────────────────────────────────────────
         // Unity
@@ -110,7 +115,7 @@ namespace _Old.Gameplay.Unit.Player
         private void Awake()
         {
             CurrentInputMap = PlayerInputMap.Gameplay;
-            inputMapInitialized = false;
+            _inputMapInitialized = false;
         }
 
         private void OnEnable()
@@ -133,7 +138,7 @@ namespace _Old.Gameplay.Unit.Player
 
             CleanupPlayerInput();
 
-            inputMapInitialized = false;
+            _inputMapInitialized = false;
         }
 
         // ─────────────────────────────────────────────
@@ -144,20 +149,20 @@ namespace _Old.Gameplay.Unit.Player
         {
             InputActionReference[] originalReferences =
             {
-                moveAction,
-                jumpAction,
-                dashAction,
-                atkLAction,
-                atkHAction,
-                guardAction,
-                atkSpAction,
-                pauseAction,
+                _moveAction,
+                _jumpAction,
+                _dashAction,
+                _atkLAction,
+                _atkHAction,
+                _guardAction,
+                _atkSpAction,
+                _pauseAction,
 
-                uiMoveAction,
-                uiPauseAction,
-                validateAction,
-                cancelAction,
-                panelAction
+                _uiMoveAction,
+                _uiPauseAction,
+                _validateAction,
+                _cancelAction,
+                _panelAction
             };
 
             InputActionReference firstReference = null;
@@ -199,10 +204,10 @@ namespace _Old.Gameplay.Unit.Player
                 }
             }
 
-            originalActionReferences = originalReferences;
+            _originalActionReferences = originalReferences;
 
             // Create an independent Input Action Asset for this player.
-            runtimeActions = Instantiate(sourceAsset);
+            _runtimeActions = Instantiate(sourceAsset);
 
             InputActionReference[] clonedReferences =
                 new InputActionReference[originalReferences.Length];
@@ -212,7 +217,7 @@ namespace _Old.Gameplay.Unit.Player
                 if (originalReferences[i] == null)
                     continue;
 
-                InputAction action = runtimeActions.FindAction(
+                InputAction action = _runtimeActions.FindAction(
                     originalReferences[i].action.id.ToString()
                 );
 
@@ -230,18 +235,18 @@ namespace _Old.Gameplay.Unit.Player
                     InputActionReference.Create(action);
 
                 clonedReferences[i] = reference;
-                runtimeActionReferences.Add(reference);
+                _runtimeActionReferences.Add(reference);
             }
 
             // Replace serialized references with player-specific references.
             SetInputReferences(clonedReferences);
 
             // Create an independent Input User.
-            inputUser = InputUser.CreateUserWithoutPairedDevices();
+            _inputUser = InputUser.CreateUserWithoutPairedDevices();
 
-            inputUser.AssociateActionsWithUser(runtimeActions);
+            _inputUser.AssociateActionsWithUser(_runtimeActions);
 
-            inputUserInitialized = true;
+            _inputUserInitialized = true;
 
             // Automatically assign the correct gamepad.
             TryAssignGamepad();
@@ -249,10 +254,10 @@ namespace _Old.Gameplay.Unit.Player
             // Listen for device connections and disconnections.
             InputSystem.onDeviceChange += HandleDeviceChange;
 
-            if (debugEnabled)
+            if (_debugEnabled)
             {
                 Debug.Log(
-                    $"[PlayerCore] Player {playerIndex + 1} initialized.",
+                    $"[PlayerCore] Player {_playerIndex + 1} initialized.",
                     this
                 );
             }
@@ -261,20 +266,20 @@ namespace _Old.Gameplay.Unit.Player
         private void SetInputReferences(
             InputActionReference[] references)
         {
-            moveAction = references[0];
-            jumpAction = references[1];
-            dashAction = references[2];
-            atkLAction = references[3];
-            atkHAction = references[4];
-            guardAction = references[5];
-            atkSpAction = references[6];
-            pauseAction = references[7];
+            _moveAction = references[0];
+            _jumpAction = references[1];
+            _dashAction = references[2];
+            _atkLAction = references[3];
+            _atkHAction = references[4];
+            _guardAction = references[5];
+            _atkSpAction = references[6];
+            _pauseAction = references[7];
 
-            uiMoveAction = references[8];
-            uiPauseAction = references[9];
-            validateAction = references[10];
-            cancelAction = references[11];
-            panelAction = references[12];
+            _uiMoveAction = references[8];
+            _uiPauseAction = references[9];
+            _validateAction = references[10];
+            _cancelAction = references[11];
+            _panelAction = references[12];
         }
 
         // ─────────────────────────────────────────────
@@ -283,18 +288,18 @@ namespace _Old.Gameplay.Unit.Player
 
         private void TryAssignGamepad()
         {
-            if (!inputUserInitialized)
+            if (!_inputUserInitialized)
                 return;
 
             if (AssignedGamepad != null)
                 return;
 
-            if (Gamepad.all.Count <= playerIndex)
+            if (Gamepad.all.Count <= _playerIndex)
                 return;
 
             // Player 1 uses Gamepad 0.
             // Player 2 uses Gamepad 1.
-            Gamepad gamepad = Gamepad.all[playerIndex];
+            Gamepad gamepad = Gamepad.all[_playerIndex];
 
             if (gamepad == null || !gamepad.added)
                 return;
@@ -306,12 +311,12 @@ namespace _Old.Gameplay.Unit.Player
             if (existingUser.HasValue && existingUser.Value.valid)
             {
                 // The gamepad is already assigned to another player.
-                if (existingUser.Value.id != inputUser.id)
+                if (existingUser.Value.id != _inputUser.id)
                 {
-                    if (debugEnabled)
+                    if (_debugEnabled)
                     {
                         Debug.LogWarning(
-                            $"[PlayerCore] Gamepad {playerIndex + 1} is already paired with another Input User.",
+                            $"[PlayerCore] Gamepad {_playerIndex + 1} is already paired with another Input User.",
                             this
                         );
                     }
@@ -321,17 +326,17 @@ namespace _Old.Gameplay.Unit.Player
             }
 
             // Pair the gamepad with this player's Input User.
-            inputUser = InputUser.PerformPairingWithDevice(
+            _inputUser = InputUser.PerformPairingWithDevice(
                 gamepad,
-                inputUser
+                _inputUser
             );
 
             AssignedGamepad = gamepad;
 
-            if (debugEnabled)
+            if (_debugEnabled)
             {
                 Debug.Log(
-                    $"[PlayerCore] Player {playerIndex + 1} assigned to {gamepad.displayName}.",
+                    $"[PlayerCore] Player {_playerIndex + 1} assigned to {gamepad.displayName}.",
                     this
                 );
             }
@@ -350,16 +355,16 @@ namespace _Old.Gameplay.Unit.Player
             {
                 if (AssignedGamepad == gamepad)
                 {
-                    if (debugEnabled)
+                    if (_debugEnabled)
                     {
                         Debug.LogWarning(
-                            $"[PlayerCore] Player {playerIndex + 1} gamepad disconnected.",
+                            $"[PlayerCore] Player {_playerIndex + 1} gamepad disconnected.",
                             this
                         );
                     }
 
-                    if (inputUserInitialized && inputUser.valid)
-                        inputUser.UnpairDevices();
+                    if (_inputUserInitialized && _inputUser.valid)
+                        _inputUser.UnpairDevices();
 
                     AssignedGamepad = null;
                 }
@@ -385,34 +390,34 @@ namespace _Old.Gameplay.Unit.Player
 
             AssignedGamepad = null;
 
-            if (inputUserInitialized && inputUser.valid)
+            if (_inputUserInitialized && _inputUser.valid)
             {
-                inputUser.UnpairDevicesAndRemoveUser();
+                _inputUser.UnpairDevicesAndRemoveUser();
             }
 
-            inputUserInitialized = false;
+            _inputUserInitialized = false;
 
             // Restore original serialized references.
-            if (originalActionReferences != null)
+            if (_originalActionReferences != null)
             {
-                SetInputReferences(originalActionReferences);
-                originalActionReferences = null;
+                SetInputReferences(_originalActionReferences);
+                _originalActionReferences = null;
             }
 
             // Destroy temporary references.
-            foreach (InputActionReference reference in runtimeActionReferences)
+            foreach (InputActionReference reference in _runtimeActionReferences)
             {
                 if (reference != null)
                     Destroy(reference);
             }
 
-            runtimeActionReferences.Clear();
+            _runtimeActionReferences.Clear();
 
             // Destroy the player's private action asset.
-            if (runtimeActions != null)
+            if (_runtimeActions != null)
             {
-                Destroy(runtimeActions);
-                runtimeActions = null;
+                Destroy(_runtimeActions);
+                _runtimeActions = null;
             }
         }
 
@@ -422,68 +427,68 @@ namespace _Old.Gameplay.Unit.Player
 
         private void RegisterGameplayCallbacks()
         {
-            if (moveAction != null)
+            if (_moveAction != null)
             {
-                moveAction.action.performed += HandleMove;
-                moveAction.action.canceled += HandleMove;
+                _moveAction.action.performed += HandleMove;
+                _moveAction.action.canceled += HandleMove;
             }
 
-            if (jumpAction != null)
-                jumpAction.action.performed += HandleJump;
+            if (_jumpAction != null)
+                _jumpAction.action.performed += HandleJump;
 
-            if (dashAction != null)
-                dashAction.action.performed += HandleDash;
+            if (_dashAction != null)
+                _dashAction.action.performed += HandleDash;
 
-            if (atkLAction != null)
-                atkLAction.action.performed += HandleAtkL;
+            if (_atkLAction != null)
+                _atkLAction.action.performed += HandleAtkL;
 
-            if (atkHAction != null)
-                atkHAction.action.performed += HandleAtkH;
+            if (_atkHAction != null)
+                _atkHAction.action.performed += HandleAtkH;
 
-            if (guardAction != null)
+            if (_guardAction != null)
             {
-                guardAction.action.performed += HandleGuardStarted;
-                guardAction.action.canceled += HandleGuardCanceled;
+                _guardAction.action.performed += HandleGuardStarted;
+                _guardAction.action.canceled += HandleGuardCanceled;
             }
 
-            if (atkSpAction != null)
-                atkSpAction.action.performed += HandleAtkSp;
+            if (_atkSpAction != null)
+                _atkSpAction.action.performed += HandleAtkSp;
 
-            if (pauseAction != null)
-                pauseAction.action.performed += HandlePause;
+            if (_pauseAction != null)
+                _pauseAction.action.performed += HandlePause;
         }
 
         private void UnregisterGameplayCallbacks()
         {
-            if (moveAction != null)
+            if (_moveAction != null)
             {
-                moveAction.action.performed -= HandleMove;
-                moveAction.action.canceled -= HandleMove;
+                _moveAction.action.performed -= HandleMove;
+                _moveAction.action.canceled -= HandleMove;
             }
 
-            if (jumpAction != null)
-                jumpAction.action.performed -= HandleJump;
+            if (_jumpAction != null)
+                _jumpAction.action.performed -= HandleJump;
 
-            if (dashAction != null)
-                dashAction.action.performed -= HandleDash;
+            if (_dashAction != null)
+                _dashAction.action.performed -= HandleDash;
 
-            if (atkLAction != null)
-                atkLAction.action.performed -= HandleAtkL;
+            if (_atkLAction != null)
+                _atkLAction.action.performed -= HandleAtkL;
 
-            if (atkHAction != null)
-                atkHAction.action.performed -= HandleAtkH;
+            if (_atkHAction != null)
+                _atkHAction.action.performed -= HandleAtkH;
 
-            if (guardAction != null)
+            if (_guardAction != null)
             {
-                guardAction.action.performed -= HandleGuardStarted;
-                guardAction.action.canceled -= HandleGuardCanceled;
+                _guardAction.action.performed -= HandleGuardStarted;
+                _guardAction.action.canceled -= HandleGuardCanceled;
             }
 
-            if (atkSpAction != null)
-                atkSpAction.action.performed -= HandleAtkSp;
+            if (_atkSpAction != null)
+                _atkSpAction.action.performed -= HandleAtkSp;
 
-            if (pauseAction != null)
-                pauseAction.action.performed -= HandlePause;
+            if (_pauseAction != null)
+                _pauseAction.action.performed -= HandlePause;
         }
 
         // ─────────────────────────────────────────────
@@ -492,44 +497,44 @@ namespace _Old.Gameplay.Unit.Player
 
         private void RegisterUICallbacks()
         {
-            if (uiMoveAction != null)
+            if (_uiMoveAction != null)
             {
-                uiMoveAction.action.performed += HandleUIMove;
-                uiMoveAction.action.canceled += HandleUIMove;
+                _uiMoveAction.action.performed += HandleUIMove;
+                _uiMoveAction.action.canceled += HandleUIMove;
             }
 
-            if (uiPauseAction != null)
-                uiPauseAction.action.performed += HandleUIPause;
+            if (_uiPauseAction != null)
+                _uiPauseAction.action.performed += HandleUIPause;
 
-            if (validateAction != null)
-                validateAction.action.performed += HandleUIValidate;
+            if (_validateAction != null)
+                _validateAction.action.performed += HandleUIValidate;
 
-            if (cancelAction != null)
-                cancelAction.action.performed += HandleUICancel;
+            if (_cancelAction != null)
+                _cancelAction.action.performed += HandleUICancel;
 
-            if (panelAction != null)
-                panelAction.action.performed += HandleUIPanel;
+            if (_panelAction != null)
+                _panelAction.action.performed += HandleUIPanel;
         }
 
         private void UnregisterUICallbacks()
         {
-            if (uiMoveAction != null)
+            if (_uiMoveAction != null)
             {
-                uiMoveAction.action.performed -= HandleUIMove;
-                uiMoveAction.action.canceled -= HandleUIMove;
+                _uiMoveAction.action.performed -= HandleUIMove;
+                _uiMoveAction.action.canceled -= HandleUIMove;
             }
 
-            if (uiPauseAction != null)
-                uiPauseAction.action.performed -= HandleUIPause;
+            if (_uiPauseAction != null)
+                _uiPauseAction.action.performed -= HandleUIPause;
 
-            if (validateAction != null)
-                validateAction.action.performed -= HandleUIValidate;
+            if (_validateAction != null)
+                _validateAction.action.performed -= HandleUIValidate;
 
-            if (cancelAction != null)
-                cancelAction.action.performed -= HandleUICancel;
+            if (_cancelAction != null)
+                _cancelAction.action.performed -= HandleUICancel;
 
-            if (panelAction != null)
-                panelAction.action.performed -= HandleUIPanel;
+            if (_panelAction != null)
+                _panelAction.action.performed -= HandleUIPanel;
         }
 
         // ─────────────────────────────────────────────
@@ -544,7 +549,7 @@ namespace _Old.Gameplay.Unit.Player
 
         private void HandleJump(InputAction.CallbackContext context)
         {
-            if (debugEnabled)
+            if (_debugEnabled)
                 Debug.Log("[PlayerCore] Jump");
 
             OnPlayerJump?.Invoke();
@@ -552,7 +557,7 @@ namespace _Old.Gameplay.Unit.Player
 
         private void HandleDash(InputAction.CallbackContext context)
         {
-            if (debugEnabled)
+            if (_debugEnabled)
                 Debug.Log("[PlayerCore] Dash");
 
             OnPlayerDash?.Invoke();
@@ -560,7 +565,7 @@ namespace _Old.Gameplay.Unit.Player
 
         private void HandleAtkL(InputAction.CallbackContext context)
         {
-            if (debugEnabled)
+            if (_debugEnabled)
                 Debug.Log("[PlayerCore] AtkL");
 
             OnPlayerAtkL?.Invoke();
@@ -568,7 +573,7 @@ namespace _Old.Gameplay.Unit.Player
 
         private void HandleAtkH(InputAction.CallbackContext context)
         {
-            if (debugEnabled)
+            if (_debugEnabled)
                 Debug.Log("[PlayerCore] AtkH");
 
             OnPlayerAtkH?.Invoke();
@@ -576,7 +581,7 @@ namespace _Old.Gameplay.Unit.Player
 
         private void HandleGuardStarted(InputAction.CallbackContext context)
         {
-            if (debugEnabled)
+            if (_debugEnabled)
                 Debug.Log("[PlayerCore] Guard : START");
 
             OnPlayerGuard?.Invoke(true);
@@ -584,7 +589,7 @@ namespace _Old.Gameplay.Unit.Player
 
         private void HandleGuardCanceled(InputAction.CallbackContext context)
         {
-            if (debugEnabled)
+            if (_debugEnabled)
                 Debug.Log("[PlayerCore] Guard : STOP");
 
             OnPlayerGuard?.Invoke(false);
@@ -592,7 +597,7 @@ namespace _Old.Gameplay.Unit.Player
 
         private void HandleAtkSp(InputAction.CallbackContext context)
         {
-            if (debugEnabled)
+            if (_debugEnabled)
                 Debug.Log("[PlayerCore] AtkSp");
 
             OnPlayerAtkSp?.Invoke();
@@ -600,7 +605,7 @@ namespace _Old.Gameplay.Unit.Player
 
         private void HandlePause(InputAction.CallbackContext context)
         {
-            if (debugEnabled)
+            if (_debugEnabled)
                 Debug.Log("[PlayerCore] Pause : Gameplay -> UI");
 
             OnPlayerPause?.Invoke();
@@ -615,7 +620,7 @@ namespace _Old.Gameplay.Unit.Player
         {
             Vector2 direction = context.ReadValue<Vector2>();
 
-            if (debugEnabled)
+            if (_debugEnabled)
                 Debug.Log($"[PlayerCore] UI Move : {direction}");
 
             OnUIMove?.Invoke(direction);
@@ -623,7 +628,7 @@ namespace _Old.Gameplay.Unit.Player
 
         private void HandleUIPause(InputAction.CallbackContext context)
         {
-            if (debugEnabled)
+            if (_debugEnabled)
                 Debug.Log("[PlayerCore] Pause : UI -> Gameplay");
 
             OnUIPause?.Invoke();
@@ -632,7 +637,7 @@ namespace _Old.Gameplay.Unit.Player
 
         private void HandleUIValidate(InputAction.CallbackContext context)
         {
-            if (debugEnabled)
+            if (_debugEnabled)
                 Debug.Log("[PlayerCore] UI Validate");
 
             OnUIValidate?.Invoke();
@@ -640,7 +645,7 @@ namespace _Old.Gameplay.Unit.Player
 
         private void HandleUICancel(InputAction.CallbackContext context)
         {
-            if (debugEnabled)
+            if (_debugEnabled)
                 Debug.Log("[PlayerCore] UI Cancel");
 
             OnUICancel?.Invoke();
@@ -650,7 +655,7 @@ namespace _Old.Gameplay.Unit.Player
         {
             float direction = context.ReadValue<float>();
 
-            if (debugEnabled)
+            if (_debugEnabled)
                 Debug.Log($"[PlayerCore] UI Panel : {direction}");
 
             if (direction < 0f)
@@ -679,7 +684,7 @@ namespace _Old.Gameplay.Unit.Player
 
         public void SwitchInputMap(PlayerInputMap targetMap)
         {
-            if (inputMapInitialized && CurrentInputMap == targetMap)
+            if (_inputMapInitialized && CurrentInputMap == targetMap)
                 return;
 
             DisableGameplayMap();
@@ -698,9 +703,9 @@ namespace _Old.Gameplay.Unit.Player
                     break;
             }
 
-            inputMapInitialized = true;
+            _inputMapInitialized = true;
 
-            if (debugEnabled)
+            if (_debugEnabled)
             {
                 Debug.Log(
                     $"[PlayerCore] Input Map Changed : {CurrentInputMap}"
@@ -716,7 +721,7 @@ namespace _Old.Gameplay.Unit.Player
 
         private void EnableGameplayMap()
         {
-            if (moveAction == null)
+            if (_moveAction == null)
             {
                 Debug.LogError(
                     $"[{nameof(PlayerCore)}] Gameplay Move Action reference is missing.",
@@ -726,7 +731,7 @@ namespace _Old.Gameplay.Unit.Player
                 return;
             }
 
-            InputActionMap actionMap = moveAction.action.actionMap;
+            InputActionMap actionMap = _moveAction.action.actionMap;
 
             if (actionMap == null)
             {
@@ -740,7 +745,7 @@ namespace _Old.Gameplay.Unit.Player
 
             actionMap.Enable();
 
-            if (debugEnabled)
+            if (_debugEnabled)
             {
                 Debug.Log(
                     $"[PlayerCore] Gameplay Action Map : ENABLED ({actionMap.name})"
@@ -750,17 +755,17 @@ namespace _Old.Gameplay.Unit.Player
 
         private void DisableGameplayMap()
         {
-            if (moveAction == null)
+            if (_moveAction == null)
                 return;
 
-            InputActionMap actionMap = moveAction.action.actionMap;
+            InputActionMap actionMap = _moveAction.action.actionMap;
 
             if (actionMap == null)
                 return;
 
             actionMap.Disable();
 
-            if (debugEnabled)
+            if (_debugEnabled)
             {
                 Debug.Log(
                     $"[PlayerCore] Gameplay Action Map : DISABLED ({actionMap.name})"
@@ -774,7 +779,7 @@ namespace _Old.Gameplay.Unit.Player
 
         private void EnableUIMap()
         {
-            if (uiMoveAction == null)
+            if (_uiMoveAction == null)
             {
                 Debug.LogError(
                     $"[{nameof(PlayerCore)}] UI Move Action reference is missing.",
@@ -784,7 +789,7 @@ namespace _Old.Gameplay.Unit.Player
                 return;
             }
 
-            InputActionMap actionMap = uiMoveAction.action.actionMap;
+            InputActionMap actionMap = _uiMoveAction.action.actionMap;
 
             if (actionMap == null)
             {
@@ -798,7 +803,7 @@ namespace _Old.Gameplay.Unit.Player
 
             actionMap.Enable();
 
-            if (debugEnabled)
+            if (_debugEnabled)
             {
                 Debug.Log(
                     $"[PlayerCore] UI Action Map : ENABLED ({actionMap.name})"
@@ -808,17 +813,17 @@ namespace _Old.Gameplay.Unit.Player
 
         private void DisableUIMap()
         {
-            if (uiMoveAction == null)
+            if (_uiMoveAction == null)
                 return;
 
-            InputActionMap actionMap = uiMoveAction.action.actionMap;
+            InputActionMap actionMap = _uiMoveAction.action.actionMap;
 
             if (actionMap == null)
                 return;
 
             actionMap.Disable();
 
-            if (debugEnabled)
+            if (_debugEnabled)
             {
                 Debug.Log(
                     $"[PlayerCore] UI Action Map : DISABLED ({actionMap.name})"

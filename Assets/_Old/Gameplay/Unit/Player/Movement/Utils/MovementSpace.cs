@@ -1,6 +1,7 @@
 using System;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace _Old.Gameplay.Unit.Player.Movement.Utils
 {
@@ -22,80 +23,87 @@ namespace _Old.Gameplay.Unit.Player.Movement.Utils
             public Vector3 WorldEnd;
         }
 
+        [FormerlySerializedAs("useDepthMin")]
         [Header("Depth Limits")]
-        [SerializeField] private bool useDepthMin = true;
-        [SerializeField] private bool useDepthMax = true;
-        [SerializeField] private float minDepth = -3.5f;
-        [SerializeField] private float maxDepth = 3.5f;
+        [SerializeField] private bool _useDepthMin = true;
+        [FormerlySerializedAs("useDepthMax")] [SerializeField] private bool _useDepthMax = true;
+        [FormerlySerializedAs("minDepth")] [SerializeField] private float _minDepth = -3.5f;
+        [FormerlySerializedAs("maxDepth")] [SerializeField] private float _maxDepth = 3.5f;
 
+        [FormerlySerializedAs("useSideLeft")]
         [Header("Side Limits")]
-        [SerializeField] private bool useSideLeft;
-        [SerializeField] private bool useSideRight;
-        [SerializeField] private float minSide = -5f;
-        [SerializeField] private float maxSide = 5f;
+        [SerializeField] private bool _useSideLeft;
+        [FormerlySerializedAs("useSideRight")] [SerializeField] private bool _useSideRight;
+        [FormerlySerializedAs("minSide")] [SerializeField] private float _minSide = -5f;
+        [FormerlySerializedAs("maxSide")] [SerializeField] private float _maxSide = 5f;
 
+        [FormerlySerializedAs("depthMinConnection")]
         [Header("Connected Movement Spaces")]
-        [SerializeField] private MovementSpaceConnection depthMinConnection;
-        [SerializeField] private MovementSpaceConnection depthMaxConnection;
-        [SerializeField] private MovementSpaceConnection sideLeftConnection;
-        [SerializeField] private MovementSpaceConnection sideRightConnection;
+        [SerializeField] private MovementSpaceConnection _depthMinConnection;
+        [FormerlySerializedAs("depthMaxConnection")] [SerializeField] private MovementSpaceConnection _depthMaxConnection;
+        [FormerlySerializedAs("sideLeftConnection")] [SerializeField] private MovementSpaceConnection _sideLeftConnection;
+        [FormerlySerializedAs("sideRightConnection")] [SerializeField] private MovementSpaceConnection _sideRightConnection;
 
+        [FormerlySerializedAs("showVisualBox")]
         [Header("Visual Box")]
-        [SerializeField] private bool showVisualBox = true;
-        [SerializeField] private Vector3 visualBoxSize = new(10f, 2f, 7f);
-        [SerializeField] private Vector3 visualBoxOffset = new(0f, 1f, 0f);
-        [SerializeField] private bool showBoxWire = true;
-        [SerializeField] private bool showBoxSolid;
+        [SerializeField] private bool _showVisualBox = true;
+        [FormerlySerializedAs("visualBoxSize")] [SerializeField] private Vector3 _visualBoxSize = new(10f, 2f, 7f);
+        [FormerlySerializedAs("visualBoxOffset")] [SerializeField] private Vector3 _visualBoxOffset = new(0f, 1f, 0f);
+        [FormerlySerializedAs("showBoxWire")] [SerializeField] private bool _showBoxWire = true;
+        [FormerlySerializedAs("showBoxSolid")] [SerializeField] private bool _showBoxSolid;
 
+        [FormerlySerializedAs("limitColor")]
         [Header("Visual Colors")]
-        [SerializeField] private Color limitColor = Color.red;
-        [SerializeField] private Color passableColor = Color.green;
-        [SerializeField] private Color boxColor = new(1f, 1f, 1f, 0.15f);
+        [SerializeField] private Color _limitColor = Color.red;
+        [FormerlySerializedAs("passableColor")] [SerializeField] private Color _passableColor = Color.green;
+        [FormerlySerializedAs("boxColor")] [SerializeField] private Color _boxColor = new(1f, 1f, 1f, 0.15f);
 
+        [FormerlySerializedAs("showLabels")]
         [Header("Visual")]
 #if UNITY_EDITOR
-        [SerializeField] private bool showLabels = true;
+        [SerializeField] private bool _showLabels = true;
 #endif
 
+        [FormerlySerializedAs("showBlendDebug")]
         [Header("Blend Debug")]
-        [SerializeField] private bool showBlendDebug = true;
-        [SerializeField] private Color blendDebugColor = Color.yellow;
-        [SerializeField, Min(0.001f)] private float blendDebugPointRadius = 0.08f;
+        [SerializeField] private bool _showBlendDebug = true;
+        [FormerlySerializedAs("blendDebugColor")] [SerializeField] private Color _blendDebugColor = Color.yellow;
+        [FormerlySerializedAs("blendDebugPointRadius")] [SerializeField, Min(0.001f)] private float _blendDebugPointRadius = 0.08f;
 
-        public bool UseDepthMin => useDepthMin;
-        public bool UseDepthMax => useDepthMax;
-        public float MinDepth => minDepth;
-        public float MaxDepth => maxDepth;
+        public bool UseDepthMin => _useDepthMin;
+        public bool UseDepthMax => _useDepthMax;
+        public float MinDepth => _minDepth;
+        public float MaxDepth => _maxDepth;
 
-        public bool UseSideLeft => useSideLeft;
-        public bool UseSideRight => useSideRight;
-        public float MinSide => minSide;
-        public float MaxSide => maxSide;
+        public bool UseSideLeft => _useSideLeft;
+        public bool UseSideRight => _useSideRight;
+        public float MinSide => _minSide;
+        public float MaxSide => _maxSide;
 
-        public MovementSpace DepthMinConnection => depthMinConnection?.Target;
-        public MovementSpace DepthMaxConnection => depthMaxConnection?.Target;
-        public MovementSpace SideLeftConnection => sideLeftConnection?.Target;
-        public MovementSpace SideRightConnection => sideRightConnection?.Target;
+        public MovementSpace DepthMinConnection => _depthMinConnection?.Target;
+        public MovementSpace DepthMaxConnection => _depthMaxConnection?.Target;
+        public MovementSpace SideLeftConnection => _sideLeftConnection?.Target;
+        public MovementSpace SideRightConnection => _sideRightConnection?.Target;
 
-        public MovementSpaceConnection DepthMinConnectionSettings => depthMinConnection;
-        public MovementSpaceConnection DepthMaxConnectionSettings => depthMaxConnection;
-        public MovementSpaceConnection SideLeftConnectionSettings => sideLeftConnection;
-        public MovementSpaceConnection SideRightConnectionSettings => sideRightConnection;
+        public MovementSpaceConnection DepthMinConnectionSettings => _depthMinConnection;
+        public MovementSpaceConnection DepthMaxConnectionSettings => _depthMaxConnection;
+        public MovementSpaceConnection SideLeftConnectionSettings => _sideLeftConnection;
+        public MovementSpaceConnection SideRightConnectionSettings => _sideRightConnection;
 
         private void OnValidate()
         {
-            if (minDepth > maxDepth) (minDepth, maxDepth) = (maxDepth, minDepth);
-            if (minSide > maxSide) (minSide, maxSide) = (maxSide, minSide);
+            if (_minDepth > _maxDepth) (_minDepth, _maxDepth) = (_maxDepth, _minDepth);
+            if (_minSide > _maxSide) (_minSide, _maxSide) = (_maxSide, _minSide);
 
-            visualBoxSize.x = Mathf.Max(0.01f, visualBoxSize.x);
-            visualBoxSize.y = Mathf.Max(0.01f, visualBoxSize.y);
-            visualBoxSize.z = Mathf.Max(0.01f, visualBoxSize.z);
-            blendDebugPointRadius = Mathf.Max(0.001f, blendDebugPointRadius);
+            _visualBoxSize.x = Mathf.Max(0.01f, _visualBoxSize.x);
+            _visualBoxSize.y = Mathf.Max(0.01f, _visualBoxSize.y);
+            _visualBoxSize.z = Mathf.Max(0.01f, _visualBoxSize.z);
+            _blendDebugPointRadius = Mathf.Max(0.001f, _blendDebugPointRadius);
 
-            depthMinConnection?.Validate();
-            depthMaxConnection?.Validate();
-            sideLeftConnection?.Validate();
-            sideRightConnection?.Validate();
+            _depthMinConnection?.Validate();
+            _depthMaxConnection?.Validate();
+            _sideLeftConnection?.Validate();
+            _sideRightConnection?.Validate();
         }
 
         // =========================================================
@@ -180,16 +188,16 @@ namespace _Old.Gameplay.Unit.Player.Movement.Utils
         {
             result = default;
 
-            if (!useDepthMin && depthMinConnection?.Target != null && TryGetBlend(Boundary.DepthMin, worldPosition, out result))
+            if (!_useDepthMin && _depthMinConnection?.Target != null && TryGetBlend(Boundary.DepthMin, worldPosition, out result))
                 return true;
 
-            if (!useDepthMax && depthMaxConnection?.Target != null && TryGetBlend(Boundary.DepthMax, worldPosition, out result))
+            if (!_useDepthMax && _depthMaxConnection?.Target != null && TryGetBlend(Boundary.DepthMax, worldPosition, out result))
                 return true;
 
-            if (!useSideLeft && sideLeftConnection?.Target != null && TryGetBlend(Boundary.SideLeft, worldPosition, out result))
+            if (!_useSideLeft && _sideLeftConnection?.Target != null && TryGetBlend(Boundary.SideLeft, worldPosition, out result))
                 return true;
 
-            if (!useSideRight && sideRightConnection?.Target != null && TryGetBlend(Boundary.SideRight, worldPosition, out result))
+            if (!_useSideRight && _sideRightConnection?.Target != null && TryGetBlend(Boundary.SideRight, worldPosition, out result))
                 return true;
 
             return false;
@@ -209,10 +217,10 @@ namespace _Old.Gameplay.Unit.Player.Movement.Utils
         {
             return boundary switch
             {
-                Boundary.DepthMin => depthMinConnection,
-                Boundary.DepthMax => depthMaxConnection,
-                Boundary.SideLeft => sideLeftConnection,
-                Boundary.SideRight => sideRightConnection,
+                Boundary.DepthMin => _depthMinConnection,
+                Boundary.DepthMax => _depthMaxConnection,
+                Boundary.SideLeft => _sideLeftConnection,
+                Boundary.SideRight => _sideRightConnection,
                 _ => null
             };
         }
@@ -221,8 +229,8 @@ namespace _Old.Gameplay.Unit.Player.Movement.Utils
         {
             return boundary switch
             {
-                Boundary.DepthMin or Boundary.DepthMax => Mathf.Abs(maxDepth - minDepth),
-                Boundary.SideLeft or Boundary.SideRight => Mathf.Abs(maxSide - minSide),
+                Boundary.DepthMin or Boundary.DepthMax => Mathf.Abs(_maxDepth - _minDepth),
+                Boundary.SideLeft or Boundary.SideRight => Mathf.Abs(_maxSide - _minSide),
                 _ => 0f
             };
         }
@@ -231,10 +239,10 @@ namespace _Old.Gameplay.Unit.Player.Movement.Utils
         {
             return boundary switch
             {
-                Boundary.DepthMin => localPosition.z - minDepth,
-                Boundary.DepthMax => maxDepth - localPosition.z,
-                Boundary.SideLeft => localPosition.x - minSide,
-                Boundary.SideRight => maxSide - localPosition.x,
+                Boundary.DepthMin => localPosition.z - _minDepth,
+                Boundary.DepthMax => _maxDepth - localPosition.z,
+                Boundary.SideLeft => localPosition.x - _minSide,
+                Boundary.SideRight => _maxSide - localPosition.x,
                 _ => 0f
             };
         }
@@ -243,10 +251,10 @@ namespace _Old.Gameplay.Unit.Player.Movement.Utils
         {
             return boundary switch
             {
-                Boundary.DepthMin => localPosition.z < minDepth,
-                Boundary.DepthMax => localPosition.z > maxDepth,
-                Boundary.SideLeft => localPosition.x < minSide,
-                Boundary.SideRight => localPosition.x > maxSide,
+                Boundary.DepthMin => localPosition.z < _minDepth,
+                Boundary.DepthMax => localPosition.z > _maxDepth,
+                Boundary.SideLeft => localPosition.x < _minSide,
+                Boundary.SideRight => localPosition.x > _maxSide,
                 _ => false
             };
         }
@@ -257,10 +265,10 @@ namespace _Old.Gameplay.Unit.Player.Movement.Utils
 
             return boundary switch
             {
-                Boundary.DepthMin => local.z - minDepth,
-                Boundary.DepthMax => maxDepth - local.z,
-                Boundary.SideLeft => local.x - minSide,
-                Boundary.SideRight => maxSide - local.x,
+                Boundary.DepthMin => local.z - _minDepth,
+                Boundary.DepthMax => _maxDepth - local.z,
+                Boundary.SideLeft => local.x - _minSide,
+                Boundary.SideRight => _maxSide - local.x,
                 _ => 0f
             };
         }
@@ -269,10 +277,10 @@ namespace _Old.Gameplay.Unit.Player.Movement.Utils
         {
             return boundary switch
             {
-                Boundary.DepthMin => minDepth,
-                Boundary.DepthMax => maxDepth,
-                Boundary.SideLeft => minSide,
-                Boundary.SideRight => maxSide,
+                Boundary.DepthMin => _minDepth,
+                Boundary.DepthMax => _maxDepth,
+                Boundary.SideLeft => _minSide,
+                Boundary.SideRight => _maxSide,
                 _ => 0f
             };
         }
@@ -285,10 +293,10 @@ namespace _Old.Gameplay.Unit.Player.Movement.Utils
 
         private void OnDrawGizmos()
         {
-            if (showVisualBox)
+            if (_showVisualBox)
                 DrawVisualBox();
 
-            if (showBlendDebug)
+            if (_showBlendDebug)
                 DrawAllBlendDebug();
         }
 
@@ -298,16 +306,16 @@ namespace _Old.Gameplay.Unit.Player.Movement.Utils
 
             Gizmos.matrix = transform.localToWorldMatrix;
 
-            if (showBoxSolid)
+            if (_showBoxSolid)
             {
-                Gizmos.color = boxColor;
-                Gizmos.DrawCube(visualBoxOffset, visualBoxSize);
+                Gizmos.color = _boxColor;
+                Gizmos.DrawCube(_visualBoxOffset, _visualBoxSize);
             }
 
-            if (showBoxWire)
+            if (_showBoxWire)
             {
-                Gizmos.color = boxColor;
-                Gizmos.DrawWireCube(visualBoxOffset, visualBoxSize);
+                Gizmos.color = _boxColor;
+                Gizmos.DrawWireCube(_visualBoxOffset, _visualBoxSize);
             }
 
             Gizmos.matrix = previousMatrix;
@@ -318,41 +326,41 @@ namespace _Old.Gameplay.Unit.Player.Movement.Utils
 
         private void DrawDepthLimits()
         {
-            float halfWidth = visualBoxSize.x * 0.5f;
-            float halfHeight = visualBoxSize.y * 0.5f;
+            float halfWidth = _visualBoxSize.x * 0.5f;
+            float halfHeight = _visualBoxSize.y * 0.5f;
 
-            Vector3 minCenter = new(visualBoxOffset.x, visualBoxOffset.y, minDepth);
-            Vector3 maxCenter = new(visualBoxOffset.x, visualBoxOffset.y, maxDepth);
+            Vector3 minCenter = new(_visualBoxOffset.x, _visualBoxOffset.y, _minDepth);
+            Vector3 maxCenter = new(_visualBoxOffset.x, _visualBoxOffset.y, _maxDepth);
 
-            DrawLimitPlane(minCenter, halfWidth, halfHeight, useDepthMin ? limitColor : passableColor, false);
-            DrawLimitPlane(maxCenter, halfWidth, halfHeight, useDepthMax ? limitColor : passableColor, false);
+            DrawLimitPlane(minCenter, halfWidth, halfHeight, _useDepthMin ? _limitColor : _passableColor, false);
+            DrawLimitPlane(maxCenter, halfWidth, halfHeight, _useDepthMax ? _limitColor : _passableColor, false);
 
 #if UNITY_EDITOR
-            if (!showLabels)
+            if (!_showLabels)
                 return;
 
-            Handles.Label(transform.TransformPoint(minCenter), useDepthMin ? $"Depth Min : {minDepth:F2} [LIMIT]" : $"Depth Min : {minDepth:F2} [PASSABLE]");
-            Handles.Label(transform.TransformPoint(maxCenter), useDepthMax ? $"Depth Max : {maxDepth:F2} [LIMIT]" : $"Depth Max : {maxDepth:F2} [PASSABLE]");
+            Handles.Label(transform.TransformPoint(minCenter), _useDepthMin ? $"Depth Min : {_minDepth:F2} [LIMIT]" : $"Depth Min : {_minDepth:F2} [PASSABLE]");
+            Handles.Label(transform.TransformPoint(maxCenter), _useDepthMax ? $"Depth Max : {_maxDepth:F2} [LIMIT]" : $"Depth Max : {_maxDepth:F2} [PASSABLE]");
 #endif
         }
 
         private void DrawSideLimits()
         {
-            float halfDepth = visualBoxSize.z * 0.5f;
-            float halfHeight = visualBoxSize.y * 0.5f;
+            float halfDepth = _visualBoxSize.z * 0.5f;
+            float halfHeight = _visualBoxSize.y * 0.5f;
 
-            Vector3 leftCenter = new(minSide, visualBoxOffset.y, visualBoxOffset.z);
-            Vector3 rightCenter = new(maxSide, visualBoxOffset.y, visualBoxOffset.z);
+            Vector3 leftCenter = new(_minSide, _visualBoxOffset.y, _visualBoxOffset.z);
+            Vector3 rightCenter = new(_maxSide, _visualBoxOffset.y, _visualBoxOffset.z);
 
-            DrawLimitPlane(leftCenter, halfDepth, halfHeight, useSideLeft ? limitColor : passableColor, true);
-            DrawLimitPlane(rightCenter, halfDepth, halfHeight, useSideRight ? limitColor : passableColor, true);
+            DrawLimitPlane(leftCenter, halfDepth, halfHeight, _useSideLeft ? _limitColor : _passableColor, true);
+            DrawLimitPlane(rightCenter, halfDepth, halfHeight, _useSideRight ? _limitColor : _passableColor, true);
 
 #if UNITY_EDITOR
-            if (!showLabels)
+            if (!_showLabels)
                 return;
 
-            Handles.Label(transform.TransformPoint(leftCenter), useSideLeft ? $"Side Left : {minSide:F2} [LIMIT]" : $"Side Left : {minSide:F2} [PASSABLE]");
-            Handles.Label(transform.TransformPoint(rightCenter), useSideRight ? $"Side Right : {maxSide:F2} [LIMIT]" : $"Side Right : {maxSide:F2} [PASSABLE]");
+            Handles.Label(transform.TransformPoint(leftCenter), _useSideLeft ? $"Side Left : {_minSide:F2} [LIMIT]" : $"Side Left : {_minSide:F2} [PASSABLE]");
+            Handles.Label(transform.TransformPoint(rightCenter), _useSideRight ? $"Side Right : {_maxSide:F2} [LIMIT]" : $"Side Right : {_maxSide:F2} [PASSABLE]");
 #endif
         }
 
@@ -400,22 +408,22 @@ namespace _Old.Gameplay.Unit.Player.Movement.Utils
             Vector3 targetBoundaryPoint = target.GetBoundaryWorldPoint(connection.TargetEntryBoundary);
             Vector3 blendEnd = targetBoundaryPoint + target.GetInsideDirection(connection.TargetEntryBoundary) * targetBlendDistance;
 
-            Gizmos.color = blendDebugColor;
+            Gizmos.color = _blendDebugColor;
             Gizmos.DrawLine(blendStart, blendEnd);
-            Gizmos.DrawSphere(blendStart, blendDebugPointRadius);
-            Gizmos.DrawSphere(blendEnd, blendDebugPointRadius);
+            Gizmos.DrawSphere(blendStart, _blendDebugPointRadius);
+            Gizmos.DrawSphere(blendEnd, _blendDebugPointRadius);
         }
 
         private Vector3 GetBoundaryWorldPoint(Boundary boundary)
         {
-            Vector3 localPoint = visualBoxOffset;
+            Vector3 localPoint = _visualBoxOffset;
 
             switch (boundary)
             {
-                case Boundary.DepthMin: localPoint.z = minDepth; break;
-                case Boundary.DepthMax: localPoint.z = maxDepth; break;
-                case Boundary.SideLeft: localPoint.x = minSide; break;
-                case Boundary.SideRight: localPoint.x = maxSide; break;
+                case Boundary.DepthMin: localPoint.z = _minDepth; break;
+                case Boundary.DepthMax: localPoint.z = _maxDepth; break;
+                case Boundary.SideLeft: localPoint.x = _minSide; break;
+                case Boundary.SideRight: localPoint.x = _maxSide; break;
             }
 
             return transform.TransformPoint(localPoint);
@@ -437,29 +445,31 @@ namespace _Old.Gameplay.Unit.Player.Movement.Utils
     [Serializable]
     public class MovementSpaceConnection
     {
-        [SerializeField] private MovementSpace target;
+        [FormerlySerializedAs("target")] [SerializeField] private MovementSpace _target;
 
+        [FormerlySerializedAs("blendEnabled")]
         [Header("Blend")]
-        [SerializeField] private bool blendEnabled = true;
-        [SerializeField, Range(-1f, 0f)] private float blendNormalizedFromSource = -0.25f;
-        [SerializeField, Range(0f, 1f)] private float blendNormalizedIntoTarget = 0.25f;
-        [SerializeField] private AnimationCurve blendCurve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
+        [SerializeField] private bool _blendEnabled = true;
+        [FormerlySerializedAs("blendNormalizedFromSource")] [SerializeField, Range(-1f, 0f)] private float _blendNormalizedFromSource = -0.25f;
+        [FormerlySerializedAs("blendNormalizedIntoTarget")] [SerializeField, Range(0f, 1f)] private float _blendNormalizedIntoTarget = 0.25f;
+        [FormerlySerializedAs("blendCurve")] [SerializeField] private AnimationCurve _blendCurve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
 
+        [FormerlySerializedAs("targetEntryBoundary")]
         [Header("Target Entry")]
-        [SerializeField] private MovementSpace.Boundary targetEntryBoundary = MovementSpace.Boundary.DepthMin;
+        [SerializeField] private MovementSpace.Boundary _targetEntryBoundary = MovementSpace.Boundary.DepthMin;
 
-        public MovementSpace Target => target;
-        public bool BlendEnabled => blendEnabled;
-        public float BlendNormalizedFromSource => blendNormalizedFromSource;
-        public float BlendNormalizedIntoTarget => blendNormalizedIntoTarget;
-        public AnimationCurve BlendCurve => blendCurve;
-        public MovementSpace.Boundary TargetEntryBoundary => targetEntryBoundary;
+        public MovementSpace Target => _target;
+        public bool BlendEnabled => _blendEnabled;
+        public float BlendNormalizedFromSource => _blendNormalizedFromSource;
+        public float BlendNormalizedIntoTarget => _blendNormalizedIntoTarget;
+        public AnimationCurve BlendCurve => _blendCurve;
+        public MovementSpace.Boundary TargetEntryBoundary => _targetEntryBoundary;
 
         public void Validate()
         {
-            blendNormalizedFromSource = Mathf.Clamp(blendNormalizedFromSource, -1f, 0f);
-            blendNormalizedIntoTarget = Mathf.Clamp01(blendNormalizedIntoTarget);
-            blendCurve ??= AnimationCurve.Linear(0f, 0f, 1f, 1f);
+            _blendNormalizedFromSource = Mathf.Clamp(_blendNormalizedFromSource, -1f, 0f);
+            _blendNormalizedIntoTarget = Mathf.Clamp01(_blendNormalizedIntoTarget);
+            _blendCurve ??= AnimationCurve.Linear(0f, 0f, 1f, 1f);
         }
     }
 }

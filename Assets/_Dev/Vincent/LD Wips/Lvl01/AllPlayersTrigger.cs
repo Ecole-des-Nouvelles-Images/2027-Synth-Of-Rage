@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using _Old.Gameplay;
 using SynthOfRage.Scripts.Gameplay.Unit.Movement;
-using SynthOfRage.Scripts.Gameplay.Unit.Player;
 using SynthOfRage.Scripts.Utilities.Render;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.Serialization;
 using Avatar = SynthOfRage.Scripts.Gameplay.Unit.Player.Avatar;
 
 namespace _Dev.Vincent.LD_Wips.Lvl01
@@ -34,80 +34,100 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             FirstPlayerEnters
         }
 
+        [FormerlySerializedAs("playerManager")]
         [Header("References")]
-        [SerializeField] private PlayerManager playerManager;
-        [SerializeField] private Collider triggerVolume;
+        [SerializeField] private PlayerManager _playerManager;
+        [FormerlySerializedAs("triggerVolume")] [SerializeField] private Collider _triggerVolume;
 
+        [FormerlySerializedAs("detectionMode")]
         [Header("Detection")]
         [Tooltip("All Players Inside : attend tous les Avatars actifs. First Player Enters : déclenche dès qu'un Avatar actif entre.")]
-        [SerializeField] private DetectionMode detectionMode = DetectionMode.AllPlayersInside;
+        [SerializeField] private DetectionMode _detectionMode = DetectionMode.AllPlayersInside;
 
+        [FormerlySerializedAs("detectionPointOverride")]
         [Tooltip("Optionnel : offset local appliqué à la position racine de chaque Avatar pour le test d'appartenance.")]
-        [SerializeField] private Transform detectionPointOverride;
+        [SerializeField] private Transform _detectionPointOverride;
 
+        [FormerlySerializedAs("refreshInterval")]
         [Min(0f)]
-        [SerializeField] private float refreshInterval = 0.05f;
+        [SerializeField] private float _refreshInterval = 0.05f;
 
+        [FormerlySerializedAs("boundsTolerance")]
         [Min(0f)]
-        [SerializeField] private float boundsTolerance = 0.02f;
+        [SerializeField] private float _boundsTolerance = 0.02f;
 
+        [FormerlySerializedAs("activationDelay")]
         [Header("Activation Delay")]
         [Tooltip("Délai entre la condition remplie et le déclenchement. Annulé si la condition n'est plus remplie. 0 = immédiat.")]
         [Min(0f)]
-        [SerializeField] private float activationDelay = 1f;
+        [SerializeField] private float _activationDelay = 1f;
 
+        [FormerlySerializedAs("delayIgnoresTimeScale")]
         [Tooltip("Si coché, le délai ignore Time.timeScale.")]
-        [SerializeField] private bool delayIgnoresTimeScale;
+        [SerializeField] private bool _delayIgnoresTimeScale;
 
+        [FormerlySerializedAs("movementSpaces")]
         [Header("Movement Spaces")]
         [Tooltip("Liste des Movement Spaces sélectionnables depuis les Animation Events. L'index 0 correspond au premier élément.")]
-        [SerializeField] private MovementSpace[] movementSpaces;
+        [SerializeField] private MovementSpace[] _movementSpaces;
 
+        [FormerlySerializedAs("carryPlayersWhileInside")]
         [Header("Carry (Ascenseur / Plateforme mouvante)")]
         [Tooltip("Si coché, chaque Avatar présent au début du déplacement est transporté avec la cabine.")]
-        [SerializeField] private bool carryPlayersWhileInside = true;
+        [SerializeField] private bool _carryPlayersWhileInside = true;
 
+        [FormerlySerializedAs("playerCarryTarget")]
         [Tooltip("Transform animé de la cabine. Si vide, le transform de ce GameObject est utilisé.")]
-        [SerializeField] private Transform playerCarryTarget;
+        [SerializeField] private Transform _playerCarryTarget;
 
+        [FormerlySerializedAs("stopCarryingOnExit")]
         [Tooltip("Arrête le transport d'un Avatar quand il sort du trigger.")]
-        [SerializeField] private bool stopCarryingOnExit = true;
+        [SerializeField] private bool _stopCarryingOnExit = true;
 
+        [FormerlySerializedAs("triggerOnce")]
         [Header("Behaviour")]
         [Tooltip("Si coché, le trigger ne peut s'activer qu'une seule fois pendant la session, même si les joueurs sortent puis reviennent ou si le composant est réactivé.")]
-        [SerializeField] private bool triggerOnce;
+        [SerializeField] private bool _triggerOnce;
 
+        [FormerlySerializedAs("repeatWhileAllInside")]
         [Tooltip("Répète l'événement tant que la condition reste remplie. Ignoré si Trigger Once est activé.")]
-        [SerializeField] private bool repeatWhileAllInside;
+        [SerializeField] private bool _repeatWhileAllInside;
 
+        [FormerlySerializedAs("repeatInterval")]
         [Min(0.05f)]
-        [SerializeField] private float repeatInterval = 1f;
+        [SerializeField] private float _repeatInterval = 1f;
 
+        [FormerlySerializedAs("targetAnimator")]
         [Header("Animation (optional)")]
-        [SerializeField] private Animator targetAnimator;
+        [SerializeField] private Animator _targetAnimator;
 
+        [FormerlySerializedAs("animatorTriggerName")]
         [Tooltip("Animator Trigger déclenché après le délai, quand la condition est remplie.")]
-        [SerializeField] private string animatorTriggerName = "AllPlayersInside";
+        [SerializeField] private string _animatorTriggerName = "AllPlayersInside";
 
+        [FormerlySerializedAs("animatorBoolName")]
         [Tooltip("Optionnel : Animator Bool vrai tant que la condition est remplie.")]
-        [SerializeField] private string animatorBoolName = "";
+        [SerializeField] private string _animatorBoolName = "";
 
+        [FormerlySerializedAs("onAllPlayersInside")]
         [Header("Events")]
         [Tooltip("Déclenché après le délai d'activation.")]
-        [SerializeField] private UnityEvent onAllPlayersInside;
+        [SerializeField] private UnityEvent _onAllPlayersInside;
 
+        [FormerlySerializedAs("onNotAllPlayersInside")]
         [Tooltip("Déclenché quand la condition n'est plus remplie.")]
-        [SerializeField] private UnityEvent onNotAllPlayersInside;
+        [SerializeField] private UnityEvent _onNotAllPlayersInside;
 
-        [SerializeField] private UnityEvent<int, int> onOccupancyChanged;
+        [FormerlySerializedAs("onOccupancyChanged")] [SerializeField] private UnityEvent<int, int> _onOccupancyChanged;
 
+        [FormerlySerializedAs("showDebugLogs")]
         [Header("Debug")]
-        [SerializeField] private bool showDebugLogs;
-        [SerializeField] private bool drawGizmos = true;
+        [SerializeField] private bool _showDebugLogs;
+        [FormerlySerializedAs("drawGizmos")] [SerializeField] private bool _drawGizmos = true;
 
-        [SerializeField] private Color gizmoWaitingColor = new(0.1f, 0.9f, 1f, 0.9f);
-        [SerializeField] private Color gizmoPendingColor = new(1f, 0.85f, 0.2f, 0.9f);
-        [SerializeField] private Color gizmoReadyColor = new(0.2f, 1f, 0.25f, 0.9f);
+        [FormerlySerializedAs("gizmoWaitingColor")] [SerializeField] private Color _gizmoWaitingColor = new(0.1f, 0.9f, 1f, 0.9f);
+        [FormerlySerializedAs("gizmoPendingColor")] [SerializeField] private Color _gizmoPendingColor = new(1f, 0.85f, 0.2f, 0.9f);
+        [FormerlySerializedAs("gizmoReadyColor")] [SerializeField] private Color _gizmoReadyColor = new(0.2f, 1f, 0.25f, 0.9f);
 
         [SerializeField] private VolumeWeightInterpolator _volumeInterpolator;
 
@@ -164,30 +184,30 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
 
         private void Awake()
         {
-            if (triggerVolume == null)
-                triggerVolume = GetComponent<Collider>();
+            if (_triggerVolume == null)
+                _triggerVolume = GetComponent<Collider>();
 
-            if (triggerVolume != null && !triggerVolume.isTrigger)
+            if (_triggerVolume != null && !_triggerVolume.isTrigger)
             {
                 Debug.LogWarning(
-                    $"[{nameof(AllPlayersTrigger)}] {name}: enabling Is Trigger on {triggerVolume.name}.",
+                    $"[{nameof(AllPlayersTrigger)}] {name}: enabling Is Trigger on {_triggerVolume.name}.",
                     this);
 
-                triggerVolume.isTrigger = true;
+                _triggerVolume.isTrigger = true;
             }
 
-            if (playerCarryTarget == null)
-                playerCarryTarget = transform;
+            if (_playerCarryTarget == null)
+                _playerCarryTarget = transform;
 
             CacheAnimatorParameters();
         }
 
         private void Reset()
         {
-            triggerVolume = GetComponent<Collider>();
+            _triggerVolume = GetComponent<Collider>();
 
-            if (triggerVolume != null)
-                triggerVolume.isTrigger = true;
+            if (_triggerVolume != null)
+                _triggerVolume.isTrigger = true;
         }
 
         private void OnEnable()
@@ -216,16 +236,16 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
         private void Update()
         {
             // 1) Détection périodique.
-            if (refreshInterval <= 0f || Time.unscaledTime >= _nextRefreshTime)
+            if (_refreshInterval <= 0f || Time.unscaledTime >= _nextRefreshTime)
             {
-                _nextRefreshTime = Time.unscaledTime + refreshInterval;
+                _nextRefreshTime = Time.unscaledTime + _refreshInterval;
                 RefreshOccupancy(false);
             }
 
             // 2) Compte à rebours du délai d'activation.
             if (ActivationPending)
             {
-                _activationTimer -= delayIgnoresTimeScale
+                _activationTimer -= _delayIgnoresTimeScale
                     ? Time.unscaledDeltaTime
                     : Time.deltaTime;
 
@@ -244,11 +264,11 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             if (AllPlayersInside &&
                 _hasActivated &&
                 !ActivationPending &&
-                repeatWhileAllInside &&
-                (!triggerOnce || !_hasTriggeredOnce) &&
+                _repeatWhileAllInside &&
+                (!_triggerOnce || !_hasTriggeredOnce) &&
                 Time.unscaledTime >= _nextRepeatTime)
             {
-                _nextRepeatTime = Time.unscaledTime + repeatInterval;
+                _nextRepeatTime = Time.unscaledTime + _repeatInterval;
                 InvokeReady();
             }
         }
@@ -263,10 +283,10 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
         {
             if (!_transportInProgress ||
                 _carriedPlayers.Count == 0 ||
-                !playerCarryTarget)
+                !_playerCarryTarget)
                 return;
 
-            Vector3 currentCarryPosition = playerCarryTarget.position;
+            Vector3 currentCarryPosition = _playerCarryTarget.position;
 
             if (!_hasPreviousCarryPosition)
             {
@@ -329,26 +349,26 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             _transportInProgress = false;
             _hasPreviousCarryPosition = false;
 
-            if (targetAnimator != null && _hasBool)
-                targetAnimator.SetBool(_boolHash, false);
+            if (_targetAnimator != null && _hasBool)
+                _targetAnimator.SetBool(_boolHash, false);
         }
 
         private void OnDrawGizmos()
         {
-            if (!drawGizmos)
+            if (!_drawGizmos)
                 return;
 
             Collider volume =
-                triggerVolume != null ? triggerVolume : GetComponent<Collider>();
+                _triggerVolume != null ? _triggerVolume : GetComponent<Collider>();
 
             if (volume == null)
                 return;
 
             Gizmos.color = ActivationPending
-                ? gizmoPendingColor
+                ? _gizmoPendingColor
                 : AllPlayersInside
-                    ? gizmoReadyColor
-                    : gizmoWaitingColor;
+                    ? _gizmoReadyColor
+                    : _gizmoWaitingColor;
 
             if (volume is BoxCollider box)
             {
@@ -376,13 +396,13 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
 
         private void OnValidate()
         {
-            if (triggerVolume == null)
-                triggerVolume = GetComponent<Collider>();
+            if (_triggerVolume == null)
+                _triggerVolume = GetComponent<Collider>();
 
-            refreshInterval = Mathf.Max(0f, refreshInterval);
-            boundsTolerance = Mathf.Max(0f, boundsTolerance);
-            activationDelay = Mathf.Max(0f, activationDelay);
-            repeatInterval = Mathf.Max(0.05f, repeatInterval);
+            _refreshInterval = Mathf.Max(0f, _refreshInterval);
+            _boundsTolerance = Mathf.Max(0f, _boundsTolerance);
+            _activationDelay = Mathf.Max(0f, _activationDelay);
+            _repeatInterval = Mathf.Max(0.05f, _repeatInterval);
 
             CacheAnimatorParameters();
         }
@@ -401,9 +421,9 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
         /// </summary>
         private void RefreshOccupancy(bool forceEvents)
         {
-            if (playerManager == null || triggerVolume == null)
+            if (_playerManager == null || _triggerVolume == null)
             {
-                if (showDebugLogs)
+                if (_showDebugLogs)
                 {
                     Debug.LogWarning(
                         $"[{nameof(AllPlayersTrigger)}] {name}: assign PlayerManager and Trigger Collider.",
@@ -426,7 +446,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             _insidePlayers.Clear();
             _uniquePlayers.Clear();
 
-            playerManager.GetActivePlayers(_activePlayers);
+            _playerManager.GetActivePlayers(_activePlayers);
 
             // Déduplication : un Avatar ne doit jamais être compté deux fois.
             for (int i = 0; i < _activePlayers.Count; i++)
@@ -486,12 +506,12 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
 
             if (total != _lastActiveCount || inside != _lastInsideCount)
             {
-                onOccupancyChanged?.Invoke(inside, total);
+                _onOccupancyChanged?.Invoke(inside, total);
 
-                if (showDebugLogs)
+                if (_showDebugLogs)
                 {
                     Debug.Log(
-                        $"[{nameof(AllPlayersTrigger)}] {name}: {inside}/{total} active Avatars inside (mode: {detectionMode}).",
+                        $"[{nameof(AllPlayersTrigger)}] {name}: {inside}/{total} active Avatars inside (mode: {_detectionMode}).",
                         this);
                 }
 
@@ -509,19 +529,19 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
         /// </summary>
         private bool IsPlayerInsideTrigger(Avatar player)
         {
-            if (player == null || triggerVolume == null)
+            if (player == null || _triggerVolume == null)
                 return false;
 
             // Mode personnalisé : test d'un point précis de l'Avatar.
-            if (detectionPointOverride != null)
+            if (_detectionPointOverride != null)
             {
                 Vector3 point = player.transform.TransformPoint(
-                    detectionPointOverride.localPosition);
+                    _detectionPointOverride.localPosition);
 
-                Vector3 closest = triggerVolume.ClosestPoint(point);
+                Vector3 closest = _triggerVolume.ClosestPoint(point);
 
                 return (closest - point).sqrMagnitude <=
-                       boundsTolerance * boundsTolerance;
+                       _boundsTolerance * _boundsTolerance;
             }
 
             Collider[] playerColliders =
@@ -536,21 +556,21 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
                 if (playerCollider == null ||
                     !playerCollider.enabled ||
                     !playerCollider.gameObject.activeInHierarchy ||
-                    playerCollider == triggerVolume ||
+                    playerCollider == _triggerVolume ||
                     playerCollider.isTrigger)
                     continue;
 
                 hasUsableCollider = true;
 
                 // Premier filtre rapide : les volumes englobants doivent se croiser.
-                if (!triggerVolume.bounds.Intersects(playerCollider.bounds))
+                if (!_triggerVolume.bounds.Intersects(playerCollider.bounds))
                     continue;
 
                 // Test géométrique précis.
                 bool penetrationDetected = Physics.ComputePenetration(
-                    triggerVolume,
-                    triggerVolume.transform.position,
-                    triggerVolume.transform.rotation,
+                    _triggerVolume,
+                    _triggerVolume.transform.position,
+                    _triggerVolume.transform.rotation,
                     playerCollider,
                     playerCollider.transform.position,
                     playerCollider.transform.rotation,
@@ -579,10 +599,10 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
                 for (int p = 0; p < samplePoints.Length; p++)
                 {
                     Vector3 point = samplePoints[p];
-                    Vector3 closest = triggerVolume.ClosestPoint(point);
+                    Vector3 closest = _triggerVolume.ClosestPoint(point);
 
                     if ((closest - point).sqrMagnitude <=
-                        boundsTolerance * boundsTolerance)
+                        _boundsTolerance * _boundsTolerance)
                         return true;
                 }
             }
@@ -591,10 +611,10 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             if (!hasUsableCollider)
             {
                 Vector3 point = player.transform.position;
-                Vector3 closest = triggerVolume.ClosestPoint(point);
+                Vector3 closest = _triggerVolume.ClosestPoint(point);
 
                 return (closest - point).sqrMagnitude <=
-                       boundsTolerance * boundsTolerance;
+                       _boundsTolerance * _boundsTolerance;
             }
 
             return false;
@@ -608,7 +628,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             if (total <= 0 || inside <= 0)
                 return false;
 
-            switch (detectionMode)
+            switch (_detectionMode)
             {
                 case DetectionMode.FirstPlayerEnters:
                     return /* inside >= 1; */ true; // TODO: Expression always true ?
@@ -627,14 +647,14 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             bool changed = AllPlayersInside != ready;
             AllPlayersInside = ready;
 
-            if (targetAnimator != null && _hasBool)
-                targetAnimator.SetBool(_boolHash, ready);
+            if (_targetAnimator != null && _hasBool)
+                _targetAnimator.SetBool(_boolHash, ready);
 
             if (ready)
             {
                 // Une activation unique déjà consommée ne doit jamais repartir,
                 // même après une sortie du trigger ou une réactivation du composant.
-                if (triggerOnce && _hasTriggeredOnce)
+                if (_triggerOnce && _hasTriggeredOnce)
                 {
                     ActivationPending = false;
                     _activationTimer = 0f;
@@ -646,19 +666,19 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
                 if (!changed)
                     return;
 
-                if (activationDelay <= 0f)
+                if (_activationDelay <= 0f)
                 {
                     Activate();
                 }
                 else
                 {
                     ActivationPending = true;
-                    _activationTimer = activationDelay;
+                    _activationTimer = _activationDelay;
 
-                    if (showDebugLogs)
+                    if (_showDebugLogs)
                     {
                         Debug.Log(
-                            $"[{nameof(AllPlayersTrigger)}] {name}: activation dans {activationDelay:F2}s.",
+                            $"[{nameof(AllPlayersTrigger)}] {name}: activation dans {_activationDelay:F2}s.",
                             this);
                     }
                 }
@@ -672,35 +692,35 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             _hasActivated = false;
 
             if (changed || forceEvents)
-                onNotAllPlayersInside?.Invoke();
+                _onNotAllPlayersInside?.Invoke();
         }
 
         private void Activate()
         {
-            if (!AllPlayersInside || (triggerOnce && _hasTriggeredOnce))
+            if (!AllPlayersInside || (_triggerOnce && _hasTriggeredOnce))
                 return;
 
             ActivationPending = false;
             _hasActivated = true;
 
-            if (triggerOnce)
+            if (_triggerOnce)
                 _hasTriggeredOnce = true;
-            _nextRepeatTime = Time.unscaledTime + repeatInterval;
+            _nextRepeatTime = Time.unscaledTime + _repeatInterval;
 
             InvokeReady();
         }
 
         private void InvokeReady()
         {
-            if (targetAnimator != null && _hasTrigger)
-                targetAnimator.SetTrigger(_triggerHash);
+            if (_targetAnimator != null && _hasTrigger)
+                _targetAnimator.SetTrigger(_triggerHash);
 
-            onAllPlayersInside?.Invoke();
+            _onAllPlayersInside?.Invoke();
 
-            if (showDebugLogs)
+            if (_showDebugLogs)
             {
                 Debug.Log(
-                    $"[{nameof(AllPlayersTrigger)}] {name}: condition '{detectionMode}' remplie, animation déclenchée.",
+                    $"[{nameof(AllPlayersTrigger)}] {name}: condition '{_detectionMode}' remplie, animation déclenchée.",
                     this);
             }
         }
@@ -725,7 +745,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
         /// </summary>
         public void SetMovementSpaceForAllPlayers(int movementSpaceIndex)
         {
-            if (playerManager == null)
+            if (_playerManager == null)
             {
                 Debug.LogError(
                     $"[{nameof(AllPlayersTrigger)}] {name}: PlayerManager is missing.",
@@ -733,9 +753,9 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
                 return;
             }
 
-            if (movementSpaces == null ||
+            if (_movementSpaces == null ||
                 movementSpaceIndex < 0 ||
-                movementSpaceIndex >= movementSpaces.Length)
+                movementSpaceIndex >= _movementSpaces.Length)
             {
                 Debug.LogError(
                     $"[{nameof(AllPlayersTrigger)}] {name}: Movement Space index " +
@@ -745,7 +765,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
                 return;
             }
 
-            MovementSpace targetMovementSpace = movementSpaces[movementSpaceIndex];
+            MovementSpace targetMovementSpace = _movementSpaces[movementSpaceIndex];
 
             if (targetMovementSpace == null)
             {
@@ -759,7 +779,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             _activePlayers.Clear();
             _processedPlayers.Clear();
 
-            playerManager.GetActivePlayers(_activePlayers);
+            _playerManager.GetActivePlayers(_activePlayers);
 
             int assignedCount = 0;
 
@@ -783,7 +803,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
                 // Vérification du transfert effectif.
                 if (player.CurrentMovementSpace == targetMovementSpace)
                     assignedCount++;
-                else if (showDebugLogs)
+                else if (_showDebugLogs)
                 {
                     Debug.LogWarning(
                         $"[{nameof(AllPlayersTrigger)}] {player.name}: transfert vers " +
@@ -792,7 +812,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
                 }
             }
 
-            if (showDebugLogs)
+            if (_showDebugLogs)
             {
                 Debug.Log(
                     $"[{nameof(AllPlayersTrigger)}] {name}: Movement Space " +
@@ -812,10 +832,10 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
         /// </summary>
         public void BeginElevatorTransport()
         {
-            if (!carryPlayersWhileInside || _transportInProgress)
+            if (!_carryPlayersWhileInside || _transportInProgress)
                 return;
 
-            if (playerCarryTarget == null)
+            if (_playerCarryTarget == null)
             {
                 Debug.LogError(
                     $"[{nameof(AllPlayersTrigger)}] {name}: impossible de démarrer le transport, Player Carry Target manquant.",
@@ -829,7 +849,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
 
             if (!AllPlayersInside)
             {
-                if (showDebugLogs)
+                if (_showDebugLogs)
                 {
                     Debug.LogWarning(
                         $"[{nameof(AllPlayersTrigger)}] {name}: transport annulé, la condition du Detection Mode n'est plus remplie.",
@@ -840,7 +860,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             }
 
             _transportInProgress = true;
-            _previousCarryPosition = playerCarryTarget.position;
+            _previousCarryPosition = _playerCarryTarget.position;
             _hasPreviousCarryPosition = true;
 
             int attachedCount = 0;
@@ -886,7 +906,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
                 return;
             }
 
-            if (showDebugLogs)
+            if (_showDebugLogs)
             {
                 Debug.Log(
                     $"[{nameof(AllPlayersTrigger)}] {name}: transport démarré avec {attachedCount} Avatar(s).",
@@ -899,7 +919,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
         /// </summary>
         private bool CarryPlayerIfNeeded(Avatar player)
         {
-            if (!carryPlayersWhileInside || player == null)
+            if (!_carryPlayersWhileInside || player == null)
                 return false;
 
             if (_carriedPlayers.Contains(player))
@@ -920,7 +940,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             _carriedPlayers.Add(player);
             _carriedControllers[player] = controller;
 
-            if (showDebugLogs)
+            if (_showDebugLogs)
             {
                 Debug.Log(
                     $"[{nameof(AllPlayersTrigger)}] {player.name} transporté avec la cabine via CharacterController.",
@@ -935,7 +955,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
         /// </summary>
         private void StopCarryingPlayer(Avatar player, bool force = false)
         {
-            if (!force && !stopCarryingOnExit)
+            if (!force && !_stopCarryingOnExit)
                 return;
 
             if (ReferenceEquals(player, null))
@@ -946,7 +966,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
 
             _carriedControllers.Remove(player);
 
-            if (showDebugLogs && player != null)
+            if (_showDebugLogs && player != null)
             {
                 Debug.Log(
                     $"[{nameof(AllPlayersTrigger)}] {player.name} libéré de la cabine.",
@@ -986,7 +1006,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             _transportInProgress = false;
             _hasPreviousCarryPosition = false;
 
-            if (showDebugLogs)
+            if (_showDebugLogs)
             {
                 Debug.Log(
                     $"[{nameof(AllPlayersTrigger)}] {name}: arrivée, tous les Avatars ont été libérés.",
@@ -1001,18 +1021,18 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
         private void CacheAnimatorParameters()
         {
             _hasTrigger =
-                targetAnimator != null &&
-                !string.IsNullOrWhiteSpace(animatorTriggerName);
+                _targetAnimator != null &&
+                !string.IsNullOrWhiteSpace(_animatorTriggerName);
 
             _hasBool =
-                targetAnimator != null &&
-                !string.IsNullOrWhiteSpace(animatorBoolName);
+                _targetAnimator != null &&
+                !string.IsNullOrWhiteSpace(_animatorBoolName);
 
             if (_hasTrigger)
-                _triggerHash = Animator.StringToHash(animatorTriggerName);
+                _triggerHash = Animator.StringToHash(_animatorTriggerName);
 
             if (_hasBool)
-                _boolHash = Animator.StringToHash(animatorBoolName);
+                _boolHash = Animator.StringToHash(_animatorBoolName);
         }
 
         public void InterpolatePpVolumes()

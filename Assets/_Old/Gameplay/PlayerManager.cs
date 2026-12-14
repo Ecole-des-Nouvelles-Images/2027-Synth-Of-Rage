@@ -1,26 +1,27 @@
 using System.Collections.Generic;
-using SynthOfRage.Scripts.Gameplay.Unit.Player;
 using UnityEngine;
+using UnityEngine.Serialization;
 using Avatar = SynthOfRage.Scripts.Gameplay.Unit.Player.Avatar;
 
 namespace _Old.Gameplay
 {
     public class PlayerManager : MonoBehaviour
     {
+        [FormerlySerializedAs("players")]
         [Header("Players")]
         [Tooltip("Liste de tous les Avatars de la scène. Un Avatar désactivé est automatiquement ignoré.")]
-        [SerializeField] private List<Avatar> players = new();
+        [SerializeField] private List<Avatar> _players = new();
 
-        private readonly List<Avatar> activePlayers = new();
+        private readonly List<Avatar> _activePlayers = new();
 
-        public IReadOnlyList<Avatar> Players => players;
+        public IReadOnlyList<Avatar> Players => _players;
 
         public int ActivePlayerCount
         {
             get
             {
                 RefreshActivePlayers();
-                return activePlayers.Count;
+                return _activePlayers.Count;
             }
         }
 
@@ -31,12 +32,12 @@ namespace _Old.Gameplay
         /// </summary>
         public void RefreshActivePlayers()
         {
-            activePlayers.Clear();
+            _activePlayers.Clear();
 
-            if (players == null)
+            if (_players == null)
                 return;
 
-            foreach (Avatar player in players)
+            foreach (Avatar player in _players)
             {
                 if (player == null)
                     continue;
@@ -44,8 +45,8 @@ namespace _Old.Gameplay
                 if (!player.gameObject.activeInHierarchy || !player.enabled)
                     continue;
 
-                if (!activePlayers.Contains(player))
-                    activePlayers.Add(player);
+                if (!_activePlayers.Contains(player))
+                    _activePlayers.Add(player);
             }
         }
 
@@ -60,7 +61,7 @@ namespace _Old.Gameplay
             RefreshActivePlayers();
 
             results.Clear();
-            results.AddRange(activePlayers);
+            results.AddRange(_activePlayers);
         }
 
         /// <summary>
@@ -70,27 +71,27 @@ namespace _Old.Gameplay
         {
             RefreshActivePlayers();
 
-            if (index < 0 || index >= activePlayers.Count)
+            if (index < 0 || index >= _activePlayers.Count)
                 return null;
 
-            return activePlayers[index];
+            return _activePlayers[index];
         }
 
 #if UNITY_EDITOR
         private void OnValidate()
         {
-            if (players == null)
-                players = new List<Avatar>();
+            if (_players == null)
+                _players = new List<Avatar>();
 
             // Remove null references and duplicate entries.
             HashSet<Avatar> uniquePlayers = new();
 
-            for (int i = players.Count - 1; i >= 0; i--)
+            for (int i = _players.Count - 1; i >= 0; i--)
             {
-                Avatar player = players[i];
+                Avatar player = _players[i];
 
                 if (player == null || !uniquePlayers.Add(player))
-                    players.RemoveAt(i);
+                    _players.RemoveAt(i);
             }
         }
 #endif

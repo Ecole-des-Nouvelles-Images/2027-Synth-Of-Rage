@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 {
@@ -9,35 +10,40 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
     [RequireComponent(typeof(Camera))]
     public class VPerspectiveMatrixController : MonoBehaviour
     {
+        [FormerlySerializedAs("enableCustomProjection")]
         [Header("Projection")]
-        [SerializeField] private bool enableCustomProjection = true;
+        [SerializeField] private bool _enableCustomProjection = true;
 
+        [FormerlySerializedAs("depthCompression")]
         [Tooltip("Positive = Perspective compression. Negative = Optical zoom. 0 = Standard perspective.")]
         [SerializeField, Range(-50f, 50f)]
-        private float depthCompression;
+        private float _depthCompression;
 
+        [FormerlySerializedAs("zoomSensitivity")]
         [Header("Zoom")]
         [Tooltip("Zoom sensitivity for negative compression values.")]
         [SerializeField, Min(0f)]
-        private float zoomSensitivity = 0.05f;
+        private float _zoomSensitivity = 0.05f;
 
+        [FormerlySerializedAs("horizontalScale")]
         [Header("Projection Scale")]
         [SerializeField, Range(0.5f, 1.5f)]
-        private float horizontalScale = 1f;
+        private float _horizontalScale = 1f;
 
-        [SerializeField, Range(0.5f, 1.5f)]
-        private float verticalScale = 1f;
+        [FormerlySerializedAs("verticalScale")] [SerializeField, Range(0.5f, 1.5f)]
+        private float _verticalScale = 1f;
 
+        [FormerlySerializedAs("showDebug")]
         [Header("Debug")]
-        [SerializeField] private bool showDebug;
+        [SerializeField] private bool _showDebug;
 
-        private Camera targetCamera;
+        private Camera _targetCamera;
 
-        public float DepthCompression => depthCompression;
+        public float DepthCompression => _depthCompression;
 
         private void OnEnable()
         {
-            targetCamera = GetComponent<Camera>();
+            _targetCamera = GetComponent<Camera>();
             ApplyProjection();
         }
 
@@ -48,8 +54,8 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
         private void OnValidate()
         {
-            depthCompression = Mathf.Clamp(depthCompression, -50f, 50f);
-            zoomSensitivity = Mathf.Max(0f, zoomSensitivity);
+            _depthCompression = Mathf.Clamp(_depthCompression, -50f, 50f);
+            _zoomSensitivity = Mathf.Max(0f, _zoomSensitivity);
 
             if (isActiveAndEnabled)
                 ApplyProjection();
@@ -57,38 +63,38 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
         private void LateUpdate()
         {
-            if (targetCamera == null)
-                targetCamera = GetComponent<Camera>();
+            if (_targetCamera == null)
+                _targetCamera = GetComponent<Camera>();
 
             ApplyProjection();
         }
 
         private void ApplyProjection()
         {
-            if (targetCamera == null)
+            if (_targetCamera == null)
                 return;
 
-            if (!enableCustomProjection)
+            if (!_enableCustomProjection)
             {
                 RestoreProjection();
                 return;
             }
 
-            if (targetCamera.orthographic)
+            if (_targetCamera.orthographic)
                 return;
 
-            float near = targetCamera.nearClipPlane;
-            float far = targetCamera.farClipPlane;
+            float near = _targetCamera.nearClipPlane;
+            float far = _targetCamera.farClipPlane;
 
             if (near <= 0f || far <= near)
                 return;
 
-            float compression = depthCompression;
+            float compression = _depthCompression;
 
             // Base perspective projection.
             Matrix4x4 projection = Matrix4x4.Perspective(
-                targetCamera.fieldOfView,
-                targetCamera.aspect,
+                _targetCamera.fieldOfView,
+                _targetCamera.aspect,
                 near,
                 far
             );
@@ -115,26 +121,26 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
             // Standard perspective with optical zoom.
             else if (compression < 0f)
             {
-                float zoom = 1f + Mathf.Abs(compression) * zoomSensitivity;
+                float zoom = 1f + Mathf.Abs(compression) * _zoomSensitivity;
 
                 projection.m00 *= zoom;
                 projection.m11 *= zoom;
             }
 
             // Independent horizontal / vertical scaling.
-            projection.m00 *= horizontalScale;
-            projection.m11 *= verticalScale;
+            projection.m00 *= _horizontalScale;
+            projection.m11 *= _verticalScale;
 
-            targetCamera.projectionMatrix = projection;
+            _targetCamera.projectionMatrix = projection;
 
-            if (showDebug)
+            if (_showDebug)
             {
                 Debug.Log(
                     $"Custom Projection Applied | " +
                     $"Compression: {compression:F2} | " +
-                    $"Zoom: {(compression < 0f ? 1f + Mathf.Abs(compression) * zoomSensitivity : 1f):F2} | " +
-                    $"FOV: {targetCamera.fieldOfView:F2} | " +
-                    $"Aspect: {targetCamera.aspect:F2}",
+                    $"Zoom: {(compression < 0f ? 1f + Mathf.Abs(compression) * _zoomSensitivity : 1f):F2} | " +
+                    $"FOV: {_targetCamera.fieldOfView:F2} | " +
+                    $"Aspect: {_targetCamera.aspect:F2}",
                     this
                 );
             }
@@ -142,11 +148,11 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
         public void RestoreProjection()
         {
-            if (targetCamera == null)
-                targetCamera = GetComponent<Camera>();
+            if (_targetCamera == null)
+                _targetCamera = GetComponent<Camera>();
 
-            if (targetCamera != null)
-                targetCamera.ResetProjectionMatrix();
+            if (_targetCamera != null)
+                _targetCamera.ResetProjectionMatrix();
         }
     }
 }

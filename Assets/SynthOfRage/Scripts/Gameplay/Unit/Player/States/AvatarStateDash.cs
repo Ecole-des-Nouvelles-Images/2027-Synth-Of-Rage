@@ -17,14 +17,14 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
     {
         private static readonly int _animatorActiveState = Animator.StringToHash("Dash");
         
-        private readonly Avatar avatar;
-        private readonly CharacterController controller;
-        private readonly SpriteRenderer spriteRenderer;
+        private readonly Avatar _avatar;
+        private readonly CharacterController _controller;
+        private readonly SpriteRenderer _spriteRenderer;
 
-        private Vector3 dashDirection;
-        private float previousProgress;
-        private float nextDashAvailableTime;
-        private bool dashStarted;
+        private Vector3 _dashDirection;
+        private float _previousProgress;
+        private float _nextDashAvailableTime;
+        private bool _dashStarted;
 
         public AvatarStateDash(
             FSM context,
@@ -32,9 +32,9 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
             CharacterController controller,
             SpriteRenderer spriteRenderer) : base(context)
         {
-            this.avatar = avatar;
-            this.controller = controller;
-            this.spriteRenderer = spriteRenderer;
+            this._avatar = avatar;
+            this._controller = controller;
+            this._spriteRenderer = spriteRenderer;
         }
 
         /// <summary>
@@ -43,63 +43,63 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
         /// </summary>
         public bool CanStartDash()
         {
-            return avatar != null
-                   && controller != null
-                   && controller.enabled
-                   && Time.time >= nextDashAvailableTime;
+            return _avatar != null
+                   && _controller != null
+                   && _controller.enabled
+                   && Time.time >= _nextDashAvailableTime;
         }
 
         public override void EnterState()
         {
             if (!CanStartDash())
             {
-                dashStarted = false;
+                _dashStarted = false;
                 return;
             }
 
             DashStateSO data = StateData as DashStateSO;
             if (data == null)
             {
-                dashStarted = false;
+                _dashStarted = false;
                 return;
             }
 
-            Vector2 moveInput = avatar.LastMoveInput;
-            dashDirection =
-                avatar.transform.right * moveInput.x +
-                avatar.transform.forward * moveInput.y;
+            Vector2 moveInput = _avatar.LastMoveInput;
+            _dashDirection =
+                _avatar.transform.right * moveInput.x +
+                _avatar.transform.forward * moveInput.y;
 
-            dashDirection.y = 0f;
+            _dashDirection.y = 0f;
 
-            if (dashDirection.sqrMagnitude <= 0.0001f)
+            if (_dashDirection.sqrMagnitude <= 0.0001f)
             {
-                dashDirection = spriteRenderer != null && spriteRenderer.flipX
-                    ? -avatar.transform.right
-                    : avatar.transform.right;
+                _dashDirection = _spriteRenderer != null && _spriteRenderer.flipX
+                    ? -_avatar.transform.right
+                    : _avatar.transform.right;
 
-                dashDirection.y = 0f;
+                _dashDirection.y = 0f;
             }
 
-            dashDirection = dashDirection.sqrMagnitude > 0.0001f
-                ? dashDirection.normalized
+            _dashDirection = _dashDirection.sqrMagnitude > 0.0001f
+                ? _dashDirection.normalized
                 : Vector3.right;
 
-            previousProgress = 0f;
-            dashStarted = true;
+            _previousProgress = 0f;
+            _dashStarted = true;
             FSM.Context.Animator.Play(_animatorActiveState);
 
             // Dash replaces any active vertical motion, as in the previous movement implementation.
-            avatar.VerticalVelocity = 0f;
+            _avatar.VerticalVelocity = 0f;
 
             // Cooldown is expressed in simulation frames and converted once to fixed-time seconds.
-            nextDashAvailableTime = Time.time + data.Cooldown * Time.fixedDeltaTime;
+            _nextDashAvailableTime = Time.time + data.Cooldown * Time.fixedDeltaTime;
         }
 
         public override void UpdateState()
         {
             base.UpdateState(); // increments ExecDuration — required for FSM.IsOver/auto-end and chain windows
 
-            if (!dashStarted || avatar == null || controller == null || !controller.enabled)
+            if (!_dashStarted || _avatar == null || _controller == null || !_controller.enabled)
                 return;
 
             DashStateSO data = StateData as DashStateSO;
@@ -116,53 +116,53 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
                 ExecDuration / (float)stateDuration);
 
             AnimationCurve curve = data.DashCurve;
-            float previousCurveValue = curve != null ? curve.Evaluate(previousProgress) : previousProgress;
+            float previousCurveValue = curve != null ? curve.Evaluate(_previousProgress) : _previousProgress;
             float currentCurveValue = curve != null ? curve.Evaluate(currentProgress) : currentProgress;
             float curveDelta = currentCurveValue - previousCurveValue;
 
-            Vector3 displacement = dashDirection * (data.DashDistance * curveDelta);
-            Vector3 previousPosition = avatar.transform.position;
+            Vector3 displacement = _dashDirection * (data.DashDistance * curveDelta);
+            Vector3 previousPosition = _avatar.transform.position;
             if (displacement.sqrMagnitude > 0f)
-                controller.Move(displacement);
+                _controller.Move(displacement);
 
-            Vector3 actualHorizontalDisplacement = avatar.transform.position - previousPosition;
+            Vector3 actualHorizontalDisplacement = _avatar.transform.position - previousPosition;
             actualHorizontalDisplacement.y = 0f;
-            avatar.HorizontalVelocity = actualHorizontalDisplacement / Time.fixedDeltaTime;
+            _avatar.HorizontalVelocity = actualHorizontalDisplacement / Time.fixedDeltaTime;
 
-            previousProgress = currentProgress;
+            _previousProgress = currentProgress;
 
             ProcessMovementSpace();
         }
 
         private void ProcessMovementSpace()
         {
-            MovementSpace movementSpace = avatar.CurrentMovementSpace;
+            MovementSpace movementSpace = _avatar.CurrentMovementSpace;
             if (movementSpace == null)
                 return;
 
-            movementSpace.ProcessPlayer(avatar.gameObject);
+            movementSpace.ProcessPlayer(_avatar.gameObject);
 
             // ProcessPlayer can transfer ownership to the target MovementSpace.
-            movementSpace = avatar.CurrentMovementSpace;
+            movementSpace = _avatar.CurrentMovementSpace;
             if (movementSpace == null)
                 return;
 
             Vector3 constrainedPosition =
-                movementSpace.BoundaryConstraintCalculation(avatar.transform.position);
-            Vector3 correction = constrainedPosition - avatar.transform.position;
+                movementSpace.BoundaryConstraintCalculation(_avatar.transform.position);
+            Vector3 correction = constrainedPosition - _avatar.transform.position;
 
-            if (correction.sqrMagnitude > 0.000001f && controller.enabled)
-                controller.Move(correction);
+            if (correction.sqrMagnitude > 0.000001f && _controller.enabled)
+                _controller.Move(correction);
         }
 
         public override void ExitState()
         {
-            if (dashStarted && avatar != null)
-                avatar.VerticalVelocity = SimPhysics.GroundedVerticalSpeed;
+            if (_dashStarted && _avatar != null)
+                _avatar.VerticalVelocity = SimPhysics.GroundedVerticalSpeed;
 
-            dashStarted = false;
-            dashDirection = Vector3.zero;
-            previousProgress = 0f;
+            _dashStarted = false;
+            _dashDirection = Vector3.zero;
+            _previousProgress = 0f;
         }
     }
 }

@@ -1,6 +1,7 @@
 using SynthOfRage.Scripts.Gameplay.Unit.Movement;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 
 namespace SynthOfRage.Scripts.Debug.MovementSpace
 {
@@ -16,117 +17,121 @@ namespace SynthOfRage.Scripts.Debug.MovementSpace
     [RequireComponent(typeof(CharacterController))]
     public sealed class MovementSpaceDebugCharacter : MonoBehaviour, IMovementSpaceParticipant, IMovementSpaceRotationReceiver
     {
+        [FormerlySerializedAs("moveSpeed")]
         [Header("Movement")]
-        [SerializeField, Min(0f)] private float moveSpeed = 5f;
-        [SerializeField, Min(0f)] private float sprintMultiplier = 1.6f;
+        [SerializeField, Min(0f)] private float _moveSpeed = 5f;
+        [FormerlySerializedAs("sprintMultiplier")] [SerializeField, Min(0f)] private float _sprintMultiplier = 1.6f;
 
+        [FormerlySerializedAs("jumpHeight")]
         [Header("Jump / Gravity")]
-        [SerializeField, Min(0f)] private float jumpHeight = 1.2f;
-        [SerializeField] private float gravity = -25f;
+        [SerializeField, Min(0f)] private float _jumpHeight = 1.2f;
+        [FormerlySerializedAs("gravity")] [SerializeField] private float _gravity = -25f;
 
+        [FormerlySerializedAs("startingMovementSpace")]
         [Header("MovementSpace")]
         [Tooltip("MovementSpace assigned at spawn. If empty, the character will affiliate itself when entering a MovementSpace trigger.")]
-        [SerializeField] private Gameplay.Unit.Movement.MovementSpace startingMovementSpace;
-        [SerializeField] private bool constrainToHardBoundaries = true;
-        [SerializeField] private bool useMovementSpaceOrientation = true;
+        [SerializeField] private Gameplay.Unit.Movement.MovementSpace _startingMovementSpace;
+        [FormerlySerializedAs("constrainToHardBoundaries")] [SerializeField] private bool _constrainToHardBoundaries = true;
+        [FormerlySerializedAs("useMovementSpaceOrientation")] [SerializeField] private bool _useMovementSpaceOrientation = true;
 
+        [FormerlySerializedAs("drawDebugGizmos")]
         [Header("Debug")]
-        [SerializeField] private bool drawDebugGizmos = true;
-        [SerializeField] private Color gizmoColor = Color.cyan;
+        [SerializeField] private bool _drawDebugGizmos = true;
+        [FormerlySerializedAs("gizmoColor")] [SerializeField] private Color _gizmoColor = Color.cyan;
 
-        private CharacterController characterController;
-        [SerializeField] private Gameplay.Unit.Movement.MovementSpace currentMovementSpace;
-        private InputAction moveAction;
-        private InputAction sprintAction;
-        private InputAction jumpAction;
-        private float verticalVelocity;
-        private bool jumpRequested;
-        private float stableBlendProgress;
-        private bool hasStableBlendProgress;
+        private CharacterController _characterController;
+        [FormerlySerializedAs("currentMovementSpace")] [SerializeField] private Gameplay.Unit.Movement.MovementSpace _currentMovementSpace;
+        private InputAction _moveAction;
+        private InputAction _sprintAction;
+        private InputAction _jumpAction;
+        private float _verticalVelocity;
+        private bool _jumpRequested;
+        private float _stableBlendProgress;
+        private bool _hasStableBlendProgress;
 
-        public Gameplay.Unit.Movement.MovementSpace CurrentMovementSpace => currentMovementSpace;
-        public CharacterController Controller => characterController;
+        public Gameplay.Unit.Movement.MovementSpace CurrentMovementSpace => _currentMovementSpace;
+        public CharacterController Controller => _characterController;
 
         private void Awake()
         {
-            characterController = GetComponent<CharacterController>();
+            _characterController = GetComponent<CharacterController>();
             CreateInputActions();
-            SetMovementSpace(startingMovementSpace);
+            SetMovementSpace(_startingMovementSpace);
         }
 
         private void OnEnable()
         {
-            if (moveAction == null)
+            if (_moveAction == null)
                 CreateInputActions();
 
-            moveAction?.Enable();
-            sprintAction?.Enable();
-            jumpAction?.Enable();
+            _moveAction?.Enable();
+            _sprintAction?.Enable();
+            _jumpAction?.Enable();
 
-            if (currentMovementSpace == null && startingMovementSpace != null)
-                SetMovementSpace(startingMovementSpace);
+            if (_currentMovementSpace == null && _startingMovementSpace != null)
+                SetMovementSpace(_startingMovementSpace);
         }
 
         private void OnDisable()
         {
-            moveAction?.Disable();
-            sprintAction?.Disable();
-            jumpAction?.Disable();
-            jumpRequested = false;
+            _moveAction?.Disable();
+            _sprintAction?.Disable();
+            _jumpAction?.Disable();
+            _jumpRequested = false;
         }
 
         private void OnDestroy()
         {
-            moveAction?.Dispose();
-            sprintAction?.Dispose();
-            jumpAction?.Dispose();
+            _moveAction?.Dispose();
+            _sprintAction?.Dispose();
+            _jumpAction?.Dispose();
         }
 
         private void CreateInputActions()
         {
-            if (moveAction != null)
+            if (_moveAction != null)
                 return;
 
-            moveAction = new InputAction("Debug Move");
-            moveAction.AddCompositeBinding("2DVector")
+            _moveAction = new InputAction("Debug Move");
+            _moveAction.AddCompositeBinding("2DVector")
                 .With("Up", "<Keyboard>/w")
                 .With("Down", "<Keyboard>/s")
                 .With("Left", "<Keyboard>/a")
                 .With("Right", "<Keyboard>/d");
-            moveAction.AddCompositeBinding("2DVector")
+            _moveAction.AddCompositeBinding("2DVector")
                 .With("Up", "<Keyboard>/upArrow")
                 .With("Down", "<Keyboard>/downArrow")
                 .With("Left", "<Keyboard>/leftArrow")
                 .With("Right", "<Keyboard>/rightArrow");
 
-            sprintAction = new InputAction("Debug Sprint", InputActionType.Button);
-            sprintAction.AddBinding("<Keyboard>/leftShift");
+            _sprintAction = new InputAction("Debug Sprint", InputActionType.Button);
+            _sprintAction.AddBinding("<Keyboard>/leftShift");
 
-            jumpAction = new InputAction("Debug Jump", InputActionType.Button);
-            jumpAction.AddBinding("<Keyboard>/space");
-            jumpAction.performed += OnJumpPerformed;
+            _jumpAction = new InputAction("Debug Jump", InputActionType.Button);
+            _jumpAction.AddBinding("<Keyboard>/space");
+            _jumpAction.performed += OnJumpPerformed;
         }
 
         private void OnJumpPerformed(InputAction.CallbackContext context)
         {
             // Input callback only records the request. Physics consumes it in FixedUpdate.
-            jumpRequested = true;
+            _jumpRequested = true;
         }
 
         private void FixedUpdate()
         {
-            if (characterController == null || !characterController.enabled)
+            if (_characterController == null || !_characterController.enabled)
                 return;
 
             float deltaTime = Time.fixedDeltaTime;
             if (deltaTime <= 0f)
                 return;
 
-            Vector2 input = moveAction != null
-                ? Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>(), 1f)
+            Vector2 input = _moveAction != null
+                ? Vector2.ClampMagnitude(_moveAction.ReadValue<Vector2>(), 1f)
                 : Vector2.zero;
 
-            bool sprinting = sprintAction != null && sprintAction.IsPressed();
+            bool sprinting = _sprintAction != null && _sprintAction.IsPressed();
 
             // Input follows the character's current heading, as in the legacy
             // PlayerMovement. MovementSpace progressively rotates this Transform,
@@ -141,60 +146,60 @@ namespace SynthOfRage.Scripts.Debug.MovementSpace
             // Movement remains ordinary character-relative movement.
             // The transition controller changes only the heading through computed Slerp;
             // no centreline/tangent steering is applied to the pawn.
-            float speed = moveSpeed * (sprinting ? sprintMultiplier : 1f);
+            float speed = _moveSpeed * (sprinting ? _sprintMultiplier : 1f);
             Vector3 planarVelocity = planarDirection * speed;
 
             UpdateVerticalVelocity(deltaTime);
 
             Vector3 displacement =
-                (planarVelocity + Vector3.up * verticalVelocity) * deltaTime;
+                (planarVelocity + Vector3.up * _verticalVelocity) * deltaTime;
 
-            characterController.Move(displacement);
+            _characterController.Move(displacement);
 
             ApplyMovementSpaceConstraints();
         }
 
         private void UpdateVerticalVelocity(float deltaTime)
         {
-            if (characterController.isGrounded)
+            if (_characterController.isGrounded)
             {
-                if (verticalVelocity < 0f)
-                    verticalVelocity = -2f;
+                if (_verticalVelocity < 0f)
+                    _verticalVelocity = -2f;
 
-                if (jumpRequested)
+                if (_jumpRequested)
                 {
-                    verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
-                    jumpRequested = false;
+                    _verticalVelocity = Mathf.Sqrt(_jumpHeight * -2f * _gravity);
+                    _jumpRequested = false;
                 }
             }
 
-            verticalVelocity += gravity * deltaTime;
+            _verticalVelocity += _gravity * deltaTime;
         }
 
         private void ApplyMovementSpaceConstraints()
         {
-            if (!constrainToHardBoundaries || currentMovementSpace == null)
+            if (!_constrainToHardBoundaries || _currentMovementSpace == null)
                 return;
 
             Vector3 constrainedPosition =
-                currentMovementSpace.BoundaryConstraintCalculation(transform.position, gameObject);
+                _currentMovementSpace.BoundaryConstraintCalculation(transform.position, gameObject);
 
             Vector3 correction = constrainedPosition - transform.position;
 
             if (correction.sqrMagnitude > 0.000001f)
-                characterController.Move(correction);
+                _characterController.Move(correction);
         }
 
         private void OnTriggerEnter(Collider other)
         {
             // Trigger discovery is only a fallback for an unassigned pawn.
-            if (currentMovementSpace == null)
+            if (_currentMovementSpace == null)
                 TrySetMovementSpace(other);
         }
 
         private void OnTriggerStay(Collider other)
         {
-            if (currentMovementSpace == null)
+            if (_currentMovementSpace == null)
                 TrySetMovementSpace(other);
         }
 
@@ -218,7 +223,7 @@ namespace SynthOfRage.Scripts.Debug.MovementSpace
             float maxProgressSpeed,
             float deltaTime)
         {
-            if (!hasStableBlendProgress)
+            if (!_hasStableBlendProgress)
             {
                 float totalAngle = Quaternion.Angle(sourceRotation, targetRotation);
                 float currentAngle = Quaternion.Angle(sourceRotation, transform.rotation);
@@ -226,59 +231,59 @@ namespace SynthOfRage.Scripts.Debug.MovementSpace
                     ? 0f
                     : Mathf.Clamp01(currentAngle / totalAngle);
 
-                stableBlendProgress = Mathf.Min(blendProgress, currentProgress);
-                hasStableBlendProgress = true;
+                _stableBlendProgress = Mathf.Min(blendProgress, currentProgress);
+                _hasStableBlendProgress = true;
             }
 
-            stableBlendProgress = Mathf.MoveTowards(
-                stableBlendProgress,
+            _stableBlendProgress = Mathf.MoveTowards(
+                _stableBlendProgress,
                 blendProgress,
                 maxProgressSpeed * deltaTime);
 
             transform.rotation = Quaternion.Slerp(
                 sourceRotation,
                 targetRotation,
-                Mathf.Clamp01(stableBlendProgress));
+                Mathf.Clamp01(_stableBlendProgress));
         }
 
         public void SetMovementSpaceRotation(Quaternion rotation)
         {
             transform.rotation = rotation;
-            stableBlendProgress = 0f;
-            hasStableBlendProgress = false;
+            _stableBlendProgress = 0f;
+            _hasStableBlendProgress = false;
         }
 
         public void OnMovementSpaceChanged(Gameplay.Unit.Movement.MovementSpace newMovementSpace)
         {
             // Registration is already transferred by MovementSpaceManager.
-            currentMovementSpace = newMovementSpace;
+            _currentMovementSpace = newMovementSpace;
         }
 
         public void SetMovementSpace(Gameplay.Unit.Movement.MovementSpace movementSpace)
         {
-            if (currentMovementSpace == movementSpace)
+            if (_currentMovementSpace == movementSpace)
                 return;
 
-            bool isInitialAffiliation = currentMovementSpace == null && movementSpace != null;
+            bool isInitialAffiliation = _currentMovementSpace == null && movementSpace != null;
 
-            if (currentMovementSpace != null)
-                currentMovementSpace.UnregisterPlayer(gameObject);
+            if (_currentMovementSpace != null)
+                _currentMovementSpace.UnregisterPlayer(gameObject);
 
-            currentMovementSpace = movementSpace;
+            _currentMovementSpace = movementSpace;
 
-            if (currentMovementSpace != null)
+            if (_currentMovementSpace != null)
             {
-                currentMovementSpace.RegisterPlayer(gameObject);
+                _currentMovementSpace.RegisterPlayer(gameObject);
 
-                if (isInitialAffiliation && useMovementSpaceOrientation)
-                    transform.rotation = currentMovementSpace.transform.rotation;
+                if (isInitialAffiliation && _useMovementSpaceOrientation)
+                    transform.rotation = _currentMovementSpace.transform.rotation;
             }
         }
 
         public void ResetDebugCharacter(Gameplay.Unit.Movement.MovementSpace movementSpace = null)
         {
-            verticalVelocity = 0f;
-            jumpRequested = false;
+            _verticalVelocity = 0f;
+            _jumpRequested = false;
 
             if (movementSpace != null)
                 SetMovementSpace(movementSpace);
@@ -287,14 +292,14 @@ namespace SynthOfRage.Scripts.Debug.MovementSpace
 #if UNITY_EDITOR
         private void OnDrawGizmosSelected()
         {
-            if (!drawDebugGizmos)
+            if (!_drawDebugGizmos)
                 return;
 
-            Gizmos.color = gizmoColor;
+            Gizmos.color = _gizmoColor;
             Gizmos.DrawWireSphere(transform.position, 0.15f);
 
-            if (currentMovementSpace != null)
-                Gizmos.DrawLine(transform.position, currentMovementSpace.transform.position);
+            if (_currentMovementSpace != null)
+                Gizmos.DrawLine(transform.position, _currentMovementSpace.transform.position);
         }
 #endif
     }

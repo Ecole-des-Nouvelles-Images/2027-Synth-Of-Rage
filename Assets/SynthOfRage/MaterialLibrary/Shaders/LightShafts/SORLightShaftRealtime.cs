@@ -1,6 +1,7 @@
 
 using UnityEngine;
 using System.Collections.Generic;
+using UnityEngine.Serialization;
 
 namespace SynthOfRage.MaterialLibrary.Shaders.LightShafts
 {
@@ -12,13 +13,14 @@ namespace SynthOfRage.MaterialLibrary.Shaders.LightShafts
         // CONE MESH
         // =========================================================
 
+        [FormerlySerializedAs("coneMesh")]
         [Header("Cone Mesh")]
 
         [SerializeField]
-        private MeshFilter coneMesh;
+        private MeshFilter _coneMesh;
 
-        [SerializeField]
-        private bool useMeshDimensions = true;
+        [FormerlySerializedAs("useMeshDimensions")] [SerializeField]
+        private bool _useMeshDimensions = true;
 
         public enum ConeAxis
         {
@@ -27,89 +29,100 @@ namespace SynthOfRage.MaterialLibrary.Shaders.LightShafts
             Z
         }
 
-        [SerializeField]
-        private ConeAxis coneAxis = ConeAxis.Y;
+        [FormerlySerializedAs("coneAxis")] [SerializeField]
+        private ConeAxis _coneAxis = ConeAxis.Y;
 
+        [FormerlySerializedAs("apexAtPositiveAxis")]
         [Tooltip("True if the cone apex is on the positive local axis.")]
         [SerializeField]
-        private bool apexAtPositiveAxis = true;
+        private bool _apexAtPositiveAxis = true;
 
         // =========================================================
         // REALTIME LIGHT
         // =========================================================
 
+        [FormerlySerializedAs("enableRealtimeLight")]
         [Header("Realtime Light")]
 
         [SerializeField]
-        private bool enableRealtimeLight;
+        private bool _enableRealtimeLight;
 
-        [SerializeField]
-        private LightType lightType = LightType.Spot;
+        [FormerlySerializedAs("lightType")] [SerializeField]
+        private LightType _lightType = LightType.Spot;
 
+        [FormerlySerializedAs("lightColor")]
         [ColorUsage(true, true)]
         [SerializeField]
-        private Color lightColor = Color.white;
+        private Color _lightColor = Color.white;
 
+        [FormerlySerializedAs("lightIntensity")]
         [Min(0)]
         [SerializeField]
-        private float lightIntensity = 5f;
+        private float _lightIntensity = 5f;
 
+        [FormerlySerializedAs("lightRange")]
         [Min(0.01f)]
         [SerializeField]
-        private float lightRange = 20f;
+        private float _lightRange = 20f;
 
         // =========================================================
         // SPOT ANGLE
         // =========================================================
 
+        [FormerlySerializedAs("overrideSpotAngle")]
         [Header("Spot Angle")]
 
         [Tooltip("Automatically calculate the angle from the mesh.")]
         [SerializeField]
-        private bool overrideSpotAngle;
+        private bool _overrideSpotAngle;
 
+        [FormerlySerializedAs("overriddenSpotAngle")]
         [Range(1f, 179f)]
         [SerializeField]
-        private float overriddenSpotAngle = 60f;
+        private float _overriddenSpotAngle = 60f;
 
         // =========================================================
         // SHADOWS
         // =========================================================
 
+        [FormerlySerializedAs("enableShadows")]
         [Header("Realtime Shadows")]
 
         [SerializeField]
-        private bool enableShadows;
+        private bool _enableShadows;
 
+        [FormerlySerializedAs("shadowStrength")]
         [Range(0, 1)]
         [SerializeField]
-        private float shadowStrength = 0.8f;
+        private float _shadowStrength = 0.8f;
 
         // =========================================================
         // ADVANCED
         // =========================================================
 
+        [FormerlySerializedAs("shadowType")]
         [Header("Advanced")]
 
         [SerializeField]
-        private LightShadows shadowType = LightShadows.Soft;
+        private LightShadows _shadowType = LightShadows.Soft;
 
-        [SerializeField]
-        private float bounceIntensity = 1f;
+        [FormerlySerializedAs("bounceIntensity")] [SerializeField]
+        private float _bounceIntensity = 1f;
 
         // =========================================================
         // EMISSION COLOR SOURCE
         // =========================================================
 
+        [FormerlySerializedAs("emissionRenderer")]
         [Header("Emission Color Source")]
 
         [SerializeField]
-        private MeshRenderer emissionRenderer;
+        private MeshRenderer _emissionRenderer;
 
-        [SerializeField, Min(0)]
-        private int emissionMaterialIndex;
+        [FormerlySerializedAs("emissionMaterialIndex")] [SerializeField, Min(0)]
+        private int _emissionMaterialIndex;
 
-        private readonly List<Material> emissionMaterials =
+        private readonly List<Material> _emissionMaterials =
             new List<Material>(4);
 
         private static readonly int _emissionColorID =
@@ -119,18 +132,18 @@ namespace SynthOfRage.MaterialLibrary.Shaders.LightShafts
         // INTERNAL
         // =========================================================
 
-        private Light realtimeLight;
+        private Light _realtimeLight;
 
-        private Transform lightTransform;
-        private Transform meshTransform;
+        private Transform _lightTransform;
+        private Transform _meshTransform;
 
-        private bool initialized;
-        private bool dirty = true;
+        private bool _initialized;
+        private bool _dirty = true;
 
-        private Matrix4x4 lastRootMatrix;
-        private Matrix4x4 lastMeshMatrix;
+        private Matrix4x4 _lastRootMatrix;
+        private Matrix4x4 _lastMeshMatrix;
 
-        private Mesh lastSharedMesh;
+        private Mesh _lastSharedMesh;
 
         // =========================================================
         // INITIALIZATION
@@ -144,11 +157,11 @@ namespace SynthOfRage.MaterialLibrary.Shaders.LightShafts
 
         private void OnValidate()
         {
-            lightIntensity = Mathf.Max(0f, lightIntensity);
-            lightRange = Mathf.Max(0.01f, lightRange);
+            _lightIntensity = Mathf.Max(0f, _lightIntensity);
+            _lightRange = Mathf.Max(0.01f, _lightRange);
 
-            overriddenSpotAngle =
-                Mathf.Clamp(overriddenSpotAngle, 1f, 179f);
+            _overriddenSpotAngle =
+                Mathf.Clamp(_overriddenSpotAngle, 1f, 179f);
 
             Initialize();
             Synchronize(true);
@@ -156,25 +169,25 @@ namespace SynthOfRage.MaterialLibrary.Shaders.LightShafts
 
         private void OnDisable()
         {
-            if (realtimeLight != null)
-                realtimeLight.enabled = false;
+            if (_realtimeLight != null)
+                _realtimeLight.enabled = false;
         }
 
         private void OnTransformChildrenChanged()
         {
-            dirty = true;
+            _dirty = true;
         }
 
         private void Initialize()
         {
-            if (initialized && realtimeLight != null)
+            if (_initialized && _realtimeLight != null)
                 return;
 
-            if (coneMesh == null)
-                coneMesh = GetComponentInChildren<MeshFilter>();
+            if (_coneMesh == null)
+                _coneMesh = GetComponentInChildren<MeshFilter>();
 
-            if (coneMesh != null)
-                meshTransform = coneMesh.transform;
+            if (_coneMesh != null)
+                _meshTransform = _coneMesh.transform;
 
             Transform child = transform.Find("RealtimeLight");
 
@@ -187,15 +200,15 @@ namespace SynthOfRage.MaterialLibrary.Shaders.LightShafts
                 child.SetParent(transform, false);
             }
 
-            lightTransform = child;
+            _lightTransform = child;
 
-            realtimeLight = child.GetComponent<Light>();
+            _realtimeLight = child.GetComponent<Light>();
 
-            if (realtimeLight == null)
-                realtimeLight = child.gameObject.AddComponent<Light>();
+            if (_realtimeLight == null)
+                _realtimeLight = child.gameObject.AddComponent<Light>();
 
-            initialized = true;
-            dirty = true;
+            _initialized = true;
+            _dirty = true;
         }
 
         // =========================================================
@@ -205,39 +218,39 @@ namespace SynthOfRage.MaterialLibrary.Shaders.LightShafts
 
         private void FixedUpdate()
         {
-            if (!initialized || realtimeLight == null)
+            if (!_initialized || _realtimeLight == null)
                 Initialize();
 
-            if (coneMesh != null)
+            if (_coneMesh)
             {
-                if (meshTransform != coneMesh.transform)
+                if (_meshTransform != _coneMesh.transform)
                 {
-                    meshTransform = coneMesh.transform;
-                    dirty = true;
+                    _meshTransform = _coneMesh.transform;
+                    _dirty = true;
                 }
 
-                Mesh currentMesh = coneMesh.sharedMesh;
+                Mesh currentMesh = _coneMesh.sharedMesh;
 
-                if (currentMesh != lastSharedMesh)
-                    dirty = true;
+                if (currentMesh != _lastSharedMesh)
+                    _dirty = true;
 
-                if (meshTransform != null)
+                if (_meshTransform)
                 {
                     Matrix4x4 currentMeshMatrix =
-                        meshTransform.localToWorldMatrix;
+                        _meshTransform.localToWorldMatrix;
 
-                    if (currentMeshMatrix != lastMeshMatrix)
-                        dirty = true;
+                    if (currentMeshMatrix != _lastMeshMatrix)
+                        _dirty = true;
                 }
             }
 
             Matrix4x4 currentRootMatrix =
                 transform.localToWorldMatrix;
 
-            if (currentRootMatrix != lastRootMatrix)
-                dirty = true;
+            if (currentRootMatrix != _lastRootMatrix)
+                _dirty = true;
 
-            if (dirty)
+            if (_dirty)
                 Synchronize(false);
         }
 
@@ -247,20 +260,20 @@ namespace SynthOfRage.MaterialLibrary.Shaders.LightShafts
 
         private void Synchronize(bool force)
         {
-            if (!initialized)
+            if (!_initialized)
                 Initialize();
 
-            if (realtimeLight == null)
+            if (!_realtimeLight)
                 return;
 
-            if (!force && !dirty)
+            if (!force && !_dirty)
                 return;
 
             // -----------------------------------------------------
             // MESH DIMENSIONS
             // -----------------------------------------------------
 
-            if (useMeshDimensions &&
+            if (_useMeshDimensions &&
                 TryGetConeDimensions(
                     out Vector3 apex,
                     out Vector3 direction,
@@ -268,80 +281,80 @@ namespace SynthOfRage.MaterialLibrary.Shaders.LightShafts
                     out float radius))
             {
                 // Spawn ALWAYS at the LightShaft pivot.
-                lightTransform.position = apex;
+                _lightTransform.position = apex;
 
                 // Orient towards the mesh base.
-                lightTransform.rotation =
+                _lightTransform.rotation =
                     Quaternion.LookRotation(direction);
 
                 // Synchronize range.
-                lightRange = Mathf.Max(0.01f, length);
+                _lightRange = Mathf.Max(0.01f, length);
 
                 // Automatic angle calculation.
                 // Skipped entirely when manual override is enabled.
 
-                if (!overrideSpotAngle)
+                if (!_overrideSpotAngle)
                 {
                     float angle =
                         2f * Mathf.Atan2(radius, length) *
                         Mathf.Rad2Deg;
 
-                    overriddenSpotAngle =
+                    _overriddenSpotAngle =
                         Mathf.Clamp(angle, 1f, 179f);
                 }
             }
             else
             {
                 // Keep the pivot as the light origin.
-                lightTransform.position = transform.position;
-                lightTransform.rotation = transform.rotation;
+                _lightTransform.position = transform.position;
+                _lightTransform.rotation = transform.rotation;
             }
 
             // -----------------------------------------------------
             // SPOT ANGLE
             // -----------------------------------------------------
 
-            realtimeLight.spotAngle =
-                overriddenSpotAngle;
+            _realtimeLight.spotAngle =
+                _overriddenSpotAngle;
 
             // -----------------------------------------------------
             // LIGHT SETTINGS
             // -----------------------------------------------------
 
-            realtimeLight.type = lightType;
+            _realtimeLight.type = _lightType;
 
-            realtimeLight.intensity = lightIntensity;
-            realtimeLight.range = lightRange;
+            _realtimeLight.intensity = _lightIntensity;
+            _realtimeLight.range = _lightRange;
 
-            realtimeLight.bounceIntensity = bounceIntensity;
+            _realtimeLight.bounceIntensity = _bounceIntensity;
 
-            realtimeLight.shadows = enableShadows
-                ? shadowType
+            _realtimeLight.shadows = _enableShadows
+                ? _shadowType
                 : LightShadows.None;
 
-            realtimeLight.shadowStrength = shadowStrength;
+            _realtimeLight.shadowStrength = _shadowStrength;
 
             UpdateEmissionColor();
 
-            realtimeLight.enabled = enableRealtimeLight;
+            _realtimeLight.enabled = _enableRealtimeLight;
 
             // -----------------------------------------------------
             // CACHE
             // -----------------------------------------------------
 
-            lastRootMatrix =
+            _lastRootMatrix =
                 transform.localToWorldMatrix;
 
-            if (meshTransform != null)
+            if (_meshTransform != null)
             {
-                lastMeshMatrix =
-                    meshTransform.localToWorldMatrix;
+                _lastMeshMatrix =
+                    _meshTransform.localToWorldMatrix;
             }
 
-            lastSharedMesh =
-                coneMesh != null ? coneMesh.sharedMesh : null;
+            _lastSharedMesh =
+                _coneMesh != null ? _coneMesh.sharedMesh : null;
 
-            dirty = false;
+            _dirty = false;
         }
 
         // =========================================================
@@ -372,12 +385,12 @@ namespace SynthOfRage.MaterialLibrary.Shaders.LightShafts
             length = 0f;
             radius = 0f;
 
-            if (coneMesh == null ||
-                coneMesh.sharedMesh == null ||
-                meshTransform == null)
+            if (_coneMesh == null ||
+                _coneMesh.sharedMesh == null ||
+                _meshTransform == null)
                 return false;
 
-            Bounds bounds = coneMesh.sharedMesh.bounds;
+            Bounds bounds = _coneMesh.sharedMesh.bounds;
 
             Vector3 center = bounds.center;
             Vector3 extents = bounds.extents;
@@ -394,11 +407,11 @@ namespace SynthOfRage.MaterialLibrary.Shaders.LightShafts
             // AXIS
             // -----------------------------------------------------
 
-            switch (coneAxis)
+            switch (_coneAxis)
             {
                 case ConeAxis.X:
 
-                    localBase.x = apexAtPositiveAxis
+                    localBase.x = _apexAtPositiveAxis
                         ? bounds.min.x
                         : bounds.max.x;
 
@@ -412,7 +425,7 @@ namespace SynthOfRage.MaterialLibrary.Shaders.LightShafts
 
                 case ConeAxis.Y:
 
-                    localBase.y = apexAtPositiveAxis
+                    localBase.y = _apexAtPositiveAxis
                         ? bounds.min.y
                         : bounds.max.y;
 
@@ -426,7 +439,7 @@ namespace SynthOfRage.MaterialLibrary.Shaders.LightShafts
 
                 default:
 
-                    localBase.z = apexAtPositiveAxis
+                    localBase.z = _apexAtPositiveAxis
                         ? bounds.min.z
                         : bounds.max.z;
 
@@ -451,7 +464,7 @@ namespace SynthOfRage.MaterialLibrary.Shaders.LightShafts
             // -----------------------------------------------------
 
             Vector3 basePosition =
-                meshTransform.TransformPoint(localBase);
+                _meshTransform.TransformPoint(localBase);
 
             Vector3 axisVector =
                 basePosition - apex;
@@ -468,10 +481,10 @@ namespace SynthOfRage.MaterialLibrary.Shaders.LightShafts
             // -----------------------------------------------------
 
             float scaleA =
-                meshTransform.TransformVector(radialAxisA).magnitude;
+                _meshTransform.TransformVector(radialAxisA).magnitude;
 
             float scaleB =
-                meshTransform.TransformVector(radialAxisB).magnitude;
+                _meshTransform.TransformVector(radialAxisB).magnitude;
 
             radius = Mathf.Max(
                 radiusA * scaleA,
@@ -487,33 +500,33 @@ namespace SynthOfRage.MaterialLibrary.Shaders.LightShafts
 
         private void UpdateEmissionColor()
         {
-            if (emissionRenderer == null)
+            if (_emissionRenderer == null)
             {
-                realtimeLight.color = lightColor;
+                _realtimeLight.color = _lightColor;
                 return;
             }
 
-            emissionMaterials.Clear();
+            _emissionMaterials.Clear();
 
-            emissionRenderer.GetSharedMaterials(emissionMaterials);
+            _emissionRenderer.GetSharedMaterials(_emissionMaterials);
 
-            if (/* emissionMaterialIndex < 0 ||*/ emissionMaterialIndex >= emissionMaterials.Count) // Expression always false ?
+            if (/* emissionMaterialIndex < 0 ||*/ _emissionMaterialIndex >= _emissionMaterials.Count) // Expression always false ?
             {
-                realtimeLight.color = lightColor;
+                _realtimeLight.color = _lightColor;
                 return;
             }
 
             Material material =
-                emissionMaterials[emissionMaterialIndex];
+                _emissionMaterials[_emissionMaterialIndex];
 
             if (material == null ||
                 !material.HasProperty(_emissionColorID))
             {
-                realtimeLight.color = lightColor;
+                _realtimeLight.color = _lightColor;
                 return;
             }
 
-            realtimeLight.color =
+            _realtimeLight.color =
                 material.GetColor(_emissionColorID);
         }
 
@@ -523,38 +536,38 @@ namespace SynthOfRage.MaterialLibrary.Shaders.LightShafts
 
         public void UpdateLight()
         {
-            dirty = true;
+            _dirty = true;
             Synchronize(true);
         }
 
         public void SetRealtimeLightEnabled(bool isEnabled)
         {
-            enableRealtimeLight = isEnabled;
-            dirty = true;
+            _enableRealtimeLight = isEnabled;
+            _dirty = true;
             Synchronize(true);
         }
 
         public void SetIntensity(float intensity)
         {
-            lightIntensity = Mathf.Max(0f, intensity);
-            dirty = true;
+            _lightIntensity = Mathf.Max(0f, intensity);
+            _dirty = true;
             Synchronize(true);
         }
 
         public void SetColor(Color color)
         {
-            lightColor = color;
-            dirty = true;
+            _lightColor = color;
+            _dirty = true;
             Synchronize(true);
         }
 
         public void SetRange(float range)
         {
-            lightRange = Mathf.Max(0.01f, range);
+            _lightRange = Mathf.Max(0.01f, range);
 
-            if (!useMeshDimensions)
+            if (!_useMeshDimensions)
             {
-                dirty = true;
+                _dirty = true;
                 Synchronize(true);
             }
         }
@@ -565,26 +578,26 @@ namespace SynthOfRage.MaterialLibrary.Shaders.LightShafts
 
         public void SetSpotAngle(float angle)
         {
-            overriddenSpotAngle =
+            _overriddenSpotAngle =
                 Mathf.Clamp(angle, 1f, 179f);
 
-            overrideSpotAngle = true;
+            _overrideSpotAngle = true;
 
-            dirty = true;
+            _dirty = true;
             Synchronize(true);
         }
 
         public void SetSpotAngleOverride(bool isEnabled)
         {
-            overrideSpotAngle = isEnabled;
+            _overrideSpotAngle = isEnabled;
 
-            dirty = true;
+            _dirty = true;
             Synchronize(true);
         }
 
         public void RefreshMesh()
         {
-            dirty = true;
+            _dirty = true;
             Synchronize(true);
         }
 
@@ -606,12 +619,12 @@ namespace SynthOfRage.MaterialLibrary.Shaders.LightShafts
 
         public float GetSpotAngle()
         {
-            return overriddenSpotAngle;
+            return _overriddenSpotAngle;
         }
 
         public bool IsSpotAngleOverridden()
         {
-            return overrideSpotAngle;
+            return _overrideSpotAngle;
         }
     }
 }

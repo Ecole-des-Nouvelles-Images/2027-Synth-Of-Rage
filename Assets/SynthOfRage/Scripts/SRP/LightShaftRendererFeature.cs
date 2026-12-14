@@ -25,11 +25,11 @@ namespace SynthOfRage.Scripts.SRP
 
         [FormerlySerializedAs("settings")] public Settings Parameters = new Settings();
 
-        private LightShaftPass pass;
+        private LightShaftPass _pass;
 
         public override void Create()
         {
-            pass = new LightShaftPass(Parameters.LayerMask)
+            _pass = new LightShaftPass(Parameters.LayerMask)
             {
                 renderPassEvent = Parameters.InjectionPoint
             };
@@ -40,16 +40,16 @@ namespace SynthOfRage.Scripts.SRP
             ref RenderingData renderingData
         )
         {
-            if (pass == null)
+            if (_pass == null)
                 return;
 
             // Preview cameras do not need scene LightShaft rendering.
             if (renderingData.cameraData.cameraType == CameraType.Preview)
                 return;
 
-            pass.SetLayerMask(Parameters.LayerMask);
-            pass.renderPassEvent = Parameters.InjectionPoint;
-            renderer.EnqueuePass(pass);
+            _pass.SetLayerMask(Parameters.LayerMask);
+            _pass.renderPassEvent = Parameters.InjectionPoint;
+            renderer.EnqueuePass(_pass);
         }
 
         private sealed class LightShaftPass : ScriptableRenderPass
@@ -62,16 +62,16 @@ namespace SynthOfRage.Scripts.SRP
                 public RendererListHandle RendererList;
             }
 
-            private LayerMask layerMask;
+            private LayerMask _layerMask;
 
             public LightShaftPass(LayerMask layerMask)
             {
-                this.layerMask = layerMask;
+                this._layerMask = layerMask;
             }
 
             public void SetLayerMask(LayerMask value)
             {
-                layerMask = value;
+                _layerMask = value;
             }
 
             public override void RecordRenderGraph(
@@ -103,7 +103,7 @@ namespace SynthOfRage.Scripts.SRP
                 FilteringSettings filteringSettings =
                     new FilteringSettings(
                         RenderQueueRange.transparent,
-                        layerMask
+                        _layerMask
                     );
 
                 RendererListParams rendererListParams =

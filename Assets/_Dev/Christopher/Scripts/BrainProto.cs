@@ -38,7 +38,7 @@ namespace _Dev.Christopher.Scripts
         [SerializeField, Min(0.1f)] private float _attackDurationBeats = 2f;
         [Tooltip("Additional recovery time, after the complete attack animation.")]
         [SerializeField, Min(0f)] private float _attackCooldownBeats = 1f;
-        [FormerlySerializedAs("_fallbackBPM")] [SerializeField, Min(1f)] private float fallbackBpm = 87f;
+        [FormerlySerializedAs("fallbackBpm")] [SerializeField, Min(1f)] private float _fallbackBPM = 87f;
 
         [Header("Rhythm - Hit Confirm Combo")]
         [Tooltip("When LightAttack01 hits the player, automatically chain into LightAttack02.")]
@@ -157,7 +157,7 @@ namespace _Dev.Christopher.Scripts
         {
             return RhythmReady()
                 ? RhythmManager.Instance.CurrentBeat
-                : Time.timeAsDouble * fallbackBpm / 60.0;
+                : Time.timeAsDouble * _fallbackBPM / 60.0;
         }
 
         private void Update()
@@ -440,7 +440,7 @@ namespace _Dev.Christopher.Scripts
                 return;
             }
 
-            double beatSeconds = RhythmReady() ? RhythmManager.Instance.SecondsPerBeat : 60.0 / fallbackBpm;
+            double beatSeconds = RhythmReady() ? RhythmManager.Instance.SecondsPerBeat : 60.0 / _fallbackBPM;
             float nativeSeconds = _attackClipFrames / _attackClipFPS;
             float speed = _syncAttackAnimationSpeed
                 ? (float)(nativeSeconds / (Math.Max(0.1, _attackDurationBeats) * beatSeconds))

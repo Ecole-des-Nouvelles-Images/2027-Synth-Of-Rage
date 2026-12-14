@@ -1,7 +1,9 @@
+using System;
 using SynthOfRage.Scripts.Gameplay.SO.Camera;
 using Unity.Cinemachine;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem.CameraShakes
 {
@@ -11,11 +13,13 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem.CameraShakes
         [AutoStaticsCleanup] public static CameraShakeManager Instance { get; private set; }
         [AutoStaticsCleanup] public static bool HasInstance => Instance != null;
 
+        [FormerlySerializedAs("impulseSource")]
         [Header("References")]
-        [SerializeField] private CinemachineImpulseSource impulseSource;
+        [SerializeField] private CinemachineImpulseSource _impulseSource;
 
+        [FormerlySerializedAs("debugEnabled")]
         [Header("Debug")]
-        [SerializeField] private bool debugEnabled;
+        [SerializeField] private bool _debugEnabled;
 
         private void Awake()
         {
@@ -28,10 +32,10 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem.CameraShakes
 
             Instance = this;
 
-            if (impulseSource == null)
-                impulseSource = GetComponent<CinemachineImpulseSource>();
+            if (_impulseSource == null)
+                _impulseSource = GetComponent<CinemachineImpulseSource>();
 
-            if (impulseSource == null)
+            if (_impulseSource == null)
                 Debug.LogError($"[{nameof(CameraShakeManager)}] CinemachineImpulseSource introuvable.", this);
         }
 
@@ -43,7 +47,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem.CameraShakes
 
         private void Reset()
         {
-            impulseSource = GetComponent<CinemachineImpulseSource>();
+            _impulseSource = GetComponent<CinemachineImpulseSource>();
         }
 
         public void Play(VCameraShakePresetSO presetSo)
@@ -61,7 +65,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem.CameraShakes
 
         public void Play(VCameraShakePresetSO presetSo, Vector2 direction, float powerMultiplier)
         {
-            if (presetSo == null || impulseSource == null || powerMultiplier <= 0f)
+            if (presetSo == null || _impulseSource == null || powerMultiplier <= 0f)
                 return;
 
             if (direction.sqrMagnitude <= 0.0001f)
@@ -72,7 +76,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem.CameraShakes
 
             direction.Normalize();
 
-            CinemachineImpulseDefinition definition = impulseSource.ImpulseDefinition;
+            CinemachineImpulseDefinition definition = _impulseSource.ImpulseDefinition;
 
             definition.ImpulseType = CinemachineImpulseDefinition.ImpulseTypes.Uniform;
             definition.ImpulseShape = GetCinemachineShape(presetSo.Shape);
@@ -81,9 +85,9 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem.CameraShakes
             Vector3 velocity = new(direction.x, direction.y, 0f);
             velocity *= presetSo.Power * powerMultiplier;
 
-            impulseSource.GenerateImpulseWithVelocity(velocity);
+            _impulseSource.GenerateImpulseWithVelocity(velocity);
 
-            if (debugEnabled)
+            if (_debugEnabled)
                 Debug.Log($"[{nameof(CameraShakeManager)}] Play '{presetSo.name}' | Shape={presetSo.Shape} | Duration={presetSo.Duration:F2} | Direction={direction} | Power={presetSo.Power * powerMultiplier:F2}", this);
         }
 
@@ -120,7 +124,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem.CameraShakes
                 VCameraShakePresetSO.ShakeShape.Bump => CinemachineImpulseDefinition.ImpulseShapes.Bump,
                 VCameraShakePresetSO.ShakeShape.Explosion => CinemachineImpulseDefinition.ImpulseShapes.Explosion,
                 VCameraShakePresetSO.ShakeShape.Rumble => CinemachineImpulseDefinition.ImpulseShapes.Rumble,
-                _ => CinemachineImpulseDefinition.ImpulseShapes.Rumble
+                _ => throw new ArgumentException("[CameraShakeManager] Wrong ShakeShape argument type")
             };
         }
 

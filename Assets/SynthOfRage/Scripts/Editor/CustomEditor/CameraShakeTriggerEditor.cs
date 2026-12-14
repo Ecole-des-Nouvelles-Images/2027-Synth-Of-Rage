@@ -8,21 +8,21 @@ namespace SynthOfRage.Scripts.Editor.CustomEditor
     [UnityEditor.CustomEditor(typeof(CameraShakeTrigger))]
     public class CameraShakeTriggerEditor : UnityEditor.Editor
     {
-        private SerializedProperty preset;
-        private SerializedProperty targetTag;
-        private SerializedProperty playOnce;
-        private SerializedProperty directionMode;
-        private SerializedProperty customDirection;
-        private SerializedProperty directionOrigin;
+        private SerializedProperty _preset;
+        private SerializedProperty _targetTag;
+        private SerializedProperty _playOnce;
+        private SerializedProperty _directionMode;
+        private SerializedProperty _customDirection;
+        private SerializedProperty _directionOrigin;
 
         private void OnEnable()
         {
-            preset = serializedObject.FindProperty("preset");
-            targetTag = serializedObject.FindProperty("targetTag");
-            playOnce = serializedObject.FindProperty("playOnce");
-            directionMode = serializedObject.FindProperty("directionMode");
-            customDirection = serializedObject.FindProperty("customDirection");
-            directionOrigin = serializedObject.FindProperty("directionOrigin");
+            _preset = serializedObject.FindProperty("preset");
+            _targetTag = serializedObject.FindProperty("targetTag");
+            _playOnce = serializedObject.FindProperty("playOnce");
+            _directionMode = serializedObject.FindProperty("directionMode");
+            _customDirection = serializedObject.FindProperty("customDirection");
+            _directionOrigin = serializedObject.FindProperty("directionOrigin");
         }
 
         public override void OnInspectorGUI()
@@ -30,30 +30,30 @@ namespace SynthOfRage.Scripts.Editor.CustomEditor
             serializedObject.Update();
 
             EditorGUILayout.LabelField("Shake", EditorStyles.boldLabel);
-            EditorGUILayout.PropertyField(preset);
+            EditorGUILayout.PropertyField(_preset);
 
             EditorGUILayout.Space(8f);
 
             EditorGUILayout.LabelField("Trigger", EditorStyles.boldLabel);
-            targetTag.stringValue = EditorGUILayout.TagField("Target Tag", targetTag.stringValue);
-            EditorGUILayout.PropertyField(playOnce);
+            _targetTag.stringValue = EditorGUILayout.TagField("Target Tag", _targetTag.stringValue);
+            EditorGUILayout.PropertyField(_playOnce);
 
             EditorGUILayout.Space(8f);
 
             EditorGUILayout.LabelField("Direction", EditorStyles.boldLabel);
-            EditorGUILayout.PropertyField(directionMode);
+            EditorGUILayout.PropertyField(_directionMode);
 
-            CameraShakeTrigger.DirectionMode mode = (CameraShakeTrigger.DirectionMode)directionMode.enumValueIndex;
+            CameraShakeTrigger.DirectionMode mode = (CameraShakeTrigger.DirectionMode)_directionMode.enumValueIndex;
 
             switch (mode)
             {
                 case CameraShakeTrigger.DirectionMode.Custom:
-                    EditorGUILayout.PropertyField(customDirection);
+                    EditorGUILayout.PropertyField(_customDirection);
                     break;
 
                 case CameraShakeTrigger.DirectionMode.TowardTarget:
                 case CameraShakeTrigger.DirectionMode.TowardSource:
-                    EditorGUILayout.PropertyField(directionOrigin);
+                    EditorGUILayout.PropertyField(_directionOrigin);
                     break;
             }
 

@@ -3,6 +3,7 @@ using _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem;
 using SynthOfRage.Scripts.Debug;
 using Unity.Cinemachine;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.Splines;
 
 namespace SynthOfRage.Scripts.Gameplay.Unit.CombatContainer
@@ -15,55 +16,58 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.CombatContainer
     [DisallowMultipleComponent]
     public sealed class CombatManager : MonoBehaviour
     {
+        [FormerlySerializedAs("combatContainers")]
         [Header("Combat Containers")]
-        [SerializeField] private List<CombatContainer> combatContainers = new();
+        [SerializeField] private List<CombatContainer> _combatContainers = new();
 
+        [FormerlySerializedAs("combatTolerance")]
         [Header("Knot Detection")]
-        [SerializeField, Min(0f)] private float combatTolerance = 0.01f;
+        [SerializeField, Min(0f)] private float _combatTolerance = 0.01f;
 
+        [FormerlySerializedAs("debugEnabled")]
         [Header("Debug")]
-        [SerializeField] private bool debugEnabled;
+        [SerializeField] private bool _debugEnabled;
 
-        private VCameraSetup_Follow cameraController;
-        private CinemachineSplineDolly autoScrollDolly;
-        private SplineContainer cameraSplineContainer;
+        private VCameraSetupFollow _cameraController;
+        private CinemachineSplineDolly _autoScrollDolly;
+        private SplineContainer _cameraSplineContainer;
 
-        private readonly HashSet<int> processedCombatKnotIndices = new();
+        private readonly HashSet<int> _processedCombatKnotIndices = new();
 
-        private CombatContainer activeCombatContainer;
-        private bool initialized;
+        private CombatContainer _activeCombatContainer;
+        private bool _initialized;
 
-        public CombatContainer ActiveCombatContainer => activeCombatContainer;
-        public bool IsCombatActive => activeCombatContainer != null;
+        public CombatContainer ActiveCombatContainer => _activeCombatContainer;
+        public bool IsCombatActive => _activeCombatContainer != null;
 
         /// <summary>
         /// Supplies the camera rail references once VCameraSetup_Follow has
         /// validated and initialized its spline references.
         /// </summary>
         public void Initialize(
-            VCameraSetup_Follow controller,
+            VCameraSetupFollow controller,
             CinemachineSplineDolly dolly,
             SplineContainer splineContainer)
         {
-            cameraController = controller;
-            autoScrollDolly = dolly;
-            cameraSplineContainer = splineContainer;
+            _cameraController = controller;
+            _autoScrollDolly = dolly;
+            _cameraSplineContainer = splineContainer;
 
             ValidateCombatContainers();
-            initialized = cameraController != null &&
-                          autoScrollDolly != null &&
-                          cameraSplineContainer != null &&
-                          cameraSplineContainer.Spline != null;
+            _initialized = _cameraController != null &&
+                          _autoScrollDolly != null &&
+                          _cameraSplineContainer != null &&
+                          _cameraSplineContainer.Spline != null;
         }
 
         private void LateUpdate()
         {
-            if (!Application.isPlaying || !initialized)
+            if (!Application.isPlaying || !_initialized)
                 return;
 
-            if (activeCombatContainer != null)
+            if (_activeCombatContainer != null)
             {
-                CombatContainer.FightState state = activeCombatContainer.State;
+                CombatContainer.FightState state = _activeCombatContainer.State;
 
                 if (state != CombatContainer.FightState.Starting &&
                     state != CombatContainer.FightState.Active &&
@@ -71,7 +75,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.CombatContainer
                 {
                     // Also release the manager if an encounter was cancelled
                     // and therefore did not raise FightCompleted.
-                    HandleCombatCompleted(activeCombatContainer);
+                    HandleCombatCompleted(_activeCombatContainer);
                 }
 
                 return;
@@ -82,32 +86,32 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.CombatContainer
 
         private void CheckForReachedCombat()
         {
-            if (combatContainers == null ||
-                autoScrollDolly == null ||
-                cameraSplineContainer == null ||
-                cameraSplineContainer.Spline == null)
+            if (_combatContainers == null ||
+                _autoScrollDolly == null ||
+                _cameraSplineContainer == null ||
+                _cameraSplineContainer.Spline == null)
                 return;
 
-            float currentKnot = autoScrollDolly.CameraPosition;
+            float currentKnot = _autoScrollDolly.CameraPosition;
             CombatContainer reachedContainer = null;
             int reachedKnot = int.MaxValue;
 
             // Containers are selected by their KnotIndex, never by Inspector order.
-            for (int i = 0; i < combatContainers.Count; i++)
+            for (int i = 0; i < _combatContainers.Count; i++)
             {
-                CombatContainer container = combatContainers[i];
+                CombatContainer container = _combatContainers[i];
 
                 if (container == null ||
-                    processedCombatKnotIndices.Contains(container.KnotIndex))
+                    _processedCombatKnotIndices.Contains(container.KnotIndex))
                     continue;
 
                 int knotIndex = container.KnotIndex;
 
                 if (knotIndex < 0 ||
-                    knotIndex >= cameraSplineContainer.Spline.Count)
+                    knotIndex >= _cameraSplineContainer.Spline.Count)
                     continue;
 
-                if (currentKnot < knotIndex - combatTolerance)
+                if (currentKnot < knotIndex - _combatTolerance)
                     continue;
 
                 // If several knots were passed between frames, process the earliest first.
@@ -124,18 +128,18 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.CombatContainer
 
         private void StartCombat(CombatContainer container)
         {
-            if (container == null || IsCombatActive)
+            if (!container || IsCombatActive)
                 return;
 
-            activeCombatContainer = container;
-            processedCombatKnotIndices.Add(container.KnotIndex);
+            _activeCombatContainer = container;
+            _processedCombatKnotIndices.Add(container.KnotIndex);
             container.FightCompleted += HandleCombatCompleted;
 
             // The camera controller applies presentation before the encounter starts.
-            cameraController.BeginCombatPresentation(container);
+            _cameraController.BeginCombatPresentation(container);
             container.ActivateFight(true);
 
-            if (debugEnabled)
+            if (_debugEnabled)
             {
                 Log.Info(
                     $"[{nameof(CombatManager)}] Combat lancé : {container.name} " +
@@ -147,15 +151,15 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.CombatContainer
 
         private void HandleCombatCompleted(CombatContainer container)
         {
-            if (container != activeCombatContainer)
+            if (container != _activeCombatContainer)
                 return;
 
             container.FightCompleted -= HandleCombatCompleted;
-            activeCombatContainer = null;
+            _activeCombatContainer = null;
 
-            cameraController?.EndCombatPresentation(container);
+            _cameraController?.EndCombatPresentation(container);
 
-            if (debugEnabled)
+            if (_debugEnabled)
             {
                 Log.Info(
                     $"[{nameof(CombatManager)}] Combat terminé : {container.name}.",
@@ -166,22 +170,20 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.CombatContainer
 
         private void ValidateCombatContainers()
         {
-            if (combatContainers == null ||
-                cameraSplineContainer == null ||
-                cameraSplineContainer.Spline == null)
+            if (_combatContainers == null || _cameraSplineContainer is not { Spline: not null })
                 return;
 
             HashSet<int> usedKnotIndices = new();
 
-            for (int i = 0; i < combatContainers.Count; i++)
+            for (int i = 0; i < _combatContainers.Count; i++)
             {
-                CombatContainer container = combatContainers[i];
+                CombatContainer container = _combatContainers[i];
 
                 if (container == null)
                     continue;
 
                 if (container.KnotIndex < 0 ||
-                    container.KnotIndex >= cameraSplineContainer.Spline.Count)
+                    container.KnotIndex >= _cameraSplineContainer.Spline.Count)
                 {
                     Log.Error(
                         $"[{nameof(CombatManager)}] Combat Container '{container.name}' : " +
@@ -205,17 +207,17 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.CombatContainer
 
         private void OnEnable()
         {
-            if (activeCombatContainer != null)
+            if (_activeCombatContainer != null)
             {
-                activeCombatContainer.FightCompleted -= HandleCombatCompleted;
-                activeCombatContainer.FightCompleted += HandleCombatCompleted;
+                _activeCombatContainer.FightCompleted -= HandleCombatCompleted;
+                _activeCombatContainer.FightCompleted += HandleCombatCompleted;
             }
         }
 
         private void OnDisable()
         {
-            if (activeCombatContainer != null)
-                activeCombatContainer.FightCompleted -= HandleCombatCompleted;
+            if (_activeCombatContainer != null)
+                _activeCombatContainer.FightCompleted -= HandleCombatCompleted;
         }
     }
 }

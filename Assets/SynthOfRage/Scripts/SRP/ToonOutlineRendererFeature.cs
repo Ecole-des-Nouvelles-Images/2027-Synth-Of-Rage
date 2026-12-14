@@ -27,10 +27,10 @@ namespace SynthOfRage.Scripts.SRP
                 RenderPassEvent.BeforeRenderingPostProcessing;
         }
 
-        [SerializeField]
-        private Settings settings = new Settings();
+        [FormerlySerializedAs("settings")] [SerializeField]
+        private Settings _settings = new Settings();
 
-        private ToonOutlineRenderPass outlinePass;
+        private ToonOutlineRenderPass _outlinePass;
 
         // ================================================================
         // SHADER GLOBAL TEXTURES
@@ -57,10 +57,10 @@ namespace SynthOfRage.Scripts.SRP
 
         public override void Create()
         {
-            outlinePass = new ToonOutlineRenderPass();
+            _outlinePass = new ToonOutlineRenderPass();
 
-            outlinePass.renderPassEvent =
-                settings.InjectionPoint;
+            _outlinePass.renderPassEvent =
+                _settings.InjectionPoint;
         }
 
         // ================================================================
@@ -71,7 +71,7 @@ namespace SynthOfRage.Scripts.SRP
             ScriptableRenderer renderer,
             ref RenderingData renderingData)
         {
-            if (outlinePass == null)
+            if (_outlinePass == null)
                 return;
 
             CameraData cameraData = renderingData.cameraData;
@@ -82,10 +82,10 @@ namespace SynthOfRage.Scripts.SRP
                 return;
             }
 
-            if (settings.OutlineMaterial == null)
+            if (_settings.OutlineMaterial == null)
                 return;
 
-            if (/*settings.MaterialPassIndex < 0 ||*/ settings.MaterialPassIndex >= settings.OutlineMaterial.passCount) // TODO: Expression always false ?
+            if (/*settings.MaterialPassIndex < 0 ||*/ _settings.MaterialPassIndex >= _settings.OutlineMaterial.passCount) // TODO: Expression always false ?
             {
                 UnityEngine.Debug.LogWarning(
                     "[ToonOutlineRendererFeature] Invalid material pass index.",
@@ -94,23 +94,23 @@ namespace SynthOfRage.Scripts.SRP
                 return;
             }
 
-            outlinePass.Setup(
-                settings.OutlineMaterial,
-                settings.MaterialPassIndex
+            _outlinePass.Setup(
+                _settings.OutlineMaterial,
+                _settings.MaterialPassIndex
             );
 
-            outlinePass.renderPassEvent =
-                settings.InjectionPoint;
+            _outlinePass.renderPassEvent =
+                _settings.InjectionPoint;
 
             // The Outline shader samples the camera depth texture.
-            outlinePass.ConfigureInput(
+            _outlinePass.ConfigureInput(
                 ScriptableRenderPassInput.Depth
             );
 
             // Request an intermediate color texture.
-            outlinePass.requiresIntermediateTexture = true;
+            _outlinePass.requiresIntermediateTexture = true;
 
-            renderer.EnqueuePass(outlinePass);
+            renderer.EnqueuePass(_outlinePass);
         }
 
         // ================================================================
@@ -125,8 +125,8 @@ namespace SynthOfRage.Scripts.SRP
             private const string OutlinePassName =
                 "Toon Outline - Combined Mesh Sprite Depth Outline";
 
-            private Material outlineMaterial;
-            private int materialPassIndex;
+            private Material _outlineMaterial;
+            private int _materialPassIndex;
 
             // ============================================================
             // PASS DATA
@@ -147,8 +147,8 @@ namespace SynthOfRage.Scripts.SRP
                 Material material,
                 int passIndex)
             {
-                outlineMaterial = material;
-                materialPassIndex = passIndex;
+                _outlineMaterial = material;
+                _materialPassIndex = passIndex;
             }
 
             // ============================================================
@@ -159,7 +159,7 @@ namespace SynthOfRage.Scripts.SRP
                 RenderGraph renderGraph,
                 ContextContainer frameData)
             {
-                if (outlineMaterial == null)
+                if (_outlineMaterial == null)
                     return;
 
                 UniversalResourceData resourcesData =
@@ -219,8 +219,8 @@ namespace SynthOfRage.Scripts.SRP
                         out PassData passData))
                 {
                     passData.Source = copiedColor;
-                    passData.Material = outlineMaterial;
-                    passData.MaterialPassIndex = materialPassIndex;
+                    passData.Material = _outlineMaterial;
+                    passData.MaterialPassIndex = _materialPassIndex;
 
                     // ----------------------------------------------------
                     // SOURCE COLOR

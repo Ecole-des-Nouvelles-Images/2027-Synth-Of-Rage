@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using _Old.Gameplay.Common.Modules;
 using _Old.Gameplay.Unit.Player;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace _Dev.Vincent.LD_Wips.Lvl01
 {
@@ -27,57 +28,57 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
         // RESPAWN
         // ============================================================
 
-        [Header("Respawn")] [Tooltip("Point de réapparition. Placez un Transform enfant du trigger.")] [SerializeField]
-        private Transform respawnPoint;
+        [FormerlySerializedAs("respawnPoint")] [Header("Respawn")] [Tooltip("Point de réapparition. Placez un Transform enfant du trigger.")] [SerializeField]
+        private Transform _respawnPoint;
 
-        [Tooltip("Durée pendant laquelle le joueur reste immobilisé et invulnérable.")] [Min(0f)] [SerializeField]
-        private float respawnDuration = 1.5f;
+        [FormerlySerializedAs("respawnDuration")] [Tooltip("Durée pendant laquelle le joueur reste immobilisé et invulnérable.")] [Min(0f)] [SerializeField]
+        private float _respawnDuration = 1.5f;
 
-        [Tooltip("Conserver la rotation actuelle du joueur au respawn.")] [SerializeField]
-        private bool preservePlayerRotation;
+        [FormerlySerializedAs("preservePlayerRotation")] [Tooltip("Conserver la rotation actuelle du joueur au respawn.")] [SerializeField]
+        private bool _preservePlayerRotation;
 
 
         // ============================================================
         // DAMAGE
         // ============================================================
 
-        [Header("Damage")] [Tooltip("Dégâts infligés au joueur lors de la chute.")] [Min(0)] [SerializeField]
-        private int damage = 10;
+        [FormerlySerializedAs("damage")] [Header("Damage")] [Tooltip("Dégâts infligés au joueur lors de la chute.")] [Min(0)] [SerializeField]
+        private int _damage = 10;
 
-        [Tooltip("Durée du stun appliqué par HealthModule.ReceiveHit.")] [Min(0f)] [SerializeField]
-        private float damageStunDuration;
+        [FormerlySerializedAs("damageStunDuration")] [Tooltip("Durée du stun appliqué par HealthModule.ReceiveHit.")] [Min(0f)] [SerializeField]
+        private float _damageStunDuration;
 
 
         // ============================================================
         // BLINK
         // ============================================================
 
-        [Header("Blink")] [Tooltip("Active le clignotement du joueur pendant le respawn.")] [SerializeField]
-        private bool blinkPlayer = true;
+        [FormerlySerializedAs("blinkPlayer")] [Header("Blink")] [Tooltip("Active le clignotement du joueur pendant le respawn.")] [SerializeField]
+        private bool _blinkPlayer = true;
 
-        [Tooltip("Intervalle entre chaque alternance visible/invisible.")] [Min(0.01f)] [SerializeField]
-        private float blinkInterval = 0.1f;
+        [FormerlySerializedAs("blinkInterval")] [Tooltip("Intervalle entre chaque alternance visible/invisible.")] [Min(0.01f)] [SerializeField]
+        private float _blinkInterval = 0.1f;
 
-        [Tooltip("Le clignotement ignore Time.timeScale.")] [SerializeField]
-        private bool blinkIgnoresTimeScale = true;
+        [FormerlySerializedAs("blinkIgnoresTimeScale")] [Tooltip("Le clignotement ignore Time.timeScale.")] [SerializeField]
+        private bool _blinkIgnoresTimeScale = true;
 
 
         // ============================================================
         // DETECTION
         // ============================================================
 
-        [Header("Detection")] [Tooltip("Collider utilisé pour détecter les joueurs.")] [SerializeField]
-        private Collider triggerVolume;
+        [FormerlySerializedAs("triggerVolume")] [Header("Detection")] [Tooltip("Collider utilisé pour détecter les joueurs.")] [SerializeField]
+        private Collider _triggerVolume;
 
-        [Tooltip("Autorise un nouveau déclenchement après être sorti du trigger.")] [SerializeField]
-        private bool allowRetriggerAfterExit = true;
+        [FormerlySerializedAs("allowRetriggerAfterExit")] [Tooltip("Autorise un nouveau déclenchement après être sorti du trigger.")] [SerializeField]
+        private bool _allowRetriggerAfterExit = true;
 
 
         // ============================================================
         // DEBUG
         // ============================================================
 
-        [Header("Debug")] [SerializeField] private bool showDebugLogs;
+        [FormerlySerializedAs("showDebugLogs")] [Header("Debug")] [SerializeField] private bool _showDebugLogs;
 
         private readonly Dictionary<PlayerMovement, PlayerRespawnState> _activePlayers = new();
 
@@ -87,16 +88,16 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
 
         private void Awake()
         {
-            if (triggerVolume == null)
-                triggerVolume = GetComponent<Collider>();
+            if (_triggerVolume == null)
+                _triggerVolume = GetComponent<Collider>();
 
-            if (respawnPoint == null)
+            if (_respawnPoint == null)
                 FindRespawnPoint();
 
-            if (triggerVolume != null)
-                triggerVolume.isTrigger = true;
+            if (_triggerVolume != null)
+                _triggerVolume.isTrigger = true;
 
-            if (respawnPoint == null)
+            if (_respawnPoint == null)
                 Debug.LogError(
                     $"[{nameof(FallingPlayerTrigger)}] {name}: RespawnPoint manquant.",
                     this);
@@ -109,10 +110,10 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
 
         private void Reset()
         {
-            triggerVolume = GetComponent<Collider>();
+            _triggerVolume = GetComponent<Collider>();
 
-            if (triggerVolume != null)
-                triggerVolume.isTrigger = true;
+            if (_triggerVolume != null)
+                _triggerVolume.isTrigger = true;
 
             FindRespawnPoint();
         }
@@ -143,7 +144,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
 
         private void OnDrawGizmosSelected()
         {
-            Transform point = respawnPoint;
+            Transform point = _respawnPoint;
 
             if (point == null)
                 point = transform.Find("RespawnPoint");
@@ -172,7 +173,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
 
         private void OnTriggerExit(Collider other)
         {
-            if (!allowRetriggerAfterExit)
+            if (!_allowRetriggerAfterExit)
                 return;
 
             PlayerMovement player =
@@ -188,7 +189,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             {
                 _playersInside.Remove(player);
 
-                if (showDebugLogs)
+                if (_showDebugLogs)
                     Debug.Log(
                         $"[{nameof(FallingPlayerTrigger)}] {player.name}: sortie du trigger.",
                         this);
@@ -202,16 +203,16 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
 
         private void OnValidate()
         {
-            if (triggerVolume == null)
-                triggerVolume = GetComponent<Collider>();
+            if (_triggerVolume == null)
+                _triggerVolume = GetComponent<Collider>();
 
-            respawnDuration = Mathf.Max(0f, respawnDuration);
+            _respawnDuration = Mathf.Max(0f, _respawnDuration);
 
-            damage = Mathf.Max(0, damage);
+            _damage = Mathf.Max(0, _damage);
 
-            damageStunDuration = Mathf.Max(0f, damageStunDuration);
+            _damageStunDuration = Mathf.Max(0f, _damageStunDuration);
 
-            blinkInterval = Mathf.Max(0.01f, blinkInterval);
+            _blinkInterval = Mathf.Max(0.01f, _blinkInterval);
         }
 
         private void FindRespawnPoint()
@@ -219,7 +220,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             Transform found = transform.Find("RespawnPoint");
 
             if (found != null)
-                respawnPoint = found;
+                _respawnPoint = found;
         }
 
         private void TryProcessPlayer(Collider other)
@@ -238,7 +239,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             if (!_playersInside.Add(player))
                 return;
 
-            if (respawnPoint == null)
+            if (_respawnPoint == null)
             {
                 Debug.LogError(
                     $"[{nameof(FallingPlayerTrigger)}] {name}: RespawnPoint manquant.",
@@ -345,18 +346,18 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             // Les dégâts sont appliqués une seule fois, au début
             // du traitement, avant l'activation de l'invulnérabilité.
 
-            if (health != null && damage > 0)
+            if (health != null && _damage > 0)
                 health.ReceiveHit(
-                    damage,
+                    _damage,
                     transform.position,
                     0f,
                     0f,
                     AnimationCurve.Linear(0f, 0f, 1f, 1f),
-                    damageStunDuration,
+                    _damageStunDuration,
                     0f,
-                    blinkInterval,
+                    _blinkInterval,
                     Color.white);
-            else if (health == null && showDebugLogs)
+            else if (health == null && _showDebugLogs)
                 Debug.LogWarning(
                     $"[{nameof(FallingPlayerTrigger)}] {player.name}: HealthModule introuvable.",
                     player);
@@ -381,20 +382,20 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             // STEP 5 - TELEPORT IMMEDIATELY
             // --------------------------------------------------------
 
-            player.transform.position = respawnPoint.position;
+            player.transform.position = _respawnPoint.position;
 
-            player.transform.rotation = preservePlayerRotation
+            player.transform.rotation = _preservePlayerRotation
                 ? state.OriginalRotation
-                : respawnPoint.rotation;
+                : _respawnPoint.rotation;
 
             Physics.SyncTransforms();
 
 
-            if (showDebugLogs)
+            if (_showDebugLogs)
                 Debug.Log(
                     $"[{nameof(FallingPlayerTrigger)}] {player.name}: " +
-                    $"déplacement annulé, dégâts appliqués ({damage}), " +
-                    $"téléportation effectuée. Respawn : {respawnDuration:F2}s.",
+                    $"déplacement annulé, dégâts appliqués ({_damage}), " +
+                    $"téléportation effectuée. Respawn : {_respawnDuration:F2}s.",
                     this);
 
 
@@ -407,23 +408,23 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             // HealthModule conserve son invulnérabilité.
 
             float elapsed = 0f;
-            float nextBlink = blinkInterval;
+            float nextBlink = _blinkInterval;
 
             bool visible = true;
 
-            while (elapsed < respawnDuration)
+            while (elapsed < _respawnDuration)
             {
-                float deltaTime = blinkIgnoresTimeScale
+                float deltaTime = _blinkIgnoresTimeScale
                     ? Time.unscaledDeltaTime
                     : Time.deltaTime;
 
                 elapsed += deltaTime;
 
-                if (blinkPlayer && elapsed >= nextBlink)
+                if (_blinkPlayer && elapsed >= nextBlink)
                 {
                     visible = !visible;
 
-                    nextBlink = elapsed + blinkInterval;
+                    nextBlink = elapsed + _blinkInterval;
 
                     for (int i = 0; i < renderers.Length; i++)
                         if (renderers[i] != null)
@@ -456,13 +457,13 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
 
             yield return new WaitForFixedUpdate();
 
-            if (player != null && allowRetriggerAfterExit)
+            if (player != null && _allowRetriggerAfterExit)
                 // Si le joueur est sorti de la zone pendant son respawn,
                 // il peut immédiatement déclencher un nouveau traitement.
                 if (!HasOtherColliderInside(player, null))
                     _playersInside.Remove(player);
 
-            if (showDebugLogs && player != null)
+            if (_showDebugLogs && player != null)
                 Debug.Log(
                     $"[{nameof(FallingPlayerTrigger)}] {player.name}: respawn terminé.",
                     this);
@@ -514,7 +515,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             PlayerMovement player,
             Collider exitingCollider)
         {
-            if (player == null || triggerVolume == null)
+            if (player == null || _triggerVolume == null)
                 return false;
 
             Collider[] playerColliders =
@@ -530,7 +531,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
                     !candidate.gameObject.activeInHierarchy)
                     continue;
 
-                if (triggerVolume.bounds.Intersects(candidate.bounds))
+                if (_triggerVolume.bounds.Intersects(candidate.bounds))
                     return true;
             }
 

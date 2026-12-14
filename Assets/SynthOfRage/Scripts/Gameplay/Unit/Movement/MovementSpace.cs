@@ -4,6 +4,7 @@ using SynthOfRage.Scripts.Gameplay.Unit.Movement.Boundaries;
 using SynthOfRage.Scripts.Gameplay.Unit.Movement.Transitions;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
 {
@@ -18,26 +19,31 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
             SideRight
         }
 
+        [FormerlySerializedAs("centerPos")]
         [Header("Movement Space")]
-        [SerializeField] private Vector3 centerPos;
-        [SerializeField] private Vector3 size = new Vector3(10f, 2f, 7f);
+        [SerializeField] private Vector3 _centerPos;
+        [FormerlySerializedAs("size")] [SerializeField] private Vector3 _size = new Vector3(10f, 2f, 7f);
 
+        [FormerlySerializedAs("internalPlayer")]
         [Header("Players")]
-        [SerializeField] private List<GameObject> internalPlayer = new List<GameObject>(4);
+        [SerializeField] private List<GameObject> _internalPlayer = new List<GameObject>(4);
 
+        [FormerlySerializedAs("boundaries")]
         [Header("Boundaries")]
-        [SerializeField] private MSBoundary boundaries = new MSBoundary(new Vector3(10f, 2f, 7f));
+        [SerializeField] private MSBoundary _boundaries = new MSBoundary(new Vector3(10f, 2f, 7f));
 
+        [FormerlySerializedAs("depthMinConnection")]
         [Header("Connections")]
-        [SerializeField] private MovementSpaceConnection depthMinConnection = new MovementSpaceConnection();
-        [SerializeField] private MovementSpaceConnection depthMaxConnection = new MovementSpaceConnection();
-        [SerializeField] private MovementSpaceConnection sideLeftConnection = new MovementSpaceConnection();
-        [SerializeField] private MovementSpaceConnection sideRightConnection = new MovementSpaceConnection();
+        [SerializeField] private MovementSpaceConnection _depthMinConnection = new MovementSpaceConnection();
+        [FormerlySerializedAs("depthMaxConnection")] [SerializeField] private MovementSpaceConnection _depthMaxConnection = new MovementSpaceConnection();
+        [FormerlySerializedAs("sideLeftConnection")] [SerializeField] private MovementSpaceConnection _sideLeftConnection = new MovementSpaceConnection();
+        [FormerlySerializedAs("sideRightConnection")] [SerializeField] private MovementSpaceConnection _sideRightConnection = new MovementSpaceConnection();
 
+        [FormerlySerializedAs("debugger")]
         [Header("Debug")]
-        [SerializeField] private MovementSpaceDebugger debugger = new MovementSpaceDebugger();
+        [SerializeField] private MovementSpaceDebugger _debugger = new MovementSpaceDebugger();
 
-        private readonly MovementSpaceTransitionBlender transitionBlender =
+        private readonly MovementSpaceTransitionBlender _transitionBlender =
             new MovementSpaceTransitionBlender();
 
         // A player keeps the same outgoing boundary for the whole transition.
@@ -51,8 +57,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
             public float GeometricProgress; // TODO: Unused variable ?
         }
 
-        private readonly Dictionary<GameObject, ActiveTransition> activeTransitions =
-            new Dictionary<GameObject, ActiveTransition>();
+        private readonly Dictionary<GameObject, ActiveTransition> _activeTransitions = new Dictionary<GameObject, ActiveTransition>();
 
         private sealed class PlayerRegistration
         {
@@ -62,7 +67,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
 
         // Component contracts are cached at trigger registration, never queried
         // during movement processing.
-        private readonly Dictionary<GameObject, PlayerRegistration> playerRegistrations =
+        private readonly Dictionary<GameObject, PlayerRegistration> _playerRegistrations =
             new Dictionary<GameObject, PlayerRegistration>();
 
         // Global exclusive ownership prevents overlapping trigger volumes from
@@ -71,28 +76,28 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
         [AutoStaticsCleanup] private static readonly Dictionary<GameObject, MovementSpace> _playerOwners = new Dictionary<GameObject, MovementSpace>();
 
         // Immutable runtime snapshot: rebuilt only when the component is initialized/validated.
-        private Matrix4x4 cachedWorldToLocal;
-        private Matrix4x4 cachedLocalToWorld;
-        private Vector3 cachedCenterWorld;
-        private Quaternion cachedWorldRotation;
-        private Vector3 cachedMin;
-        private Vector3 cachedMax;
-        private bool cachedLeftLimit;
-        private bool cachedRightLimit;
-        private bool cachedFrontLimit;
-        private bool cachedBackLimit;
-        private bool boundsCacheReady;
+        private Matrix4x4 _cachedWorldToLocal;
+        private Matrix4x4 _cachedLocalToWorld;
+        private Vector3 _cachedCenterWorld;
+        private Quaternion _cachedWorldRotation;
+        private Vector3 _cachedMin;
+        private Vector3 _cachedMax;
+        private bool _cachedLeftLimit;
+        private bool _cachedRightLimit;
+        private bool _cachedFrontLimit;
+        private bool _cachedBackLimit;
+        private bool _boundsCacheReady;
 
-        public Vector3 CenterPos => centerPos;
-        public Vector3 Size => size;
-        public IReadOnlyList<GameObject> InternalPlayer => internalPlayer;
-        public MSBoundary Boundaries => boundaries;
-        public MovementSpaceDebugger Debugger => debugger;
+        public Vector3 CenterPos => _centerPos;
+        public Vector3 Size => _size;
+        public IReadOnlyList<GameObject> InternalPlayer => _internalPlayer;
+        public MSBoundary Boundaries => _boundaries;
+        public MovementSpaceDebugger Debugger => _debugger;
 
-        public MovementSpaceConnection DepthMinConnectionSettings => depthMinConnection;
-        public MovementSpaceConnection DepthMaxConnectionSettings => depthMaxConnection;
-        public MovementSpaceConnection SideLeftConnectionSettings => sideLeftConnection;
-        public MovementSpaceConnection SideRightConnectionSettings => sideRightConnection;
+        public MovementSpaceConnection DepthMinConnectionSettings => _depthMinConnection;
+        public MovementSpaceConnection DepthMaxConnectionSettings => _depthMaxConnection;
+        public MovementSpaceConnection SideLeftConnectionSettings => _sideLeftConnection;
+        public MovementSpaceConnection SideRightConnectionSettings => _sideRightConnection;
 
         private void Awake()
         {
@@ -101,61 +106,61 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
 
         private void OnValidate()
         {
-            size.x = Mathf.Max(0.01f, size.x);
-            size.y = Mathf.Max(0.01f, size.y);
-            size.z = Mathf.Max(0.01f, size.z);
+            _size.x = Mathf.Max(0.01f, _size.x);
+            _size.y = Mathf.Max(0.01f, _size.y);
+            _size.z = Mathf.Max(0.01f, _size.z);
 
             EnsureRuntimeData();
 
-            depthMinConnection.Validate();
-            depthMaxConnection.Validate();
-            sideLeftConnection.Validate();
-            sideRightConnection.Validate();
+            _depthMinConnection.Validate();
+            _depthMaxConnection.Validate();
+            _sideLeftConnection.Validate();
+            _sideRightConnection.Validate();
         }
 
         private void EnsureRuntimeData()
         {
-            if (internalPlayer == null)
-                internalPlayer = new List<GameObject>(4);
+            if (_internalPlayer == null)
+                _internalPlayer = new List<GameObject>(4);
 
-            if (boundaries == null)
-                boundaries = new MSBoundary(size);
+            if (_boundaries == null)
+                _boundaries = new MSBoundary(_size);
 
-            boundaries.Configure(size);
+            _boundaries.Configure(_size);
             RebuildBoundsCache();
 
-            if (debugger == null)
-                debugger = new MovementSpaceDebugger();
+            if (_debugger == null)
+                _debugger = new MovementSpaceDebugger();
 
-            if (depthMinConnection == null)
-                depthMinConnection = new MovementSpaceConnection();
+            if (_depthMinConnection == null)
+                _depthMinConnection = new MovementSpaceConnection();
 
-            if (depthMaxConnection == null)
-                depthMaxConnection = new MovementSpaceConnection();
+            if (_depthMaxConnection == null)
+                _depthMaxConnection = new MovementSpaceConnection();
 
-            if (sideLeftConnection == null)
-                sideLeftConnection = new MovementSpaceConnection();
+            if (_sideLeftConnection == null)
+                _sideLeftConnection = new MovementSpaceConnection();
 
-            if (sideRightConnection == null)
-                sideRightConnection = new MovementSpaceConnection();
+            if (_sideRightConnection == null)
+                _sideRightConnection = new MovementSpaceConnection();
         }
 
         private void RebuildBoundsCache()
         {
             RefreshWorldTransformCache(force: true);
 
-            MSBoundary.BoundarySide left = boundaries.LeftSide;
-            MSBoundary.BoundarySide right = boundaries.RightSide;
-            MSBoundary.BoundarySide front = boundaries.FrontSide;
-            MSBoundary.BoundarySide back = boundaries.BackSide;
+            MSBoundary.BoundarySide left = _boundaries.LeftSide;
+            MSBoundary.BoundarySide right = _boundaries.RightSide;
+            MSBoundary.BoundarySide front = _boundaries.FrontSide;
+            MSBoundary.BoundarySide back = _boundaries.BackSide;
 
-            cachedMin = new Vector3(left.Position.x, float.NegativeInfinity, front.Position.z);
-            cachedMax = new Vector3(right.Position.x, float.PositiveInfinity, back.Position.z);
-            cachedLeftLimit = left.IsLimit;
-            cachedRightLimit = right.IsLimit;
-            cachedFrontLimit = front.IsLimit;
-            cachedBackLimit = back.IsLimit;
-            boundsCacheReady = true;
+            _cachedMin = new Vector3(left.Position.x, float.NegativeInfinity, front.Position.z);
+            _cachedMax = new Vector3(right.Position.x, float.PositiveInfinity, back.Position.z);
+            _cachedLeftLimit = left.IsLimit;
+            _cachedRightLimit = right.IsLimit;
+            _cachedFrontLimit = front.IsLimit;
+            _cachedBackLimit = back.IsLimit;
+            _boundsCacheReady = true;
         }
 
         /// <summary>
@@ -167,13 +172,13 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
         private void RefreshWorldTransformCache(bool force = false)
         {
             Matrix4x4 currentLocalToWorld = transform.localToWorldMatrix;
-            if (!force && boundsCacheReady && currentLocalToWorld == cachedLocalToWorld)
+            if (!force && _boundsCacheReady && currentLocalToWorld == _cachedLocalToWorld)
                 return;
 
-            cachedLocalToWorld = currentLocalToWorld;
-            cachedWorldToLocal = transform.worldToLocalMatrix;
-            cachedCenterWorld = currentLocalToWorld.MultiplyPoint3x4(centerPos);
-            cachedWorldRotation = transform.rotation;
+            _cachedLocalToWorld = currentLocalToWorld;
+            _cachedWorldToLocal = transform.worldToLocalMatrix;
+            _cachedCenterWorld = currentLocalToWorld.MultiplyPoint3x4(_centerPos);
+            _cachedWorldRotation = transform.rotation;
         }
 
         /// <summary>
@@ -190,7 +195,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
             RefreshWorldTransformCache();
 
             if (player == null ||
-                !playerRegistrations.TryGetValue(player, out PlayerRegistration registration))
+                !_playerRegistrations.TryGetValue(player, out PlayerRegistration registration))
                 return;
 
             IMovementSpaceParticipant participant = registration.Participant;
@@ -252,7 +257,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
                 currentOwner != null && currentOwner != this)
                 return;
 
-            if (playerRegistrations.ContainsKey(player))
+            if (_playerRegistrations.ContainsKey(player))
                 return;
 
             IMovementSpaceParticipant participant =
@@ -266,8 +271,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
             IMovementSpaceRotationReceiver rotationReceiver =
                 player.GetComponent(typeof(IMovementSpaceRotationReceiver)) as IMovementSpaceRotationReceiver;
 
-            internalPlayer.Add(player);
-            playerRegistrations.Add(player, new PlayerRegistration
+            _internalPlayer.Add(player);
+            _playerRegistrations.Add(player, new PlayerRegistration
             {
                 Participant = participant,
                 RotationReceiver = rotationReceiver
@@ -316,7 +321,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
             target = null;
 
             // A hard source boundary is never a traversable connection.
-            if (boundaries.GetSide(boundary).IsLimit ||
+            if (_boundaries.GetSide(boundary).IsLimit ||
                 !IsPastBoundary(localPosition, boundary))
                 return false;
 
@@ -341,18 +346,18 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
             if (player == null)
                 return;
 
-            activeTransitions.Remove(player);
+            _activeTransitions.Remove(player);
 
-            playerRegistrations.TryGetValue(player, out PlayerRegistration registration);
-            playerRegistrations.Remove(player);
+            _playerRegistrations.TryGetValue(player, out PlayerRegistration registration);
+            _playerRegistrations.Remove(player);
 
             if (_playerOwners.TryGetValue(player, out MovementSpace owner) && owner == this)
                 _playerOwners.Remove(player);
 
-            for (int i = internalPlayer.Count - 1; i >= 0; i--)
+            for (int i = _internalPlayer.Count - 1; i >= 0; i--)
             {
-                if (internalPlayer[i] == player)
-                    internalPlayer.RemoveAt(i);
+                if (_internalPlayer[i] == player)
+                    _internalPlayer.RemoveAt(i);
             }
 
             if (registration?.Participant != null &&
@@ -372,7 +377,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
 
             Vector3 position = player.transform.position;
 
-            if (activeTransitions.TryGetValue(player, out ActiveTransition active))
+            if (_activeTransitions.TryGetValue(player, out ActiveTransition active))
             {
                 // Keep evaluating only the boundary selected at transition start.
                 // If the player reverses out of the blend corridor, cancel the
@@ -394,7 +399,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
                 // The player remains registered only here; the target cannot
                 // acquire ownership until a later completed handoff.
                 rotationReceiver?.SetMovementSpaceRotation(transform.rotation);
-                activeTransitions.Remove(player);
+                _activeTransitions.Remove(player);
             }
 
             if (!TryGetAnyBlendRotation(position, out result) ||
@@ -410,7 +415,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
                 GeometricProgress = result.GeometricProgress
             };
 
-            activeTransitions[player] = active;
+            _activeTransitions[player] = active;
             return true;
         }
 
@@ -418,10 +423,10 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
         {
             switch (boundary)
             {
-                case Boundary.DepthMin: return depthMinConnection;
-                case Boundary.DepthMax: return depthMaxConnection;
-                case Boundary.SideLeft: return sideLeftConnection;
-                case Boundary.SideRight: return sideRightConnection;
+                case Boundary.DepthMin: return _depthMinConnection;
+                case Boundary.DepthMax: return _depthMaxConnection;
+                case Boundary.SideLeft: return _sideLeftConnection;
+                case Boundary.SideRight: return _sideRightConnection;
                 default: return null;
             }
         }
@@ -429,8 +434,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
         public float GetMovementLength(Boundary boundary)
         {
             return boundary == Boundary.DepthMin || boundary == Boundary.DepthMax
-                ? size.z
-                : size.x;
+                ? _size.z
+                : _size.x;
         }
 
         public Vector3 GetBoundaryWorldPoint(Boundary boundary)
@@ -447,26 +452,26 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
         {
             RefreshWorldTransformCache();
 
-            MSBoundary.BoundarySide side = boundaries.GetSide(boundary);
-            Vector3 localPoint = centerPos + side.Position;
+            MSBoundary.BoundarySide side = _boundaries.GetSide(boundary);
+            Vector3 localPoint = _centerPos + side.Position;
             float t = Mathf.Clamp01(normalizedAlongBoundary);
 
             if (boundary == Boundary.SideLeft || boundary == Boundary.SideRight)
             {
-                localPoint.z = centerPos.z + Mathf.Lerp(
-                    boundaries.FrontSide.Position.z,
-                    boundaries.BackSide.Position.z,
+                localPoint.z = _centerPos.z + Mathf.Lerp(
+                    _boundaries.FrontSide.Position.z,
+                    _boundaries.BackSide.Position.z,
                     t);
             }
             else
             {
-                localPoint.x = centerPos.x + Mathf.Lerp(
-                    boundaries.LeftSide.Position.x,
-                    boundaries.RightSide.Position.x,
+                localPoint.x = _centerPos.x + Mathf.Lerp(
+                    _boundaries.LeftSide.Position.x,
+                    _boundaries.RightSide.Position.x,
                     t);
             }
 
-            return (boundsCacheReady ? cachedLocalToWorld : transform.localToWorldMatrix)
+            return (_boundsCacheReady ? _cachedLocalToWorld : transform.localToWorldMatrix)
                 .MultiplyPoint3x4(localPoint);
         }
 
@@ -483,14 +488,14 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
 
             if (boundary == Boundary.SideLeft || boundary == Boundary.SideRight)
             {
-                min = centerPos.z + boundaries.FrontSide.Position.z;
-                max = centerPos.z + boundaries.BackSide.Position.z;
+                min = _centerPos.z + _boundaries.FrontSide.Position.z;
+                max = _centerPos.z + _boundaries.BackSide.Position.z;
                 value = localPosition.z;
             }
             else
             {
-                min = centerPos.x + boundaries.LeftSide.Position.x;
-                max = centerPos.x + boundaries.RightSide.Position.x;
+                min = _centerPos.x + _boundaries.LeftSide.Position.x;
+                max = _centerPos.x + _boundaries.RightSide.Position.x;
                 value = localPosition.x;
             }
 
@@ -507,12 +512,12 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
         /// </summary>
         public Vector3 WorldToLocalPointCached(Vector3 worldPosition)
         {
-            if (!boundsCacheReady)
+            if (!_boundsCacheReady)
                 RebuildBoundsCache();
             else
                 RefreshWorldTransformCache();
 
-            return cachedWorldToLocal.MultiplyPoint3x4(worldPosition);
+            return _cachedWorldToLocal.MultiplyPoint3x4(worldPosition);
         }
 
         public Vector3 GetInsideDirection(Boundary boundary)
@@ -529,8 +534,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
 
         public float GetDistanceToBoundary(Vector3 localPosition, Boundary boundary)
         {
-            Vector3 centered = localPosition - centerPos;
-            MSBoundary.BoundarySide side = boundaries.GetSide(boundary);
+            Vector3 centered = localPosition - _centerPos;
+            MSBoundary.BoundarySide side = _boundaries.GetSide(boundary);
 
             switch (boundary)
             {
@@ -544,8 +549,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
 
         public bool IsPastBoundary(Vector3 localPosition, Boundary boundary)
         {
-            Vector3 centered = localPosition - centerPos;
-            MSBoundary.BoundarySide side = boundaries.GetSide(boundary);
+            Vector3 centered = localPosition - _centerPos;
+            MSBoundary.BoundarySide side = _boundaries.GetSide(boundary);
 
             switch (boundary)
             {
@@ -563,16 +568,16 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
         /// </summary>
         public bool IsWithinDepthLimits(Vector3 worldPosition)
         {
-            if (!boundsCacheReady)
+            if (!_boundsCacheReady)
                 RebuildBoundsCache();
             else
                 RefreshWorldTransformCache();
 
-            Vector3 localPosition = cachedWorldToLocal.MultiplyPoint3x4(worldPosition) - centerPos;
+            Vector3 localPosition = _cachedWorldToLocal.MultiplyPoint3x4(worldPosition) - _centerPos;
             const float tolerance = 0.001f;
 
-            if (cachedFrontLimit && localPosition.z < cachedMin.z - tolerance) return false;
-            if (cachedBackLimit && localPosition.z > cachedMax.z + tolerance) return false;
+            if (_cachedFrontLimit && localPosition.z < _cachedMin.z - tolerance) return false;
+            if (_cachedBackLimit && localPosition.z > _cachedMax.z + tolerance) return false;
 
             return true;
         }
@@ -591,22 +596,22 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
         /// </summary>
         private bool IsInsideHardBounds(Vector3 worldPosition, Boundary? openBoundary)
         {
-            if (!boundsCacheReady)
+            if (!_boundsCacheReady)
                 RebuildBoundsCache();
             else
                 RefreshWorldTransformCache();
 
-            Vector3 localPosition = cachedWorldToLocal.MultiplyPoint3x4(worldPosition) - centerPos;
+            Vector3 localPosition = _cachedWorldToLocal.MultiplyPoint3x4(worldPosition) - _centerPos;
             const float tolerance = 0.001f;
 
-            if (cachedLeftLimit && openBoundary != Boundary.SideLeft &&
-                localPosition.x < cachedMin.x - tolerance) return false;
-            if (cachedRightLimit && openBoundary != Boundary.SideRight &&
-                localPosition.x > cachedMax.x + tolerance) return false;
-            if (cachedFrontLimit && openBoundary != Boundary.DepthMin &&
-                localPosition.z < cachedMin.z - tolerance) return false;
-            if (cachedBackLimit && openBoundary != Boundary.DepthMax &&
-                localPosition.z > cachedMax.z + tolerance) return false;
+            if (_cachedLeftLimit && openBoundary != Boundary.SideLeft &&
+                localPosition.x < _cachedMin.x - tolerance) return false;
+            if (_cachedRightLimit && openBoundary != Boundary.SideRight &&
+                localPosition.x > _cachedMax.x + tolerance) return false;
+            if (_cachedFrontLimit && openBoundary != Boundary.DepthMin &&
+                localPosition.z < _cachedMin.z - tolerance) return false;
+            if (_cachedBackLimit && openBoundary != Boundary.DepthMax &&
+                localPosition.z > _cachedMax.z + tolerance) return false;
 
             return true;
         }
@@ -619,7 +624,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
         public Vector3 BoundaryConstraintCalculation(Vector3 worldPosition, GameObject player)
         {
             if (player != null &&
-                activeTransitions.TryGetValue(player, out ActiveTransition active) &&
+                _activeTransitions.TryGetValue(player, out ActiveTransition active) &&
                 active.Target != null)
             {
                 // The transition is a temporary side-scrolling plane between
@@ -709,32 +714,32 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
                 corridor.TargetBoundary == Boundary.SideRight;
 
             Vector3 sourceAxis = sourceSideEntry
-                ? cachedWorldRotation * Vector3.forward
-                : cachedWorldRotation * Vector3.right;
+                ? _cachedWorldRotation * Vector3.forward
+                : _cachedWorldRotation * Vector3.right;
             Vector3 targetAxis = targetSideEntry
-                ? target.cachedWorldRotation * Vector3.forward
-                : target.cachedWorldRotation * Vector3.right;
+                ? target._cachedWorldRotation * Vector3.forward
+                : target._cachedWorldRotation * Vector3.right;
 
             MSBoundary.BoundarySide sourceMin = sourceSideEntry
-                ? boundaries.FrontSide
-                : boundaries.LeftSide;
+                ? _boundaries.FrontSide
+                : _boundaries.LeftSide;
             MSBoundary.BoundarySide sourceMax = sourceSideEntry
-                ? boundaries.BackSide
-                : boundaries.RightSide;
+                ? _boundaries.BackSide
+                : _boundaries.RightSide;
             MSBoundary.BoundarySide targetMin = targetSideEntry
-                ? target.boundaries.FrontSide
-                : target.boundaries.LeftSide;
+                ? target._boundaries.FrontSide
+                : target._boundaries.LeftSide;
             MSBoundary.BoundarySide targetMax = targetSideEntry
-                ? target.boundaries.BackSide
-                : target.boundaries.RightSide;
+                ? target._boundaries.BackSide
+                : target._boundaries.RightSide;
 
-            Vector3 sourceMinPlane = cachedCenterWorld + sourceAxis *
+            Vector3 sourceMinPlane = _cachedCenterWorld + sourceAxis *
                 (sourceSideEntry ? sourceMin.Position.z : sourceMin.Position.x);
-            Vector3 sourceMaxPlane = cachedCenterWorld + sourceAxis *
+            Vector3 sourceMaxPlane = _cachedCenterWorld + sourceAxis *
                 (sourceSideEntry ? sourceMax.Position.z : sourceMax.Position.x);
-            Vector3 targetMinPlane = target.cachedCenterWorld + targetAxis *
+            Vector3 targetMinPlane = target._cachedCenterWorld + targetAxis *
                 (targetSideEntry ? targetMin.Position.z : targetMin.Position.x);
-            Vector3 targetMaxPlane = target.cachedCenterWorld + targetAxis *
+            Vector3 targetMaxPlane = target._cachedCenterWorld + targetAxis *
                 (targetSideEntry ? targetMax.Position.z : targetMax.Position.x);
 
             bool targetAxisFlipped = Vector3.Dot(sourceAxis, targetAxis) < 0f;
@@ -799,23 +804,23 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
 
         private Vector3 ConstrainToBounds(Vector3 worldPosition, Boundary? openBoundary)
         {
-            if (!boundsCacheReady)
+            if (!_boundsCacheReady)
                 RebuildBoundsCache();
             else
                 RefreshWorldTransformCache();
 
-            Vector3 localPosition = cachedWorldToLocal.MultiplyPoint3x4(worldPosition) - centerPos;
+            Vector3 localPosition = _cachedWorldToLocal.MultiplyPoint3x4(worldPosition) - _centerPos;
 
-            if (cachedLeftLimit && openBoundary != Boundary.SideLeft)
-                localPosition.x = Mathf.Max(localPosition.x, cachedMin.x);
-            if (cachedRightLimit && openBoundary != Boundary.SideRight)
-                localPosition.x = Mathf.Min(localPosition.x, cachedMax.x);
-            if (cachedFrontLimit && openBoundary != Boundary.DepthMin)
-                localPosition.z = Mathf.Max(localPosition.z, cachedMin.z);
-            if (cachedBackLimit && openBoundary != Boundary.DepthMax)
-                localPosition.z = Mathf.Min(localPosition.z, cachedMax.z);
+            if (_cachedLeftLimit && openBoundary != Boundary.SideLeft)
+                localPosition.x = Mathf.Max(localPosition.x, _cachedMin.x);
+            if (_cachedRightLimit && openBoundary != Boundary.SideRight)
+                localPosition.x = Mathf.Min(localPosition.x, _cachedMax.x);
+            if (_cachedFrontLimit && openBoundary != Boundary.DepthMin)
+                localPosition.z = Mathf.Max(localPosition.z, _cachedMin.z);
+            if (_cachedBackLimit && openBoundary != Boundary.DepthMax)
+                localPosition.z = Mathf.Min(localPosition.z, _cachedMax.z);
 
-            return cachedLocalToWorld.MultiplyPoint3x4(localPosition + centerPos);
+            return _cachedLocalToWorld.MultiplyPoint3x4(localPosition + _centerPos);
         }
 
         // Unused ?
@@ -836,19 +841,19 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
         /// </summary>
         public Vector3 BoundaryConstraintCalculation(Vector3 worldPosition)
         {
-            if (!boundsCacheReady)
+            if (!_boundsCacheReady)
                 RebuildBoundsCache();
             else
                 RefreshWorldTransformCache();
 
-            Vector3 localPosition = cachedWorldToLocal.MultiplyPoint3x4(worldPosition) - centerPos;
+            Vector3 localPosition = _cachedWorldToLocal.MultiplyPoint3x4(worldPosition) - _centerPos;
 
-            if (cachedLeftLimit) localPosition.x = Mathf.Max(localPosition.x, cachedMin.x);
-            if (cachedRightLimit) localPosition.x = Mathf.Min(localPosition.x, cachedMax.x);
-            if (cachedFrontLimit) localPosition.z = Mathf.Max(localPosition.z, cachedMin.z);
-            if (cachedBackLimit) localPosition.z = Mathf.Min(localPosition.z, cachedMax.z);
+            if (_cachedLeftLimit) localPosition.x = Mathf.Max(localPosition.x, _cachedMin.x);
+            if (_cachedRightLimit) localPosition.x = Mathf.Min(localPosition.x, _cachedMax.x);
+            if (_cachedFrontLimit) localPosition.z = Mathf.Max(localPosition.z, _cachedMin.z);
+            if (_cachedBackLimit) localPosition.z = Mathf.Min(localPosition.z, _cachedMax.z);
 
-            return cachedLocalToWorld.MultiplyPoint3x4(localPosition + centerPos);
+            return _cachedLocalToWorld.MultiplyPoint3x4(localPosition + _centerPos);
         }
 
         /// <summary>
@@ -867,7 +872,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
             if (target != null)
                 target.RefreshWorldTransformCache();
 
-            return transitionBlender.BlendingCalculation(
+            return _transitionBlender.BlendingCalculation(
                 this,
                 sourceBoundary,
                 worldPosition,
@@ -888,7 +893,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
             result = default;
 
             if (player == null ||
-                !activeTransitions.TryGetValue(player, out ActiveTransition active) ||
+                !_activeTransitions.TryGetValue(player, out ActiveTransition active) ||
                 active == null ||
                 active.Target == null)
                 return false;
@@ -906,26 +911,26 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
             Boundary sourceBoundary,
             out Vector3[] points)
         {
-            return transitionBlender.TryGetCorridorPath(this, sourceBoundary, out points);
+            return _transitionBlender.TryGetCorridorPath(this, sourceBoundary, out points);
         }
 
         public bool TryGetAnyBlendRotation(
             Vector3 worldPosition,
             out MovementSpaceTransitionBlender.BlendResult result)
         {
-            if (!boundaries.FrontSide.IsLimit &&
+            if (!_boundaries.FrontSide.IsLimit &&
                 TryGetBlendRotation(Boundary.DepthMin, worldPosition, out result))
                 return true;
 
-            if (!boundaries.BackSide.IsLimit &&
+            if (!_boundaries.BackSide.IsLimit &&
                 TryGetBlendRotation(Boundary.DepthMax, worldPosition, out result))
                 return true;
 
-            if (!boundaries.LeftSide.IsLimit &&
+            if (!_boundaries.LeftSide.IsLimit &&
                 TryGetBlendRotation(Boundary.SideLeft, worldPosition, out result))
                 return true;
 
-            if (!boundaries.RightSide.IsLimit &&
+            if (!_boundaries.RightSide.IsLimit &&
                 TryGetBlendRotation(Boundary.SideRight, worldPosition, out result))
                 return true;
 
