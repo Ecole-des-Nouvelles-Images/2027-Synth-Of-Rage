@@ -22,13 +22,13 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
         // Shader Properties
         // ---------------------------------------------------------
 
-        private static readonly int MainTexId =
+        private static readonly int _mainTexId =
             Shader.PropertyToID("_MainTex");
 
-        private static readonly int ColorId =
+        private static readonly int _colorId =
             Shader.PropertyToID("_Color");
 
-        private static readonly int BreathingEnabledId =
+        private static readonly int _breathingEnabledId =
             Shader.PropertyToID("_BreathingEnabled");
 
         // ---------------------------------------------------------
@@ -199,9 +199,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             Vector3 upLocal =
                 transform.InverseTransformVector(upWorld);
 
-            float time = Application.isPlaying
-                ? Time.time
-                : (float)Time.realtimeSinceStartup;
+            float time = Application.isPlaying ? Time.time : Time.realtimeSinceStartup;
 
             UpdateMeshVertices(
                 rightLocal,
@@ -358,7 +356,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                 generatedMesh.uv = uvs;
                 generatedMesh.triangles = triangles;
 
-                generatedMesh.colors = new Color[]
+                generatedMesh.colors = new[]
                 {
                     Color.white,
                     Color.white,
@@ -537,18 +535,18 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             meshRenderer.GetPropertyBlock(propertyBlock);
 
             propertyBlock.SetTexture(
-                MainTexId,
+                _mainTexId,
                 spriteTexture
             );
 
             propertyBlock.SetColor(
-                ColorId,
+                _colorId,
                 spriteColor
             );
 
             // Breathing is handled by CPU mesh deformation.
             propertyBlock.SetFloat(
-                BreathingEnabledId,
+                _breathingEnabledId,
                 0f
             );
 
@@ -583,15 +581,15 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             );
         }
 
-        public void SetOutlineEnabled(bool enabled)
+        public void SetOutlineEnabled(bool on)
         {
-            outlineEnabled = enabled;
+            outlineEnabled = on;
 
             if (outlineToggle == null)
                 outlineToggle = GetComponent<Sprite3DOutlineToggle>();
 
             if (outlineToggle != null)
-                outlineToggle.SetOutlineEnabled(enabled);
+                outlineToggle.SetOutlineEnabled(on);
         }
 
         public void EnableOutline()
@@ -604,15 +602,15 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             SetOutlineEnabled(false);
         }
 
-        public void SetAffectOtherOutlines(bool enabled)
+        public void SetAffectOtherOutlines(bool on)
         {
-            affectOtherOutlines = enabled;
+            affectOtherOutlines = on;
 
             if (outlineToggle == null)
                 outlineToggle = GetComponent<Sprite3DOutlineToggle>();
 
             if (outlineToggle != null)
-                outlineToggle.SetAffectOtherOutlines(enabled);
+                outlineToggle.SetAffectOtherOutlines(on);
         }
 
         // ---------------------------------------------------------
@@ -633,14 +631,14 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                 UpdateMaterialProperties(sourceSprite.texture);
         }
 
-        public void SetBreathingEnabled(bool enabled)
+        public void SetBreathingEnabled(bool on)
         {
-            breathingEnabled = enabled;
+            breathingEnabled = on;
         }
 
-        public void SetBillboardEnabled(bool enabled)
+        public void SetBillboardEnabled(bool on)
         {
-            billboardEnabled = enabled;
+            billboardEnabled = on;
         }
 
         public void SetTargetCamera(Camera camera)

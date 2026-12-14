@@ -27,7 +27,7 @@ namespace _Old.Gameplay.Unit.Player
 
         [Header("Local Multiplayer")]
         [Tooltip("0 = Player 1 / First Gamepad. 1 = Player 2 / Second Gamepad.")]
-        [SerializeField, Range(0, 4)] private int playerIndex = 0;
+        [SerializeField, Range(0, 4)] private int playerIndex;
 
         public int PlayerIndex => playerIndex;
         public Gamepad AssignedGamepad { get; private set; }
@@ -173,7 +173,7 @@ namespace _Old.Gameplay.Unit.Player
 
             if (firstReference == null)
             {
-                UnityEngine.Debug.LogError(
+                Debug.LogError(
                     "[PlayerCore] No Input Actions assigned.",
                     this
                 );
@@ -190,7 +190,7 @@ namespace _Old.Gameplay.Unit.Player
                 if (reference != null &&
                     reference.action.actionMap.asset != sourceAsset)
                 {
-                    UnityEngine.Debug.LogError(
+                    Debug.LogError(
                         "[PlayerCore] All Input Actions must belong to the same Input Action Asset.",
                         this
                     );
@@ -218,7 +218,7 @@ namespace _Old.Gameplay.Unit.Player
 
                 if (action == null)
                 {
-                    UnityEngine.Debug.LogError(
+                    Debug.LogError(
                         $"[PlayerCore] Could not find cloned action: {originalReferences[i].action.name}",
                         this
                     );
@@ -251,7 +251,7 @@ namespace _Old.Gameplay.Unit.Player
 
             if (debugEnabled)
             {
-                UnityEngine.Debug.Log(
+                Debug.Log(
                     $"[PlayerCore] Player {playerIndex + 1} initialized.",
                     this
                 );
@@ -310,7 +310,7 @@ namespace _Old.Gameplay.Unit.Player
                 {
                     if (debugEnabled)
                     {
-                        UnityEngine.Debug.LogWarning(
+                        Debug.LogWarning(
                             $"[PlayerCore] Gamepad {playerIndex + 1} is already paired with another Input User.",
                             this
                         );
@@ -330,7 +330,7 @@ namespace _Old.Gameplay.Unit.Player
 
             if (debugEnabled)
             {
-                UnityEngine.Debug.Log(
+                Debug.Log(
                     $"[PlayerCore] Player {playerIndex + 1} assigned to {gamepad.displayName}.",
                     this
                 );
@@ -352,7 +352,7 @@ namespace _Old.Gameplay.Unit.Player
                 {
                     if (debugEnabled)
                     {
-                        UnityEngine.Debug.LogWarning(
+                        Debug.LogWarning(
                             $"[PlayerCore] Player {playerIndex + 1} gamepad disconnected.",
                             this
                         );
@@ -545,7 +545,7 @@ namespace _Old.Gameplay.Unit.Player
         private void HandleJump(InputAction.CallbackContext context)
         {
             if (debugEnabled)
-                UnityEngine.Debug.Log("[PlayerCore] Jump");
+                Debug.Log("[PlayerCore] Jump");
 
             OnPlayerJump?.Invoke();
         }
@@ -553,7 +553,7 @@ namespace _Old.Gameplay.Unit.Player
         private void HandleDash(InputAction.CallbackContext context)
         {
             if (debugEnabled)
-                UnityEngine.Debug.Log("[PlayerCore] Dash");
+                Debug.Log("[PlayerCore] Dash");
 
             OnPlayerDash?.Invoke();
         }
@@ -561,7 +561,7 @@ namespace _Old.Gameplay.Unit.Player
         private void HandleAtkL(InputAction.CallbackContext context)
         {
             if (debugEnabled)
-                UnityEngine.Debug.Log("[PlayerCore] AtkL");
+                Debug.Log("[PlayerCore] AtkL");
 
             OnPlayerAtkL?.Invoke();
         }
@@ -569,7 +569,7 @@ namespace _Old.Gameplay.Unit.Player
         private void HandleAtkH(InputAction.CallbackContext context)
         {
             if (debugEnabled)
-                UnityEngine.Debug.Log("[PlayerCore] AtkH");
+                Debug.Log("[PlayerCore] AtkH");
 
             OnPlayerAtkH?.Invoke();
         }
@@ -577,7 +577,7 @@ namespace _Old.Gameplay.Unit.Player
         private void HandleGuardStarted(InputAction.CallbackContext context)
         {
             if (debugEnabled)
-                UnityEngine.Debug.Log("[PlayerCore] Guard : START");
+                Debug.Log("[PlayerCore] Guard : START");
 
             OnPlayerGuard?.Invoke(true);
         }
@@ -585,7 +585,7 @@ namespace _Old.Gameplay.Unit.Player
         private void HandleGuardCanceled(InputAction.CallbackContext context)
         {
             if (debugEnabled)
-                UnityEngine.Debug.Log("[PlayerCore] Guard : STOP");
+                Debug.Log("[PlayerCore] Guard : STOP");
 
             OnPlayerGuard?.Invoke(false);
         }
@@ -593,7 +593,7 @@ namespace _Old.Gameplay.Unit.Player
         private void HandleAtkSp(InputAction.CallbackContext context)
         {
             if (debugEnabled)
-                UnityEngine.Debug.Log("[PlayerCore] AtkSp");
+                Debug.Log("[PlayerCore] AtkSp");
 
             OnPlayerAtkSp?.Invoke();
         }
@@ -601,7 +601,7 @@ namespace _Old.Gameplay.Unit.Player
         private void HandlePause(InputAction.CallbackContext context)
         {
             if (debugEnabled)
-                UnityEngine.Debug.Log("[PlayerCore] Pause : Gameplay -> UI");
+                Debug.Log("[PlayerCore] Pause : Gameplay -> UI");
 
             OnPlayerPause?.Invoke();
             SwitchToUI();
@@ -616,7 +616,7 @@ namespace _Old.Gameplay.Unit.Player
             Vector2 direction = context.ReadValue<Vector2>();
 
             if (debugEnabled)
-                UnityEngine.Debug.Log($"[PlayerCore] UI Move : {direction}");
+                Debug.Log($"[PlayerCore] UI Move : {direction}");
 
             OnUIMove?.Invoke(direction);
         }
@@ -624,7 +624,7 @@ namespace _Old.Gameplay.Unit.Player
         private void HandleUIPause(InputAction.CallbackContext context)
         {
             if (debugEnabled)
-                UnityEngine.Debug.Log("[PlayerCore] Pause : UI -> Gameplay");
+                Debug.Log("[PlayerCore] Pause : UI -> Gameplay");
 
             OnUIPause?.Invoke();
             SwitchToGameplay();
@@ -633,7 +633,7 @@ namespace _Old.Gameplay.Unit.Player
         private void HandleUIValidate(InputAction.CallbackContext context)
         {
             if (debugEnabled)
-                UnityEngine.Debug.Log("[PlayerCore] UI Validate");
+                Debug.Log("[PlayerCore] UI Validate");
 
             OnUIValidate?.Invoke();
         }
@@ -641,7 +641,7 @@ namespace _Old.Gameplay.Unit.Player
         private void HandleUICancel(InputAction.CallbackContext context)
         {
             if (debugEnabled)
-                UnityEngine.Debug.Log("[PlayerCore] UI Cancel");
+                Debug.Log("[PlayerCore] UI Cancel");
 
             OnUICancel?.Invoke();
         }
@@ -651,7 +651,7 @@ namespace _Old.Gameplay.Unit.Player
             float direction = context.ReadValue<float>();
 
             if (debugEnabled)
-                UnityEngine.Debug.Log($"[PlayerCore] UI Panel : {direction}");
+                Debug.Log($"[PlayerCore] UI Panel : {direction}");
 
             if (direction < 0f)
             {
@@ -702,7 +702,7 @@ namespace _Old.Gameplay.Unit.Player
 
             if (debugEnabled)
             {
-                UnityEngine.Debug.Log(
+                Debug.Log(
                     $"[PlayerCore] Input Map Changed : {CurrentInputMap}"
                 );
             }
@@ -718,7 +718,7 @@ namespace _Old.Gameplay.Unit.Player
         {
             if (moveAction == null)
             {
-                UnityEngine.Debug.LogError(
+                Debug.LogError(
                     $"[{nameof(PlayerCore)}] Gameplay Move Action reference is missing.",
                     this
                 );
@@ -730,7 +730,7 @@ namespace _Old.Gameplay.Unit.Player
 
             if (actionMap == null)
             {
-                UnityEngine.Debug.LogError(
+                Debug.LogError(
                     $"[{nameof(PlayerCore)}] Gameplay Move Action does not belong to an Action Map.",
                     this
                 );
@@ -742,7 +742,7 @@ namespace _Old.Gameplay.Unit.Player
 
             if (debugEnabled)
             {
-                UnityEngine.Debug.Log(
+                Debug.Log(
                     $"[PlayerCore] Gameplay Action Map : ENABLED ({actionMap.name})"
                 );
             }
@@ -762,7 +762,7 @@ namespace _Old.Gameplay.Unit.Player
 
             if (debugEnabled)
             {
-                UnityEngine.Debug.Log(
+                Debug.Log(
                     $"[PlayerCore] Gameplay Action Map : DISABLED ({actionMap.name})"
                 );
             }
@@ -776,7 +776,7 @@ namespace _Old.Gameplay.Unit.Player
         {
             if (uiMoveAction == null)
             {
-                UnityEngine.Debug.LogError(
+                Debug.LogError(
                     $"[{nameof(PlayerCore)}] UI Move Action reference is missing.",
                     this
                 );
@@ -788,7 +788,7 @@ namespace _Old.Gameplay.Unit.Player
 
             if (actionMap == null)
             {
-                UnityEngine.Debug.LogError(
+                Debug.LogError(
                     $"[{nameof(PlayerCore)}] UI Move Action does not belong to an Action Map.",
                     this
                 );
@@ -800,7 +800,7 @@ namespace _Old.Gameplay.Unit.Player
 
             if (debugEnabled)
             {
-                UnityEngine.Debug.Log(
+                Debug.Log(
                     $"[PlayerCore] UI Action Map : ENABLED ({actionMap.name})"
                 );
             }
@@ -820,7 +820,7 @@ namespace _Old.Gameplay.Unit.Player
 
             if (debugEnabled)
             {
-                UnityEngine.Debug.Log(
+                Debug.Log(
                     $"[PlayerCore] UI Action Map : DISABLED ({actionMap.name})"
                 );
             }

@@ -1,17 +1,18 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace _Old.Gameplay
 {
     public class ObjectEnableTrigger : MonoBehaviour
     {
-        public List<GameObject> objectsToEnable;
+        [FormerlySerializedAs("objectsToEnable")] public List<GameObject> ObjectsToEnable;
 
         private void Awake()
         {
-            foreach (var Obj in objectsToEnable)
+            foreach (var obj in ObjectsToEnable)
             {
-                Obj.SetActive(false);
+                obj.SetActive(false);
             }
         }
 
@@ -19,11 +20,11 @@ namespace _Old.Gameplay
         {
             if (other.CompareTag("Player"))
             {
-                foreach (var Obj in objectsToEnable)
+                foreach (var obj in ObjectsToEnable)
                 {
-                    Obj.SetActive(true);
+                    obj.SetActive(true);
                 }
-                Destroy(this.gameObject);
+                Destroy(gameObject);
             }
         }
     }

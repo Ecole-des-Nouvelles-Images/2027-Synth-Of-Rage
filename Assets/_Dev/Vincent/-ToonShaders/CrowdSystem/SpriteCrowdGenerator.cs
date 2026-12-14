@@ -1,9 +1,11 @@
-
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using SynthOfRage.Scripts.Debug;
 using SynthOfRage.Scripts.Utilities.Render;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Serialization;
 
 #if UNITY_EDITOR
 using UnityEditor;
@@ -19,52 +21,52 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
         [Serializable]
         public class SpriteVariant
         {
-            public string name = "Sprite";
-            public Sprite sprite;
-            [Tooltip("Material using Custom/SOR/Sprite3D.")]
-            public Material material;
-            [Min(0f)] public float weight = 1f;
+            [FormerlySerializedAs("name")] public string Name = "Sprite";
+            [FormerlySerializedAs("sprite")] public Sprite Sprite;
+            [FormerlySerializedAs("material")] [Tooltip("Material using Custom/SOR/Sprite3D.")]
+            public Material Material;
+            [FormerlySerializedAs("weight")] [Min(0f)] public float Weight = 1f;
         }
 
         [Serializable]
         public class ScaleVariation
         {
-            public string name = "Default";
-            [Min(0.001f)] public float min = 1f;
-            [Min(0.001f)] public float max = 1f;
+            [FormerlySerializedAs("name")] public string Name = "Default";
+            [FormerlySerializedAs("min")] [Min(0.001f)] public float Min = 1f;
+            [FormerlySerializedAs("max")] [Min(0.001f)] public float Max = 1f;
         }
 
         [Serializable]
         public class ColorVariation
         {
-            public string name = "White";
-            public Color color = Color.white;
-            [Min(0f)] public float weight = 1f;
+            [FormerlySerializedAs("name")] public string Name = "White";
+            [FormerlySerializedAs("color")] public Color Color = Color.white;
+            [FormerlySerializedAs("weight")] [Min(0f)] public float Weight = 1f;
         }
 
         private struct SurfaceTriangle
         {
-            public Vector3 a, b, c;
-            public Vector3 normal;
-            public float cumulativeArea;
+            public Vector3 A, B, C;
+            public Vector3 Normal;
+            public float CumulativeArea;
         }
 
         private struct SpriteInstance
         {
-            public Vector3 basePosition;
-            public Vector2 halfSize;
-            public Color tint;
-            public float phase;
+            public Vector3 BasePosition;
+            public Vector2 HalfSize;
+            public Color Tint;
+            public float Phase;
         }
 
         private struct ChunkKey : IEquatable<ChunkKey>
         {
-            public int variant;
-            public Vector3Int cell;
+            public int Variant;
+            public Vector3Int Cell;
 
             public bool Equals(ChunkKey other)
             {
-                return variant == other.variant && cell.Equals(other.cell);
+                return Variant == other.Variant && Cell.Equals(other.Cell);
             }
 
             public override bool Equals(object obj)
@@ -76,10 +78,10 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             {
                 unchecked
                 {
-                    int hash = variant;
-                    hash = hash * 397 ^ cell.x;
-                    hash = hash * 397 ^ cell.y;
-                    hash = hash * 397 ^ cell.z;
+                    int hash = Variant;
+                    hash = hash * 397 ^ Cell.x;
+                    hash = hash * 397 ^ Cell.y;
+                    hash = hash * 397 ^ Cell.z;
                     return hash;
                 }
             }
@@ -87,21 +89,21 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
         private sealed class CrowdChunk
         {
-            public int variantIndex;
-            public Vector3Int cell;
+            public int VariantIndex;
+            public Vector3Int Cell; // TODO: Unused ?
 
-            public readonly List<SpriteInstance> instances =
+            public readonly List<SpriteInstance> Instances =
                 new List<SpriteInstance>(64);
 
-            public Mesh mesh;
-            public MeshRenderer renderer;
-            public Vector3[] vertices;
+            public Mesh Mesh;
+            public MeshRenderer Renderer;
+            public Vector3[] Vertices;
 
-            public Bounds localBounds;
-            public Bounds cellBounds;
+            public Bounds LocalBounds;
+            public Bounds CellBounds;
 
-            public bool wasVisible;
-            public bool verticesInitialized;
+            public bool WasVisible;
+            public bool VerticesInitialized; // TODO: Unused ?
         }
 
         [Header("Distribution")]
@@ -119,9 +121,9 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
         [SerializeField] private List<ScaleVariation> scales =
             new List<ScaleVariation>
             {
-                new ScaleVariation { name = "Small", min = 0.75f, max = 0.9f },
-                new ScaleVariation { name = "Medium", min = 0.9f, max = 1.1f },
-                new ScaleVariation { name = "Large", min = 1.1f, max = 1.3f }
+                new ScaleVariation { Name = "Small", Min = 0.75f, Max = 0.9f },
+                new ScaleVariation { Name = "Medium", Min = 0.9f, Max = 1.1f },
+                new ScaleVariation { Name = "Large", Min = 1.1f, Max = 1.3f }
             };
 
         [Header("Color Variations")]
@@ -130,21 +132,21 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             {
                 new ColorVariation
                 {
-                    name = "Natural",
-                    color = Color.white,
-                    weight = 1f
+                    Name = "Natural",
+                    Color = Color.white,
+                    Weight = 1f
                 },
                 new ColorVariation
                 {
-                    name = "Light",
-                    color = new Color(0.9f, 1f, 0.88f, 1f),
-                    weight = 1f
+                    Name = "Light",
+                    Color = new Color(0.9f, 1f, 0.88f, 1f),
+                    Weight = 1f
                 },
                 new ColorVariation
                 {
-                    name = "Warm",
-                    color = new Color(1f, 0.9f, 0.75f, 1f),
-                    weight = 1f
+                    Name = "Warm",
+                    Color = new Color(1f, 0.9f, 0.75f, 1f),
+                    Weight = 1f
                 }
             };
 
@@ -167,7 +169,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
         [Header("Culling")]
         [SerializeField] private bool frustumCulling = true;
-        [SerializeField, Min(0f)] private float maxVisibleDistance = 0f;
+        [SerializeField, Min(0f)] private float maxVisibleDistance;
 
         [Tooltip("Additional local-space padding around each chunk's geometry bounds.")]
         [SerializeField, Min(0f)] private float cullingBoundsPadding = 0.25f;
@@ -183,7 +185,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
         [SerializeField] private bool drawChunkBounds = true;
         [SerializeField] private bool drawChunkBoundsOnlyWhenSelected = true;
         [SerializeField] private bool drawCellBounds = true;
-        [SerializeField] private bool drawGeometryBounds = false;
+        [SerializeField] private bool drawGeometryBounds;
 
         [SerializeField] private Color visibleChunkColor =
             new Color(0.1f, 1f, 0.2f, 0.9f);
@@ -265,12 +267,12 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
         }
 #endif
 
-        private static readonly int MainTexId = Shader.PropertyToID("_MainTex");
-        private static readonly int ColorId = Shader.PropertyToID("_Color");
-        private static readonly int BreathingEnabledId = Shader.PropertyToID("_BreathingEnabled");
-        private static readonly int BreathingIntensityId = Shader.PropertyToID("_BreathingIntensity");
-        private static readonly int BreathingSpeedId = Shader.PropertyToID("_BreathingSpeed");
-        private static readonly int BreathingDirectionId = Shader.PropertyToID("_BreathingDirection");
+        private static readonly int _mainTexId = Shader.PropertyToID("_MainTex");
+        private static readonly int _colorId = Shader.PropertyToID("_Color");
+        private static readonly int _breathingEnabledId = Shader.PropertyToID("_BreathingEnabled");
+        private static readonly int _breathingIntensityId = Shader.PropertyToID("_BreathingIntensity");
+        private static readonly int _breathingSpeedId = Shader.PropertyToID("_BreathingSpeed");
+        private static readonly int _breathingDirectionId = Shader.PropertyToID("_BreathingDirection");
 
         // ------------------------------------------------------------
         // LIFECYCLE
@@ -343,14 +345,16 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
             // Conserve ici le reste de ton Awake existant.
         }
-        
+
+/*
         private void EnsurePropertyBlock()
         {
             if (propertyBlock == null)
                 propertyBlock = new MaterialPropertyBlock();
         }
-        
-        
+*/
+
+
         // ------------------------------------------------------------
         // MAIN UPDATE
         // ------------------------------------------------------------
@@ -370,11 +374,11 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                 {
                     CrowdChunk chunk = chunks[i];
 
-                    if (chunk == null || chunk.mesh == null || chunk.renderer == null)
+                    if (chunk == null || !chunk.Mesh || chunk.Renderer == null)
                         continue;
 
                     UpdateChunkVertices(chunk, rightLocal, upLocal);
-                    chunk.verticesInitialized = true;
+                    chunk.VerticesInitialized = true;
                 }
 
                 lastRightLocal = rightLocal;
@@ -409,10 +413,10 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             {
                 CrowdChunk chunk = chunks[i];
 
-                if (chunk == null || chunk.renderer == null || chunk.mesh == null)
+                if (chunk == null || chunk.Renderer == null || chunk.Mesh == null)
                     continue;
 
-                Bounds worldBounds = TransformBounds(localToWorld, chunk.localBounds);
+                Bounds worldBounds = TransformBounds(localToWorld, chunk.LocalBounds);
 
                 bool visible = true;
 
@@ -425,10 +429,10 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                     visible = (closestPoint - cameraPosition).sqrMagnitude <= maxDistanceSqr;
                 }
 
-                if (chunk.renderer.enabled != visible)
-                    chunk.renderer.enabled = visible;
+                if (chunk.Renderer.enabled != visible)
+                    chunk.Renderer.enabled = visible;
 
-                chunk.wasVisible = visible;
+                chunk.WasVisible = visible;
             }
         }
 
@@ -438,13 +442,13 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             {
                 CrowdChunk chunk = chunks[i];
 
-                if (chunk == null || chunk.renderer == null)
+                if (chunk == null || chunk.Renderer == null)
                     continue;
 
-                if (!chunk.renderer.enabled)
-                    chunk.renderer.enabled = true;
+                if (!chunk.Renderer.enabled)
+                    chunk.Renderer.enabled = true;
 
-                chunk.wasVisible = true;
+                chunk.WasVisible = true;
             }
         }
 
@@ -544,30 +548,30 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
         private void UpdateChunkVertices(CrowdChunk chunk, Vector3 right, Vector3 up)
         {
-            if (chunk.vertices == null ||
-                chunk.mesh == null ||
-                chunk.vertices.Length != chunk.instances.Count * 4)
+            if (chunk.Vertices == null ||
+                chunk.Mesh == null ||
+                chunk.Vertices.Length != chunk.Instances.Count * 4)
                 return;
 
             int vertex = 0;
 
-            for (int i = 0; i < chunk.instances.Count; i++)
+            for (int i = 0; i < chunk.Instances.Count; i++)
             {
-                SpriteInstance instance = chunk.instances[i];
+                SpriteInstance instance = chunk.Instances[i];
 
-                float halfWidth = instance.halfSize.x;
-                float height = instance.halfSize.y;
+                float halfWidth = instance.HalfSize.x;
+                float height = instance.HalfSize.y;
 
-                Vector3 left = instance.basePosition - right * halfWidth;
-                Vector3 rightBase = instance.basePosition + right * halfWidth;
+                Vector3 left = instance.BasePosition - right * halfWidth;
+                Vector3 rightBase = instance.BasePosition + right * halfWidth;
 
-                chunk.vertices[vertex++] = left;
-                chunk.vertices[vertex++] = left + up * height;
-                chunk.vertices[vertex++] = rightBase + up * height;
-                chunk.vertices[vertex++] = rightBase;
+                chunk.Vertices[vertex++] = left;
+                chunk.Vertices[vertex++] = left + up * height;
+                chunk.Vertices[vertex++] = rightBase + up * height;
+                chunk.Vertices[vertex++] = rightBase;
             }
 
-            chunk.mesh.SetVertices(chunk.vertices);
+            chunk.Mesh.SetVertices(chunk.Vertices);
         }
 
         // ------------------------------------------------------------
@@ -592,12 +596,12 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             {
                 CrowdChunk chunk = chunks[i];
 
-                if (chunk == null || chunk.renderer == null)
+                if (chunk == null || chunk.Renderer == null)
                     continue;
 
-                chunk.renderer.GetPropertyBlock(propertyBlock);
+                chunk.Renderer.GetPropertyBlock(propertyBlock);
                 ApplyBreathingProperties(propertyBlock);
-                chunk.renderer.SetPropertyBlock(propertyBlock);
+                chunk.Renderer.SetPropertyBlock(propertyBlock);
             }
 
             lastBreathingEnabled = breathingEnabled;
@@ -612,11 +616,11 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             if (block == null)
                 return;
 
-            block.SetFloat(BreathingEnabledId, breathingEnabled ? 1f : 0f);
-            block.SetFloat(BreathingIntensityId, breathingIntensity);
-            block.SetFloat(BreathingSpeedId, breathingSpeed);
+            block.SetFloat(_breathingEnabledId, breathingEnabled ? 1f : 0f);
+            block.SetFloat(_breathingIntensityId, breathingIntensity);
+            block.SetFloat(_breathingSpeedId, breathingSpeed);
             block.SetVector(
-                BreathingDirectionId,
+                _breathingDirectionId,
                 new Vector4(
                     breathingDirection.x,
                     breathingDirection.y,
@@ -639,7 +643,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             {
                 CrowdChunk chunk = chunks[i];
 
-                if (chunk == null || chunk.instances.Count == 0)
+                if (chunk == null || chunk.Instances.Count == 0)
                     continue;
 
                 RecalculateChunkBounds(chunk);
@@ -648,7 +652,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
         private void RecalculateChunkBounds(CrowdChunk chunk)
         {
-            if (chunk == null || chunk.instances == null || chunk.instances.Count == 0)
+            if (chunk == null || chunk.Instances == null || chunk.Instances.Count == 0)
                 return;
 
             float maxBreathingAxis = Mathf.Max(
@@ -657,15 +661,15 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                 Mathf.Abs(breathingDirection.z)
             );
 
-            Bounds bounds = new Bounds(chunk.instances[0].basePosition, Vector3.zero);
+            Bounds bounds = new Bounds(chunk.Instances[0].BasePosition, Vector3.zero);
 
-            for (int i = 0; i < chunk.instances.Count; i++)
+            for (int i = 0; i < chunk.Instances.Count; i++)
             {
-                SpriteInstance instance = chunk.instances[i];
+                SpriteInstance instance = chunk.Instances[i];
 
                 float radius = Mathf.Sqrt(
-                    instance.halfSize.x * instance.halfSize.x +
-                    instance.halfSize.y * instance.halfSize.y
+                    instance.HalfSize.x * instance.HalfSize.x +
+                    instance.HalfSize.y * instance.HalfSize.y
                 );
 
                 if (breathingEnabled)
@@ -674,20 +678,20 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                 radius += cullingBoundsPadding;
 
                 Bounds spriteBounds = new Bounds(
-                    instance.basePosition,
+                    instance.BasePosition,
                     Vector3.one * radius * 2f
                 );
 
                 bounds.Encapsulate(spriteBounds);
             }
 
-            chunk.localBounds = bounds;
+            chunk.LocalBounds = bounds;
 
-            if (chunk.mesh != null)
-                chunk.mesh.bounds = bounds;
+            if (chunk.Mesh != null)
+                chunk.Mesh.bounds = bounds;
 
-            if (chunk.renderer != null)
-                chunk.renderer.localBounds = bounds;
+            if (chunk.Renderer != null)
+                chunk.Renderer.localBounds = bounds;
         }
 
         private static Bounds TransformBounds(Matrix4x4 matrix, Bounds localBounds)
@@ -745,22 +749,22 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                 if (chunk == null)
                     continue;
 
-                bool visible = !Application.isPlaying || chunk.wasVisible;
+                bool visible = !Application.isPlaying || chunk.WasVisible;
 
                 if (drawCellBounds)
                 {
                     Gizmos.color = visible ? visibleChunkColor : hiddenChunkColor;
-                    Gizmos.DrawWireCube(chunk.cellBounds.center, chunk.cellBounds.size);
+                    Gizmos.DrawWireCube(chunk.CellBounds.center, chunk.CellBounds.size);
                 }
 
                 if (drawGeometryBounds)
                 {
                     Gizmos.color = geometryBoundsColor;
-                    Gizmos.DrawWireCube(chunk.localBounds.center, chunk.localBounds.size);
+                    Gizmos.DrawWireCube(chunk.LocalBounds.center, chunk.LocalBounds.size);
                 }
 
                 Gizmos.color = chunkCenterColor;
-                Gizmos.DrawSphere(chunk.cellBounds.center, 0.06f);
+                Gizmos.DrawSphere(chunk.CellBounds.center, 0.06f);
             }
 
             Gizmos.matrix = previousMatrix;
@@ -771,48 +775,48 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
         // OUTLINES
         // ------------------------------------------------------------
 
-        public void SetCrowdOutlineEnabled(bool enabled)
+        public void SetCrowdOutlineEnabled(bool on)
         {
-            crowdOutlineEnabled = enabled;
+            crowdOutlineEnabled = on;
 
             for (int i = 0; i < chunks.Count; i++)
             {
                 CrowdChunk chunk = chunks[i];
 
-                if (chunk == null || chunk.renderer == null)
+                if (chunk == null || chunk.Renderer == null)
                     continue;
 
                 Sprite3DOutlineToggle toggle =
-                    chunk.renderer.GetComponent<Sprite3DOutlineToggle>();
+                    chunk.Renderer.GetComponent<Sprite3DOutlineToggle>();
 
                 if (toggle == null)
                     continue;
 
-                TryConfigureOutline(toggle, enabled, crowdAffectOtherOutlines);
+                TryConfigureOutline(toggle, on, crowdAffectOtherOutlines);
             }
         }
 
         public void EnableCrowdOutline() => SetCrowdOutlineEnabled(true);
         public void DisableCrowdOutline() => SetCrowdOutlineEnabled(false);
 
-        public void SetCrowdAffectOtherOutlines(bool enabled)
+        public void SetCrowdAffectOtherOutlines(bool on)
         {
-            crowdAffectOtherOutlines = enabled;
+            crowdAffectOtherOutlines = on;
 
             for (int i = 0; i < chunks.Count; i++)
             {
                 CrowdChunk chunk = chunks[i];
 
-                if (chunk == null || chunk.renderer == null)
+                if (chunk == null || chunk.Renderer == null)
                     continue;
 
                 Sprite3DOutlineToggle toggle =
-                    chunk.renderer.GetComponent<Sprite3DOutlineToggle>();
+                    chunk.Renderer.GetComponent<Sprite3DOutlineToggle>();
 
                 if (toggle == null)
                     continue;
 
-                TryConfigureOutline(toggle, crowdOutlineEnabled, enabled);
+                TryConfigureOutline(toggle, crowdOutlineEnabled, on);
             }
         }
 
@@ -928,11 +932,11 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
                     float pixelsPerUnit = Mathf.Max(
                         0.0001f,
-                        variant.sprite.pixelsPerUnit
+                        variant.Sprite.pixelsPerUnit
                     );
 
-                    float width = variant.sprite.rect.width / pixelsPerUnit * scale;
-                    float height = variant.sprite.rect.height / pixelsPerUnit * scale;
+                    float width = variant.Sprite.rect.width / pixelsPerUnit * scale;
+                    float height = variant.Sprite.rect.height / pixelsPerUnit * scale;
 
                     Vector3 worldPosition = transform.TransformPoint(localPosition);
                     worldPosition += worldNormal * surfaceOffset;
@@ -946,8 +950,8 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
                     ChunkKey key = new ChunkKey
                     {
-                        variant = variantIndex,
-                        cell = cell
+                        Variant = variantIndex,
+                        Cell = cell
                     };
 
                     if (!chunkLookup.TryGetValue(key, out CrowdChunk chunk))
@@ -964,12 +968,12 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                     if (chunk == null)
                         continue;
 
-                    chunk.instances.Add(new SpriteInstance
+                    chunk.Instances.Add(new SpriteInstance
                     {
-                        basePosition = localPosition,
-                        halfSize = new Vector2(width * 0.5f, height),
-                        tint = PickColor(random),
-                        phase = randomizeBreathingPhase
+                        BasePosition = localPosition,
+                        HalfSize = new Vector2(width * 0.5f, height),
+                        Tint = PickColor(random),
+                        Phase = randomizeBreathingPhase
                             ? (float)random.NextDouble() * Mathf.PI * 2f
                             : 0f
                     });
@@ -979,7 +983,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                 {
                     CrowdChunk chunk = chunks[i];
 
-                    if (chunk != null && chunk.instances.Count > 0)
+                    if (chunk != null && chunk.Instances.Count > 0)
                         BuildChunkMesh(chunk);
                 }
 
@@ -990,16 +994,13 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                 billboardAxesInitialized = false;
                 propertiesInitialized = false;
 
-                Debug.Log(
-                    "[SpriteCrowdGenerator] Generation complete.\n" +
+                Log.Info(
+                    "Generation complete.\n" +
                     "Instances: " + GetGeneratedInstanceCount() + "\n" +
                     "Chunks: " + chunks.Count + "\n" +
                     "Chunk Size: " + safeChunkSize + "\n" +
                     "Average instances/chunk: " +
-                    (chunks.Count > 0
-                        ? (GetGeneratedInstanceCount() / (float)chunks.Count).ToString("F1")
-                        : "0"),
-                    this
+                    (chunks.Count > 0 ? (GetGeneratedInstanceCount() / (float)chunks.Count).ToString("F1", CultureInfo.InvariantCulture) : "0")
                 );
             }
             catch (Exception exception)
@@ -1018,9 +1019,9 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
         private static bool IsValidVariant(SpriteVariant variant)
         {
             return variant != null &&
-                   variant.sprite != null &&
-                   variant.material != null &&
-                   variant.sprite.texture != null;
+                   variant.Sprite != null &&
+                   variant.Material != null &&
+                   variant.Sprite.texture != null;
         }
 
         private void EnsureGeneratedRoot()
@@ -1093,7 +1094,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             Mesh mesh = null;
 
             string chunkName =
-                "Crowd_" + (string.IsNullOrEmpty(variant.name) ? variantIndex.ToString() : variant.name) +
+                "Crowd_" + (string.IsNullOrEmpty(variant.Name) ? variantIndex.ToString() : variant.Name) +
                 "_" + cell.x + "_" + cell.y + "_" + cell.z;
 
             string stage = "Starting chunk creation";
@@ -1126,14 +1127,12 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
                 stage = "Assigning material";
 
-                renderer.sharedMaterial = variant.material;
+                renderer.sharedMaterial = variant.Material;
                 renderer.shadowCastingMode = ShadowCastingMode.Off;
                 renderer.receiveShadows = false;
 
-                MaterialPropertyBlock chunkProperties = null;
-
                 stage = "Creating chunk MaterialPropertyBlock";
-                chunkProperties = new MaterialPropertyBlock();
+                MaterialPropertyBlock chunkProperties = new();
 
                 if (chunkProperties == null)
                     throw new InvalidOperationException(
@@ -1142,7 +1141,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
                 stage = "Reading sprite texture";
 
-                Sprite chunkSprite = variant.sprite;
+                Sprite chunkSprite = variant.Sprite;
 
                 if (chunkSprite == null)
                     throw new InvalidOperationException("Variant sprite became null.");
@@ -1155,10 +1154,10 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                     );
 
                 stage = "Setting MainTex";
-                chunkProperties.SetTexture(MainTexId, chunkTexture);
+                chunkProperties.SetTexture(_mainTexId, chunkTexture);
 
                 stage = "Setting Color";
-                chunkProperties.SetColor(ColorId, Color.white);
+                chunkProperties.SetColor(_colorId, Color.white);
 
                 stage = "Applying breathing properties";
                 ApplyBreathingProperties(chunkProperties);
@@ -1222,12 +1221,12 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
                 return new CrowdChunk
                 {
-                    variantIndex = variantIndex,
-                    cell = cell,
-                    cellBounds = cellBounds,
-                    mesh = mesh,
-                    renderer = renderer,
-                    wasVisible = true
+                    VariantIndex = variantIndex,
+                    Cell = cell,
+                    CellBounds = cellBounds,
+                    Mesh = mesh,
+                    Renderer = renderer,
+                    WasVisible = true
                 };
             }
             catch (Exception exception)
@@ -1235,7 +1234,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                 Debug.LogError(
                     "[SpriteCrowdGenerator] CHUNK CREATION FAILED\n" +
                     "Stage: " + stage + "\n" +
-                    "Variant: " + (variant != null ? variant.name : "<null>") + "\n" +
+                    "Variant: " + (variant.Name) + "\n" +
                     "Cell: " + cell + "\n" +
                     exception,
                     this
@@ -1251,23 +1250,23 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
         private void BuildChunkMesh(CrowdChunk chunk)
         {
             if (chunk == null ||
-                chunk.mesh == null ||
-                chunk.renderer == null ||
-                chunk.instances == null ||
-                chunk.instances.Count == 0)
+                chunk.Mesh == null ||
+                chunk.Renderer == null ||
+                chunk.Instances == null ||
+                chunk.Instances.Count == 0)
                 return;
 
             if (sprites == null ||
-                chunk.variantIndex < 0 ||
-                chunk.variantIndex >= sprites.Count)
+                chunk.VariantIndex < 0 ||
+                chunk.VariantIndex >= sprites.Count)
                 return;
 
-            SpriteVariant variant = sprites[chunk.variantIndex];
+            SpriteVariant variant = sprites[chunk.VariantIndex];
 
             if (!IsValidVariant(variant))
                 return;
 
-            Sprite sprite = variant.sprite;
+            Sprite sprite = variant.Sprite;
             Texture texture = sprite.texture;
 
             if (texture == null || texture.width <= 0 || texture.height <= 0)
@@ -1295,7 +1294,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                 return;
             }
 
-            int count = chunk.instances.Count;
+            int count = chunk.Instances.Count;
             int vertexCount = count * 4;
 
             Vector3[] vertices = new Vector3[vertexCount];
@@ -1314,28 +1313,28 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                 int v = i * 4;
                 int t = i * 6;
 
-                SpriteInstance instance = chunk.instances[i];
+                SpriteInstance instance = chunk.Instances[i];
 
-                vertices[v] = instance.basePosition;
-                vertices[v + 1] = instance.basePosition;
-                vertices[v + 2] = instance.basePosition;
-                vertices[v + 3] = instance.basePosition;
+                vertices[v] = instance.BasePosition;
+                vertices[v + 1] = instance.BasePosition;
+                vertices[v + 2] = instance.BasePosition;
+                vertices[v + 3] = instance.BasePosition;
 
                 uvs[v] = new Vector2(u0, v0);
                 uvs[v + 1] = new Vector2(u0, v1);
                 uvs[v + 2] = new Vector2(u1, v1);
                 uvs[v + 3] = new Vector2(u1, v0);
 
-                vertexColors[v] = instance.tint;
-                vertexColors[v + 1] = instance.tint;
-                vertexColors[v + 2] = instance.tint;
-                vertexColors[v + 3] = instance.tint;
+                vertexColors[v] = instance.Tint;
+                vertexColors[v + 1] = instance.Tint;
+                vertexColors[v + 2] = instance.Tint;
+                vertexColors[v + 3] = instance.Tint;
 
                 Vector4 spriteBreathingData = new Vector4(
-                    instance.basePosition.x,
-                    instance.basePosition.y,
-                    instance.basePosition.z,
-                    instance.phase
+                    instance.BasePosition.x,
+                    instance.BasePosition.y,
+                    instance.BasePosition.z,
+                    instance.Phase
                 );
 
                 breathingData.Add(spriteBreathingData);
@@ -1351,30 +1350,30 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                 indices[t + 5] = v + 3;
             }
 
-            chunk.vertices = vertices;
+            chunk.Vertices = vertices;
 
-            chunk.mesh.Clear();
-            chunk.mesh.indexFormat = IndexFormat.UInt32;
-            chunk.mesh.vertices = vertices;
-            chunk.mesh.uv = uvs;
-            chunk.mesh.SetUVs(1, breathingData);
-            chunk.mesh.colors = vertexColors;
+            chunk.Mesh.Clear();
+            chunk.Mesh.indexFormat = IndexFormat.UInt32;
+            chunk.Mesh.vertices = vertices;
+            chunk.Mesh.uv = uvs;
+            chunk.Mesh.SetUVs(1, breathingData);
+            chunk.Mesh.colors = vertexColors;
 
-            chunk.mesh.SetIndices(
+            chunk.Mesh.SetIndices(
                 indices,
                 MeshTopology.Triangles,
                 0,
                 false
             );
 
-            chunk.mesh.MarkDynamic();
+            chunk.Mesh.MarkDynamic();
 
-            MeshFilter filter = chunk.renderer.GetComponent<MeshFilter>();
+            MeshFilter filter = chunk.Renderer.GetComponent<MeshFilter>();
 
             if (filter == null)
                 return;
 
-            filter.sharedMesh = chunk.mesh;
+            filter.sharedMesh = chunk.Mesh;
 
             RecalculateChunkBounds(chunk);
         }
@@ -1447,11 +1446,11 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
                     triangles.Add(new SurfaceTriangle
                     {
-                        a = a,
-                        b = b,
-                        c = c,
-                        normal = Vector3.Cross(b - a, c - a).normalized,
-                        cumulativeArea = totalSurfaceArea
+                        A = a,
+                        B = b,
+                        C = c,
+                        Normal = Vector3.Cross(b - a, c - a).normalized,
+                        CumulativeArea = totalSurfaceArea
                     });
                 }
             }
@@ -1476,7 +1475,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             {
                 int middle = (low + high) >> 1;
 
-                if (sample <= surfaceTriangles[middle].cumulativeArea)
+                if (sample <= surfaceTriangles[middle].CumulativeArea)
                     high = middle;
                 else
                     low = middle + 1;
@@ -1492,11 +1491,11 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             float wc = root * v;
 
             localPosition =
-                triangle.a * wa +
-                triangle.b * wb +
-                triangle.c * wc;
+                triangle.A * wa +
+                triangle.B * wb +
+                triangle.C * wc;
 
-            worldNormal = normalMatrix.MultiplyVector(triangle.normal).normalized;
+            worldNormal = normalMatrix.MultiplyVector(triangle.Normal).normalized;
         }
 
         // ------------------------------------------------------------
@@ -1512,7 +1511,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             {
                 SpriteVariant entry = sprites[i];
 
-                if (IsValidVariant(entry) && entry.weight > 0f)
+                if (IsValidVariant(entry) && entry.Weight > 0f)
                     return true;
             }
 
@@ -1531,7 +1530,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                 SpriteVariant entry = sprites[i];
 
                 if (IsValidVariant(entry))
-                    total += Mathf.Max(0f, entry.weight);
+                    total += Mathf.Max(0f, entry.Weight);
             }
 
             if (total <= 0f)
@@ -1546,7 +1545,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                 if (!IsValidVariant(entry))
                     continue;
 
-                value -= Mathf.Max(0f, entry.weight);
+                value -= Mathf.Max(0f, entry.Weight);
 
                 if (value <= 0f)
                     return i;
@@ -1565,8 +1564,8 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             if (entry == null)
                 return 1f;
 
-            float min = Mathf.Max(0.001f, Mathf.Min(entry.min, entry.max));
-            float max = Mathf.Max(min, Mathf.Max(entry.min, entry.max));
+            float min = Mathf.Max(0.001f, Mathf.Min(entry.Min, entry.Max));
+            float max = Mathf.Max(min, Mathf.Max(entry.Min, entry.Max));
 
             return Mathf.Lerp(min, max, (float)random.NextDouble());
         }
@@ -1581,7 +1580,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             for (int i = 0; i < colors.Count; i++)
             {
                 if (colors[i] != null)
-                    total += Mathf.Max(0f, colors[i].weight);
+                    total += Mathf.Max(0f, colors[i].Weight);
             }
 
             if (total <= 0f)
@@ -1596,10 +1595,10 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                 if (entry == null)
                     continue;
 
-                value -= Mathf.Max(0f, entry.weight);
+                value -= Mathf.Max(0f, entry.Weight);
 
                 if (value <= 0f)
-                    return entry.color;
+                    return entry.Color;
             }
 
             return Color.white;
@@ -1621,7 +1620,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             for (int i = 0; i < chunks.Count; i++)
             {
                 if (chunks[i] != null)
-                    total += chunks[i].instances.Count;
+                    total += chunks[i].Instances.Count;
             }
 
             return total;
@@ -1678,7 +1677,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             billboardAxesInitialized = false;
         }
 
-        
+
         private void ClearGeneratedObjects()
         {
             if (generatedRoot == null && !string.IsNullOrEmpty(generatedRootName))
@@ -1693,8 +1692,8 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             {
                 CrowdChunk chunk = chunks[i];
 
-                if (chunk != null && chunk.mesh != null)
-                    DestroyGeneratedObject(chunk.mesh);
+                if (chunk != null && chunk.Mesh != null)
+                    DestroyGeneratedObject(chunk.Mesh);
             }
 
             chunks.Clear();
@@ -1725,9 +1724,9 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                 return;
 
             if (Application.isPlaying)
-                UnityEngine.Object.Destroy(target);
+                Destroy(target);
             else
-                UnityEngine.Object.DestroyImmediate(target);
+                DestroyImmediate(target);
         }
     }
 }

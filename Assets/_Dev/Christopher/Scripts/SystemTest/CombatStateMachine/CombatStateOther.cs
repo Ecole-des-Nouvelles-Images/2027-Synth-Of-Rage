@@ -1,4 +1,3 @@
-using _Dev.Christopher.Scripts.SystemTest.InputBlock;
 using UnityEngine;
 using Avatar = _Old.Gameplay.Unit.Player.Avatar;
 
@@ -8,8 +7,8 @@ namespace _Dev.Christopher.Scripts.SystemTest.CombatStateMachine
     {
         public CombatStateOther(FsmCombat fsmCombat, Avatar avatar) : base(fsmCombat, avatar)
         {
-            _fsmCombat = fsmCombat;
-            _avatar = avatar;
+            FSMCombat = fsmCombat;
+            Avatar = avatar;
         }
 
         public override void OnStart()

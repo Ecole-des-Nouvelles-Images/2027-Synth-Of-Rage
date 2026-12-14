@@ -10,7 +10,7 @@ namespace _Old.UI
         private void Awake()
         {
             if (!_hpGauge)
-                UnityEngine.Debug.LogError("[PlayerHealth] Missing HP Gauge reference");
+                Debug.LogError("[PlayerHealth] Missing HP Gauge reference");
         }
     }
 }

@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.RenderGraphModule;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.Serialization;
 
 namespace SynthOfRage.Scripts.SRP
 {
@@ -15,22 +16,22 @@ namespace SynthOfRage.Scripts.SRP
         [System.Serializable]
         public class Settings
         {
-            [Tooltip("Only LightShaft renderers on these layers are drawn.")]
-            public LayerMask layerMask = ~0;
+            [FormerlySerializedAs("layerMask")] [Tooltip("Only LightShaft renderers on these layers are drawn.")]
+            public LayerMask LayerMask = ~0;
 
-            [Tooltip("Keep this after Sprite3DDepthFeature (normally BeforeRenderingTransparents).")]
-            public RenderPassEvent injectionPoint = RenderPassEvent.BeforeRenderingTransparents;
+            [FormerlySerializedAs("injectionPoint")] [Tooltip("Keep this after Sprite3DDepthFeature (normally BeforeRenderingTransparent).")]
+            public RenderPassEvent InjectionPoint = RenderPassEvent.BeforeRenderingTransparents;
         }
 
-        public Settings settings = new Settings();
+        [FormerlySerializedAs("settings")] public Settings Parameters = new Settings();
 
         private LightShaftPass pass;
 
         public override void Create()
         {
-            pass = new LightShaftPass(settings.layerMask)
+            pass = new LightShaftPass(Parameters.LayerMask)
             {
-                renderPassEvent = settings.injectionPoint
+                renderPassEvent = Parameters.InjectionPoint
             };
         }
 
@@ -46,19 +47,19 @@ namespace SynthOfRage.Scripts.SRP
             if (renderingData.cameraData.cameraType == CameraType.Preview)
                 return;
 
-            pass.SetLayerMask(settings.layerMask);
-            pass.renderPassEvent = settings.injectionPoint;
+            pass.SetLayerMask(Parameters.LayerMask);
+            pass.renderPassEvent = Parameters.InjectionPoint;
             renderer.EnqueuePass(pass);
         }
 
         private sealed class LightShaftPass : ScriptableRenderPass
         {
-            private static readonly ShaderTagId LightShaftShaderTag =
+            private static readonly ShaderTagId _lightShaftShaderTag =
                 new ShaderTagId("LightShaft");
 
             private sealed class PassData
             {
-                public RendererListHandle rendererList;
+                public RendererListHandle RendererList;
             }
 
             private LayerMask layerMask;
@@ -92,7 +93,7 @@ namespace SynthOfRage.Scripts.SRP
 
                 DrawingSettings drawingSettings =
                     RenderingUtils.CreateDrawingSettings(
-                        LightShaftShaderTag,
+                        _lightShaftShaderTag,
                         renderingData,
                         cameraData,
                         lightData,
@@ -112,37 +113,33 @@ namespace SynthOfRage.Scripts.SRP
                         filteringSettings
                     );
 
-                using (var builder = renderGraph.AddRasterRenderPass<PassData>(
-                    "Light Shafts",
-                    out PassData passData))
-                {
-                    passData.rendererList =
-                        renderGraph.CreateRendererList(rendererListParams);
+                using var builder = renderGraph.AddRasterRenderPass("Light Shafts", out PassData passData);
+                passData.RendererList =
+                    renderGraph.CreateRendererList(rendererListParams);
 
-                    builder.UseRendererList(passData.rendererList);
+                builder.UseRendererList(passData.RendererList);
 
-                    // Blend additively into the camera color target while
-                    // retaining opaque depth testing (ZTest LEqual in shader).
-                    builder.SetRenderAttachment(
-                        resourceData.activeColorTexture,
-                        0,
-                        AccessFlags.ReadWrite
-                    );
+                // Blend additively into the camera color target while
+                // retaining opaque depth testing (ZTest LEqual in shader).
+                builder.SetRenderAttachment(
+                    resourceData.activeColorTexture,
+                    0,
+                    AccessFlags.ReadWrite
+                );
 
-                    builder.SetRenderAttachmentDepth(
-                        resourceData.activeDepthTexture,
-                        AccessFlags.Read
-                    );
+                builder.SetRenderAttachmentDepth(
+                    resourceData.activeDepthTexture,
+                    AccessFlags.Read
+                );
 
-                    builder.AllowPassCulling(false);
+                builder.AllowPassCulling(false);
 
-                    builder.SetRenderFunc(
-                        static (PassData data, RasterGraphContext context) =>
-                        {
-                            context.cmd.DrawRendererList(data.rendererList);
-                        }
-                    );
-                }
+                builder.SetRenderFunc(
+                    static (PassData data, RasterGraphContext context) =>
+                    {
+                        context.cmd.DrawRendererList(data.RendererList);
+                    }
+                );
             }
         }
     }

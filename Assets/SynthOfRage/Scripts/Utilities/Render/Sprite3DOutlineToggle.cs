@@ -7,10 +7,10 @@ namespace SynthOfRage.Scripts.Utilities.Render
     [RequireComponent(typeof(Renderer))]
     public class Sprite3DOutlineToggle : MonoBehaviour
     {
-        private static readonly int OutlineEnabledID =
+        private static readonly int _outlineEnabledID =
             Shader.PropertyToID("_SpriteOutlineEnabled");
 
-        private static readonly int OutlineOcclusionEnabledID =
+        private static readonly int _outlineOcclusionEnabledID =
             Shader.PropertyToID("_SpriteOutlineOcclusionEnabled");
 
         [Header("Outline")]
@@ -67,9 +67,9 @@ namespace SynthOfRage.Scripts.Utilities.Render
                 propertyBlock = new MaterialPropertyBlock();
         }
 
-        public void SetOutlineEnabled(bool enabled)
+        public void SetOutlineEnabled(bool isEnabled)
         {
-            useOutline = enabled;
+            useOutline = isEnabled;
             RefreshOutline();
         }
 
@@ -77,9 +77,9 @@ namespace SynthOfRage.Scripts.Utilities.Render
         public void DisableOutline() => SetOutlineEnabled(false);
         public void ToggleOutline() => SetOutlineEnabled(!useOutline);
 
-        public void SetAffectOtherOutlines(bool enabled)
+        public void SetAffectOtherOutlines(bool isEnabled)
         {
-            affectOtherOutlines = enabled;
+            affectOtherOutlines = isEnabled;
             RefreshOutline();
         }
 
@@ -103,12 +103,12 @@ namespace SynthOfRage.Scripts.Utilities.Render
             targetRenderer.GetPropertyBlock(propertyBlock);
 
             propertyBlock.SetFloat(
-                OutlineEnabledID,
+                _outlineEnabledID,
                 useOutline ? 1f : 0f
             );
 
             propertyBlock.SetFloat(
-                OutlineOcclusionEnabledID,
+                _outlineOcclusionEnabledID,
                 affectOtherOutlines ? 1f : 0f
             );
 

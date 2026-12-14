@@ -3,6 +3,7 @@ using UnityEngine.Experimental.Rendering;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.RenderGraphModule;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.Serialization;
 
 namespace SynthOfRage.Scripts.SRP
 {
@@ -15,20 +16,22 @@ namespace SynthOfRage.Scripts.SRP
         [System.Serializable]
         public class Settings
         {
+            [FormerlySerializedAs("layerMask")]
             [Tooltip(
                 "Only Sprite3D objects on these layers are included."
             )]
-            public LayerMask layerMask = ~0;
+            public LayerMask LayerMask = ~0;
 
+            [FormerlySerializedAs("injectionPoint")]
             [Tooltip(
                 "Capture Sprite3D depth after opaque rendering and BEFORE the transparent queue. " +
                 "LightShaft materials sample this texture during their transparent forward pass."
             )]
-            public RenderPassEvent injectionPoint =
+            public RenderPassEvent InjectionPoint =
                 RenderPassEvent.AfterRenderingOpaques;
         }
 
-        public Settings settings = new Settings();
+        [FormerlySerializedAs("settings")] public Settings Parameters = new Settings();
 
         private Sprite3DDepthPass pass;
 
@@ -38,12 +41,10 @@ namespace SynthOfRage.Scripts.SRP
 
         public override void Create()
         {
-            pass = new Sprite3DDepthPass(
-                settings.layerMask
-            );
-
-            pass.renderPassEvent =
-                settings.injectionPoint;
+            pass = new Sprite3DDepthPass(Parameters.LayerMask)
+            {
+                renderPassEvent = Parameters.InjectionPoint
+            };
         }
 
         // ================================================================
@@ -59,11 +60,11 @@ namespace SynthOfRage.Scripts.SRP
                 return;
 
             pass.SetLayerMask(
-                settings.layerMask
+                Parameters.LayerMask
             );
 
             pass.renderPassEvent =
-                settings.injectionPoint;
+                Parameters.InjectionPoint;
 
             renderer.EnqueuePass(pass);
         }
@@ -78,22 +79,22 @@ namespace SynthOfRage.Scripts.SRP
             // TAGS
             // ============================================================
 
-            private static readonly ShaderTagId SceneDepthShaderTag =
+            private static readonly ShaderTagId _sceneDepthShaderTag =
                 new ShaderTagId(
                     "SpriteSceneDepth"
                 );
 
-            private static readonly ShaderTagId OutlineDepthShaderTag =
+            private static readonly ShaderTagId _outlineDepthShaderTag =
                 new ShaderTagId(
                     "SpriteOutlineDepth"
                 );
 
-            private static readonly ShaderTagId OutlineOccluderDepthShaderTag =
+            private static readonly ShaderTagId _outlineOccluderDepthShaderTag =
                 new ShaderTagId(
                     "SpriteOutlineOccluderDepth"
                 );
 
-            private static readonly ShaderTagId OutlineSurfaceDataShaderTag =
+            private static readonly ShaderTagId _outlineSurfaceDataShaderTag =
                 new ShaderTagId(
                     "OutlineSurfaceData"
                 );
@@ -102,28 +103,28 @@ namespace SynthOfRage.Scripts.SRP
             // GLOBAL TEXTURES
             // ============================================================
 
-            private static readonly int SceneDepthTextureID =
+            private static readonly int _sceneDepthTextureID =
                 Shader.PropertyToID(
                     "_Sprite3DSceneDepthTexture"
                 );
 
-            private static readonly int OutlineDepthTextureID =
+            private static readonly int _outlineDepthTextureID =
                 Shader.PropertyToID(
                     "_Sprite3DDepthTexture"
                 );
 
-            private static readonly int OutlineOccluderDepthTextureID =
+            private static readonly int _outlineOccluderDepthTextureID =
                 Shader.PropertyToID(
                     "_Sprite3DOutlineOccluderDepthTexture"
                 );
 
-            private static readonly int SurfaceLocalPositionTextureID =
+            private static readonly int _surfaceLocalPositionTextureID =
                 Shader.PropertyToID("_OutlineSurfaceLocalPositionTexture");
 
-            private static readonly int SurfaceLocalNormalTextureID =
+            private static readonly int _surfaceLocalNormalTextureID =
                 Shader.PropertyToID("_OutlineSurfaceLocalNormalTexture");
 
-            private static readonly int SurfaceWorldNormalTextureID =
+            private static readonly int _surfaceWorldNormalTextureID =
                 Shader.PropertyToID("_OutlineSurfaceWorldNormalTexture");
 
             private LayerMask layerMask;
@@ -134,14 +135,14 @@ namespace SynthOfRage.Scripts.SRP
 
             private class PassData
             {
-                public RendererListHandle rendererList;
+                public RendererListHandle RendererList;
 
-                public float clearValue;
+                public float ClearValue;
             }
 
             private sealed class SurfaceDataPassData
             {
-                public RendererListHandle rendererList;
+                public RendererListHandle RendererList;
             }
 
             // ============================================================
@@ -215,9 +216,7 @@ namespace SynthOfRage.Scripts.SRP
                         renderGraph,
                         sceneDepthDescriptor,
                         "_Sprite3DSceneDepthTexture",
-                        false,
-                        FilterMode.Point,
-                        TextureWrapMode.Clamp
+                        false
                     );
 
                 // Hardware depth attachment: resolves the nearest Sprite3D
@@ -238,9 +237,7 @@ namespace SynthOfRage.Scripts.SRP
                         renderGraph,
                         sceneDepthBufferDescriptor,
                         "_Sprite3DSceneDepthHardware",
-                        true,
-                        FilterMode.Point,
-                        TextureWrapMode.Clamp
+                        true
                     );
 
                 // ========================================================
@@ -264,9 +261,7 @@ namespace SynthOfRage.Scripts.SRP
                         renderGraph,
                         outlineDepthDescriptor,
                         "_Sprite3DDepthTexture",
-                        false,
-                        FilterMode.Point,
-                        TextureWrapMode.Clamp
+                        false
                     );
 
                 // ========================================================
@@ -294,9 +289,7 @@ namespace SynthOfRage.Scripts.SRP
                         renderGraph,
                         outlineOccluderDescriptor,
                         "_Sprite3DOutlineOccluderDepthTexture",
-                        false,
-                        FilterMode.Point,
-                        TextureWrapMode.Clamp
+                        false
                     );
 
                 // ========================================================
@@ -336,9 +329,9 @@ namespace SynthOfRage.Scripts.SRP
                     renderingData,
                     cameraData,
                     lightData,
-                    OutlineDepthShaderTag,
+                    _outlineDepthShaderTag,
                     outlineDepthTexture,
-                    OutlineDepthTextureID,
+                    _outlineDepthTextureID,
                     "Sprite3D Outline Depth",
                     1.0f
                 );
@@ -363,9 +356,9 @@ namespace SynthOfRage.Scripts.SRP
                     renderingData,
                     cameraData,
                     lightData,
-                    OutlineOccluderDepthShaderTag,
+                    _outlineOccluderDepthShaderTag,
                     outlineOccluderDepthTexture,
-                    OutlineOccluderDepthTextureID,
+                    _outlineOccluderDepthTextureID,
                     "Sprite3D Outline Occluder Depth",
                     outlineOccluderClearValue
                 );
@@ -387,19 +380,19 @@ namespace SynthOfRage.Scripts.SRP
                     UniversalRenderer.CreateRenderGraphTexture(
                         renderGraph, surfaceDescriptor,
                         "_OutlineSurfaceLocalPositionTexture",
-                        true, FilterMode.Point, TextureWrapMode.Clamp);
+                        true);
 
                 TextureHandle surfaceLocalNormalTexture =
                     UniversalRenderer.CreateRenderGraphTexture(
                         renderGraph, surfaceDescriptor,
                         "_OutlineSurfaceLocalNormalTexture",
-                        true, FilterMode.Point, TextureWrapMode.Clamp);
+                        true);
 
                 TextureHandle surfaceWorldNormalTexture =
                     UniversalRenderer.CreateRenderGraphTexture(
                         renderGraph, surfaceDescriptor,
                         "_OutlineSurfaceWorldNormalTexture",
-                        true, FilterMode.Point, TextureWrapMode.Clamp);
+                        true);
 
                 RenderTextureDescriptor surfaceDepthDescriptor = baseDescriptor;
                 surfaceDepthDescriptor.graphicsFormat = GraphicsFormat.None;
@@ -410,7 +403,7 @@ namespace SynthOfRage.Scripts.SRP
                     UniversalRenderer.CreateRenderGraphTexture(
                         renderGraph, surfaceDepthDescriptor,
                         "_OutlineSurfaceDataDepth",
-                        true, FilterMode.Point, TextureWrapMode.Clamp);
+                        true);
 
                 RecordSurfaceDataPass(
                     renderGraph,
@@ -442,7 +435,7 @@ namespace SynthOfRage.Scripts.SRP
             {
                 DrawingSettings drawingSettings =
                     RenderingUtils.CreateDrawingSettings(
-                        OutlineSurfaceDataShaderTag,
+                        _outlineSurfaceDataShaderTag,
                         renderingData,
                         cameraData,
                         lightData,
@@ -462,43 +455,41 @@ namespace SynthOfRage.Scripts.SRP
                         filteringSettings
                     );
 
-                using (var builder =
-                    renderGraph.AddRasterRenderPass<SurfaceDataPassData>(
+                using var builder =
+                    renderGraph.AddRasterRenderPass(
                         "Outline - Capture Object Space Surface Data",
-                        out SurfaceDataPassData passData))
-                {
-                    passData.rendererList =
-                        renderGraph.CreateRendererList(rendererListParams);
+                        out SurfaceDataPassData passData);
+                passData.RendererList =
+                    renderGraph.CreateRendererList(rendererListParams);
 
-                    builder.UseRendererList(passData.rendererList);
+                builder.UseRendererList(passData.RendererList);
 
-                    builder.SetRenderAttachment(localPositionTexture, 0, AccessFlags.Write);
-                    builder.SetRenderAttachment(localNormalTexture, 1, AccessFlags.Write);
-                    builder.SetRenderAttachment(worldNormalTexture, 2, AccessFlags.Write);
-                    builder.SetRenderAttachmentDepth(depthTexture, AccessFlags.Write);
+                builder.SetRenderAttachment(localPositionTexture, 0);
+                builder.SetRenderAttachment(localNormalTexture, 1);
+                builder.SetRenderAttachment(worldNormalTexture, 2);
+                builder.SetRenderAttachmentDepth(depthTexture, AccessFlags.Write);
 
-                    builder.SetGlobalTextureAfterPass(
-                        localPositionTexture, SurfaceLocalPositionTextureID);
-                    builder.SetGlobalTextureAfterPass(
-                        localNormalTexture, SurfaceLocalNormalTextureID);
-                    builder.SetGlobalTextureAfterPass(
-                        worldNormalTexture, SurfaceWorldNormalTextureID);
+                builder.SetGlobalTextureAfterPass(
+                    localPositionTexture, _surfaceLocalPositionTextureID);
+                builder.SetGlobalTextureAfterPass(
+                    localNormalTexture, _surfaceLocalNormalTextureID);
+                builder.SetGlobalTextureAfterPass(
+                    worldNormalTexture, _surfaceWorldNormalTextureID);
 
-                    builder.AllowPassCulling(false);
+                builder.AllowPassCulling(false);
 
-                    builder.SetRenderFunc(
-                        static (SurfaceDataPassData data, RasterGraphContext context) =>
-                        {
-                            context.cmd.ClearRenderTarget(
-                                RTClearFlags.All,
-                                Color.clear,
-                                1.0f,
-                                0
-                            );
-                            context.cmd.DrawRendererList(data.rendererList);
-                        }
-                    );
-                }
+                builder.SetRenderFunc(
+                    static (SurfaceDataPassData data, RasterGraphContext context) =>
+                    {
+                        context.cmd.ClearRenderTarget(
+                            RTClearFlags.All,
+                            Color.clear,
+                            1.0f,
+                            0
+                        );
+                        context.cmd.DrawRendererList(data.RendererList);
+                    }
+                );
             }
 
             // ================================================================
@@ -517,7 +508,7 @@ namespace SynthOfRage.Scripts.SRP
             {
                 DrawingSettings drawingSettings =
                     RenderingUtils.CreateDrawingSettings(
-                        SceneDepthShaderTag,
+                        _sceneDepthShaderTag,
                         renderingData,
                         cameraData,
                         lightData,
@@ -537,54 +528,50 @@ namespace SynthOfRage.Scripts.SRP
                         filteringSettings
                     );
 
-                using (var builder =
-                    renderGraph.AddRasterRenderPass<PassData>(
+                using var builder =
+                    renderGraph.AddRasterRenderPass(
                         "Sprite3D Scene Depth",
-                        out PassData passData))
-                {
-                    passData.rendererList =
-                        renderGraph.CreateRendererList(rendererListParams);
+                        out PassData passData);
+                passData.RendererList =
+                    renderGraph.CreateRendererList(rendererListParams);
 
-                    passData.clearValue = clearValue;
+                passData.ClearValue = clearValue;
 
-                    builder.UseRendererList(passData.rendererList);
+                builder.UseRendererList(passData.RendererList);
 
-                    builder.SetRenderAttachment(
-                        colorTexture,
-                        0,
-                        AccessFlags.Write
-                    );
+                builder.SetRenderAttachment(
+                    colorTexture,
+                    0
+                );
 
-                    // ZTest LEqual + ZWrite On in SpriteSceneDepth.
-                    builder.SetRenderAttachmentDepth(
-                        depthTexture,
-                        AccessFlags.ReadWrite
-                    );
+                // ZTest LEqual + ZWrite On in SpriteSceneDepth.
+                builder.SetRenderAttachmentDepth(
+                    depthTexture
+                );
 
-                    builder.SetGlobalTextureAfterPass(
-                        colorTexture,
-                        SceneDepthTextureID
-                    );
+                builder.SetGlobalTextureAfterPass(
+                    colorTexture,
+                    _sceneDepthTextureID
+                );
 
-                    builder.AllowPassCulling(false);
+                builder.AllowPassCulling(false);
 
-                    builder.SetRenderFunc(
-                        static (PassData data, RasterGraphContext context) =>
-                        {
-                            Color clearColor =
-                                new Color(data.clearValue, 0f, 0f, 1f);
+                builder.SetRenderFunc(
+                    static (PassData data, RasterGraphContext context) =>
+                    {
+                        Color clearColor =
+                            new Color(data.ClearValue, 0f, 0f, 1f);
 
-                            context.cmd.ClearRenderTarget(
-                                RTClearFlags.All,
-                                clearColor,
-                                SystemInfo.usesReversedZBuffer ? 0f : 1f,
-                                0
-                            );
+                        context.cmd.ClearRenderTarget(
+                            RTClearFlags.All,
+                            clearColor,
+                            SystemInfo.usesReversedZBuffer ? 0f : 1f,
+                            0
+                        );
 
-                            context.cmd.DrawRendererList(data.rendererList);
-                        }
-                    );
-                }
+                        context.cmd.DrawRendererList(data.RendererList);
+                    }
+                );
             }
 
             // ================================================================
@@ -599,7 +586,7 @@ namespace SynthOfRage.Scripts.SRP
                 ShaderTagId shaderTag,
                 TextureHandle targetTexture,
                 int globalTextureID,
-                string passName,
+                string passStringName,
                 float clearValue
             )
             {
@@ -648,73 +635,68 @@ namespace SynthOfRage.Scripts.SRP
                 // RENDER GRAPH PASS
                 // ========================================================
 
-                using (
-                    var builder =
+                using var builder =
                     renderGraph.AddRasterRenderPass<PassData>(
-                        passName,
+                        passStringName,
                         out var passData
-                    )
-                )
-                {
-                    passData.rendererList =
-                        renderGraph.CreateRendererList(
-                            rendererListParams
+                    );
+                passData.RendererList =
+                    renderGraph.CreateRendererList(
+                        rendererListParams
+                    );
+
+                passData.ClearValue =
+                    clearValue;
+
+                builder.UseRendererList(
+                    passData.RendererList
+                );
+
+                builder.SetRenderAttachment(
+                    targetTexture,
+                    0
+                );
+
+                builder.SetGlobalTextureAfterPass(
+                    targetTexture,
+                    globalTextureID
+                );
+
+                builder.AllowPassCulling(false);
+
+                builder.SetRenderFunc(
+                    static (
+                        PassData data,
+                        RasterGraphContext context
+                    ) =>
+                    {
+                        // =============================================
+                        // CLEAR
+                        // =============================================
+
+                        Color clearColor =
+                            new Color(
+                                data.ClearValue,
+                                0.0f,
+                                0.0f,
+                                1.0f
+                            );
+
+                        context.cmd.ClearRenderTarget(
+                            false,
+                            true,
+                            clearColor
                         );
 
-                    passData.clearValue =
-                        clearValue;
+                        // =============================================
+                        // DRAW
+                        // =============================================
 
-                    builder.UseRendererList(
-                        passData.rendererList
-                    );
-
-                    builder.SetRenderAttachment(
-                        targetTexture,
-                        0,
-                        AccessFlags.Write
-                    );
-
-                    builder.SetGlobalTextureAfterPass(
-                        targetTexture,
-                        globalTextureID
-                    );
-
-                    builder.AllowPassCulling(false);
-
-                    builder.SetRenderFunc(
-                        static (
-                            PassData data,
-                            RasterGraphContext context
-                        ) =>
-                        {
-                            // =============================================
-                            // CLEAR
-                            // =============================================
-
-                            Color clearColor =
-                                new Color(
-                                    data.clearValue,
-                                    0.0f,
-                                    0.0f,
-                                    1.0f
-                                );
-
-                            context.cmd.ClearRenderTarget(
-                                false,
-                                true,
-                                clearColor
-                            );
-
-                            // =============================================
-                            // DRAW
-                            // =============================================
-
-                            context.cmd.DrawRendererList(
-                                data.rendererList
-                            );
-                        }
-                    );
-                }
+                        context.cmd.DrawRendererList(
+                            data.RendererList
+                        );
+                    }
+                );
             }
         }
     }

@@ -4,13 +4,13 @@ namespace _Dev.Christopher.Scripts.SystemTest.CombatStateMachine
 {
     public abstract class CombatState
     {
-        protected FsmCombat _fsmCombat;
-        protected Avatar _avatar;
+        protected FsmCombat FSMCombat;
+        protected Avatar Avatar;
 
         protected CombatState(FsmCombat fsmCombat, Avatar avatar)
         {
-            _fsmCombat = fsmCombat;
-            _avatar = avatar;
+            FSMCombat = fsmCombat;
+            Avatar = avatar;
         }
 
         public abstract void OnStart();

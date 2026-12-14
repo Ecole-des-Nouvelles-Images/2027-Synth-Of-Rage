@@ -64,7 +64,7 @@ namespace _Old.Gameplay.Unit.Player
         {
             if (playerCore == null)
             {
-                UnityEngine.Debug.LogError(
+                Debug.LogError(
                     $"[{nameof(PlayerObserver)}] PlayerCore reference is missing.",
                     this
                 );
@@ -128,7 +128,7 @@ namespace _Old.Gameplay.Unit.Player
         private void HandlePlayerMove(Vector2 direction)
         {
             if (debugEnabled)
-                UnityEngine.Debug.Log(
+                Debug.Log(
                     $"[PlayerObserver] OnPlayerMove : {direction}"
                 );
 
@@ -138,7 +138,7 @@ namespace _Old.Gameplay.Unit.Player
         private void HandlePlayerJump()
         {
             if (debugEnabled)
-                UnityEngine.Debug.Log("[PlayerObserver] OnPlayerJump");
+                Debug.Log("[PlayerObserver] OnPlayerJump");
 
             OnPlayerJump?.Invoke();
         }
@@ -146,7 +146,7 @@ namespace _Old.Gameplay.Unit.Player
         private void HandlePlayerDash()
         {
             if (debugEnabled)
-                UnityEngine.Debug.Log("[PlayerObserver] OnPlayerDash");
+                Debug.Log("[PlayerObserver] OnPlayerDash");
 
             OnPlayerDash?.Invoke();
         }
@@ -154,7 +154,7 @@ namespace _Old.Gameplay.Unit.Player
         private void HandlePlayerAtkL()
         {
             if (debugEnabled)
-                UnityEngine.Debug.Log("[PlayerObserver] OnPlayerAtkL");
+                Debug.Log("[PlayerObserver] OnPlayerAtkL");
 
             OnPlayerAtkL?.Invoke();
         }
@@ -162,7 +162,7 @@ namespace _Old.Gameplay.Unit.Player
         private void HandlePlayerAtkH()
         {
             if (debugEnabled)
-                UnityEngine.Debug.Log("[PlayerObserver] OnPlayerAtkH");
+                Debug.Log("[PlayerObserver] OnPlayerAtkH");
 
             OnPlayerAtkH?.Invoke();
         }
@@ -170,7 +170,7 @@ namespace _Old.Gameplay.Unit.Player
         private void HandlePlayerGuard(bool isGuarding)
         {
             if (debugEnabled)
-                UnityEngine.Debug.Log(
+                Debug.Log(
                     $"[PlayerObserver] OnPlayerGuard : {isGuarding}"
                 );
 
@@ -180,7 +180,7 @@ namespace _Old.Gameplay.Unit.Player
         private void HandlePlayerAtkSp()
         {
             if (debugEnabled)
-                UnityEngine.Debug.Log("[PlayerObserver] OnPlayerAtkSp");
+                Debug.Log("[PlayerObserver] OnPlayerAtkSp");
 
             OnPlayerAtkSp?.Invoke();
         }
@@ -188,7 +188,7 @@ namespace _Old.Gameplay.Unit.Player
         private void HandlePlayerPause()
         {
             if (debugEnabled)
-                UnityEngine.Debug.Log("[PlayerObserver] OnPlayerPause");
+                Debug.Log("[PlayerObserver] OnPlayerPause");
 
             OnPlayerPause?.Invoke();
         }
@@ -200,7 +200,7 @@ namespace _Old.Gameplay.Unit.Player
         private void HandleUIMove(Vector2 direction)
         {
             if (debugEnabled)
-                UnityEngine.Debug.Log(
+                Debug.Log(
                     $"[PlayerObserver] OnUIMove : {direction}"
                 );
 
@@ -210,7 +210,7 @@ namespace _Old.Gameplay.Unit.Player
         private void HandleUIPause()
         {
             if (debugEnabled)
-                UnityEngine.Debug.Log("[PlayerObserver] OnUIPause");
+                Debug.Log("[PlayerObserver] OnUIPause");
 
             OnUIPause?.Invoke();
         }
@@ -218,7 +218,7 @@ namespace _Old.Gameplay.Unit.Player
         private void HandleUIValidate()
         {
             if (debugEnabled)
-                UnityEngine.Debug.Log("[PlayerObserver] OnUIValidate");
+                Debug.Log("[PlayerObserver] OnUIValidate");
 
             OnUIValidate?.Invoke();
         }
@@ -226,7 +226,7 @@ namespace _Old.Gameplay.Unit.Player
         private void HandleUICancel()
         {
             if (debugEnabled)
-                UnityEngine.Debug.Log("[PlayerObserver] OnUICancel");
+                Debug.Log("[PlayerObserver] OnUICancel");
 
             OnUICancel?.Invoke();
         }
@@ -234,7 +234,7 @@ namespace _Old.Gameplay.Unit.Player
         private void HandleUIPanelPrevious()
         {
             if (debugEnabled)
-                UnityEngine.Debug.Log("[PlayerObserver] OnUIPanelPrevious");
+                Debug.Log("[PlayerObserver] OnUIPanelPrevious");
 
             OnUIPanelPrevious?.Invoke();
         }
@@ -242,7 +242,7 @@ namespace _Old.Gameplay.Unit.Player
         private void HandleUIPanelNext()
         {
             if (debugEnabled)
-                UnityEngine.Debug.Log("[PlayerObserver] OnUIPanelNext");
+                Debug.Log("[PlayerObserver] OnUIPanelNext");
 
             OnUIPanelNext?.Invoke();
         }
@@ -257,7 +257,7 @@ namespace _Old.Gameplay.Unit.Player
         {
             if (debugEnabled)
             {
-                UnityEngine.Debug.Log(
+                Debug.Log(
                     $"[PlayerObserver] OnInputMapChanged : {inputMap}"
                 );
             }

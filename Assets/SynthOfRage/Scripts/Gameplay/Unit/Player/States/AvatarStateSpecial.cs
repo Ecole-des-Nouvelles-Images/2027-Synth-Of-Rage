@@ -12,10 +12,10 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
         {
         }
 
-        public override void UpdateState()
-        {
-            base.UpdateState(); // increments ExecDuration — required for FSM.IsOver/auto-end and chain windows
-        }
+        // public override void UpdateState()
+        // {
+        //     base.UpdateState(); // increments ExecDuration — required for FSM.IsOver/auto-end and chain windows
+        // }
 
         public override void ExitState()
         {

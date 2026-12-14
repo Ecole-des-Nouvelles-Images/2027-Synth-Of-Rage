@@ -6,7 +6,7 @@ AnimationClip:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: AA_AtkL_01_C
+  m_Name: A_Avatar_Attack_Light_A
   serializedVersion: 8
   m_Legacy: 0
   m_Compressed: 0

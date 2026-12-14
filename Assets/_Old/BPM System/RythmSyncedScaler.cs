@@ -1,16 +1,18 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace _Old.BPM_System
 {
     public class AudioSyncScale : MonoBehaviour
     {
+        [FormerlySerializedAs("beatScale")]
         [Header("Scale Multipliers")]
         [Tooltip("Scale multiplier applied on each beat.")]
-        public Vector3 beatScale = Vector3.one * 1.2f;
+        public Vector3 BeatScale = Vector3.one * 1.2f;
 
-        [Tooltip("Scale multiplier when resting.")]
-        public Vector3 restScale = Vector3.one;
+        [FormerlySerializedAs("restScale")] [Tooltip("Scale multiplier when resting.")]
+        public Vector3 RestScale = Vector3.one;
 
         [Header("Beat Transition")]
         [Tooltip("Duration of the scale transition, expressed in beats.")]
@@ -63,7 +65,7 @@ namespace _Old.BPM_System
                 StopCoroutine(_scaleCoroutine);
 
             _scaleCoroutine = StartCoroutine(
-                MoveToScale(Vector3.Scale(_baseScale, beatScale))
+                MoveToScale(Vector3.Scale(_baseScale, BeatScale))
             );
         }
 
@@ -112,7 +114,7 @@ namespace _Old.BPM_System
             if (_scaleCoroutine != null)
                 return;
 
-            Vector3 targetRestScale = Vector3.Scale(_baseScale, restScale);
+            Vector3 targetRestScale = Vector3.Scale(_baseScale, RestScale);
 
             float returnDuration = Mathf.Max(
                 0.01f,

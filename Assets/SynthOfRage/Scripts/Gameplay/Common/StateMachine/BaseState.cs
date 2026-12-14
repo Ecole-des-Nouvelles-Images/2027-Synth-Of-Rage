@@ -65,9 +65,11 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
         /// </summary>
         /// <param name="command">The command consumed this frame.</param>
         /// <param name="next">The chained target state, <c>null</c> if command can't be resolved into a state.</param>
-        /// <remarks>Data-driven: chains only when <see cref="StateData"/> implements <see cref="IChainable"/> with a chain table;
-        /// the first <see cref="ChainEntry"/> whose command matches and whose [MinFrame, MaxFrame] window contains the current
-        /// <see cref="ExecDuration"/> wins. Never chains otherwise.</remarks>
+        /// <remarks>Data-driven: chains only when <see cref="StateData"/> implements <see cref="IChainable"/> with a chain table.
+        /// The input window is phase-driven — a chain command is honored exactly while the state is cancellable at the
+        /// current frame (<see cref="StateSO.IsCancellableAt"/>, still subject to the priority bar in <see cref="FSM"/>).
+        /// Only ever called on the FSM's current state, so the live frame is read from the FSM clock
+        /// (<see cref="FSM.FrameClock"/>.Count, aligned with <see cref="ExecDuration"/>).</remarks>
         public virtual bool TryChain(InputCommand command, out BaseState next)
         {
             next = null;
@@ -75,15 +77,11 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
             if (StateData is not IChainable chainable || chainable.Chain == null)
                 return false;
 
-            foreach (ChainEntry entry in chainable.Chain.Entries)
-            {
-                if (!MatchesChainWindow(entry, command.Type))
-                    continue;
+            // Single source of truth for "when may this state be interrupted": its phases.
+            if (!StateData.IsCancellableAt(FSM.FrameClock.Count))
+                return false;
 
-                return entry.Next && FSM.States.TryGetByData(entry.Next, out next);
-            }
-
-            return false;
+            return chainable.Chain.TryResolve(command.Type, FSM.States, out next);
         }
 
         /// <summary>
@@ -104,20 +102,6 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
             }
 
             return this;
-        }
-
-        /// <summary>
-        /// True when <paramref name="entry"/> can trigger right now: <paramref name="commandType"/> is the command this branch
-        /// listens for, and the current frame (<see cref="ExecDuration"/>) falls inside the branch's input window.
-        /// The window opens at <see cref="ChainEntry.MinFrame"/>; a <see cref="ChainEntry.MaxFrame"/> of 0 or less means it stays open until the state ends.
-        /// </summary>
-        private bool MatchesChainWindow(ChainEntry entry, ECommandType commandType)
-        {
-            if (entry.Command != commandType)
-                return false;
-            if (ExecDuration < entry.MinFrame)
-                return false;
-            return entry.MaxFrame <= 0 || ExecDuration <= entry.MaxFrame;
         }
 
         public virtual void ExitState()

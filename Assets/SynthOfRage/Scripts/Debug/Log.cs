@@ -112,7 +112,7 @@ namespace SynthOfRage.Scripts.Debug
             {
                 ELogLevel.Debug   => ("⚙️", "#7b68ee"),
                 ELogLevel.Warning => ("⚠️", "#f5c71a"),
-                ELogLevel.Error   => ("🛑", "#ff0800"),
+                ELogLevel.Error   => ("🛑", "#ff4040"),
                 _                 => ("ℹ️", "#1e90ff")
             };
         }

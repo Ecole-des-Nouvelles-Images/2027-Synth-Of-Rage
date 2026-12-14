@@ -1,5 +1,7 @@
 using System;
+using SynthOfRage.Scripts.Debug;
 using Unity.Scripting.LifecycleManagement;
+using UnityEditor;
 using UnityEngine;
 
 namespace SynthOfRage.Scripts.Utilities
@@ -35,7 +37,7 @@ namespace SynthOfRage.Scripts.Utilities
                 return _instance;
             }
         }
-        
+
         protected virtual void Awake()
         {
             if (_instance == null)
@@ -51,7 +53,10 @@ namespace SynthOfRage.Scripts.Utilities
                 }
                 else
                 {
-                    throw new Exception($"⚠️ [{typeof(T).Name}] Attempted to create a second instance!");
+                    if (SingletonMonoBehaviourSettings.ThrowOnMissingInstance)
+                        throw new Exception($"⚠️ [{typeof(T).Name}] Attempted to create a second instance!");
+                    else
+                        Log.Warn($"Missing {nameof(T)} instance when requested. <i><color=silver>(ThrowOnMissingInstance disabled)</color></i>");
                 }
             }
         }
@@ -74,4 +79,32 @@ namespace SynthOfRage.Scripts.Utilities
             _autoDiscard = false;
         }
     }
+
+#if UNITY_EDITOR
+    /// <summary>
+    /// Editor-only settings shared globally by every closed <see cref="SingletonMonoBehaviour{T}"/> type.
+    /// Kept in a non-generic class because Unity menu commands cannot target open generic types.
+    /// </summary>
+    public static class SingletonMonoBehaviourSettings
+    {
+        [NoAutoStaticsCleanup]
+        private static bool _throwOnMissingInstance = true;
+
+        public static bool ThrowOnMissingInstance => _throwOnMissingInstance;
+
+        [MenuItem("Custom/Singletons/ThrowOnMissingInstance")]
+        public static void ToggleThrowOnMissingInstance()
+        {
+            _throwOnMissingInstance = !_throwOnMissingInstance;
+        }
+
+        [MenuItem("Custom/Singletons/ThrowOnMissingInstance", true)]
+        private static bool ValidateThrowOnMissingInstance()
+        {
+            Menu.SetChecked("Custom/Singletons/ThrowOnMissingInstance", _throwOnMissingInstance);
+            return true;
+        }
+    }
+#endif
+
 }

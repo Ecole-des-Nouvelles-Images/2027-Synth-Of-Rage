@@ -1,7 +1,8 @@
+using SynthOfRage.Scripts.Gameplay.Unit.Movement;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Debug
+namespace SynthOfRage.Scripts.Debug.MovementSpace
 {
     /// <summary>
     /// Standalone CharacterController pawn for testing MovementSpace volumes,
@@ -25,7 +26,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Debug
 
         [Header("MovementSpace")]
         [Tooltip("MovementSpace assigned at spawn. If empty, the character will affiliate itself when entering a MovementSpace trigger.")]
-        [SerializeField] private MovementSpace startingMovementSpace;
+        [SerializeField] private Gameplay.Unit.Movement.MovementSpace startingMovementSpace;
         [SerializeField] private bool constrainToHardBoundaries = true;
         [SerializeField] private bool useMovementSpaceOrientation = true;
 
@@ -34,7 +35,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Debug
         [SerializeField] private Color gizmoColor = Color.cyan;
 
         private CharacterController characterController;
-        [SerializeField] private MovementSpace currentMovementSpace;
+        [SerializeField] private Gameplay.Unit.Movement.MovementSpace currentMovementSpace;
         private InputAction moveAction;
         private InputAction sprintAction;
         private InputAction jumpAction;
@@ -43,7 +44,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Debug
         private float stableBlendProgress;
         private bool hasStableBlendProgress;
 
-        public MovementSpace CurrentMovementSpace => currentMovementSpace;
+        public Gameplay.Unit.Movement.MovementSpace CurrentMovementSpace => currentMovementSpace;
         public CharacterController Controller => characterController;
 
         private void Awake()
@@ -86,7 +87,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Debug
             if (moveAction != null)
                 return;
 
-            moveAction = new InputAction("Debug Move", InputActionType.Value);
+            moveAction = new InputAction("Debug Move");
             moveAction.AddCompositeBinding("2DVector")
                 .With("Up", "<Keyboard>/w")
                 .With("Down", "<Keyboard>/s")
@@ -202,9 +203,9 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Debug
             if (other == null)
                 return;
 
-            MovementSpace enteredSpace = other.GetComponent<MovementSpace>();
+            Gameplay.Unit.Movement.MovementSpace enteredSpace = other.GetComponent<Gameplay.Unit.Movement.MovementSpace>();
             if (enteredSpace == null)
-                enteredSpace = other.GetComponentInParent<MovementSpace>();
+                enteredSpace = other.GetComponentInParent<Gameplay.Unit.Movement.MovementSpace>();
 
             if (enteredSpace != null)
                 SetMovementSpace(enteredSpace);
@@ -247,13 +248,13 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Debug
             hasStableBlendProgress = false;
         }
 
-        public void OnMovementSpaceChanged(MovementSpace newMovementSpace)
+        public void OnMovementSpaceChanged(Gameplay.Unit.Movement.MovementSpace newMovementSpace)
         {
             // Registration is already transferred by MovementSpaceManager.
             currentMovementSpace = newMovementSpace;
         }
 
-        public void SetMovementSpace(MovementSpace movementSpace)
+        public void SetMovementSpace(Gameplay.Unit.Movement.MovementSpace movementSpace)
         {
             if (currentMovementSpace == movementSpace)
                 return;
@@ -274,7 +275,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Debug
             }
         }
 
-        public void ResetDebugCharacter(MovementSpace movementSpace = null)
+        public void ResetDebugCharacter(Gameplay.Unit.Movement.MovementSpace movementSpace = null)
         {
             verticalVelocity = 0f;
             jumpRequested = false;

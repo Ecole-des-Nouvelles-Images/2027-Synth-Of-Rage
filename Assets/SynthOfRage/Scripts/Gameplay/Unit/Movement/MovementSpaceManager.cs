@@ -38,9 +38,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
             InvalidBlendRange
         }
 
-        public static ConnectionStatus GetConnectionStatus(
-            MovementSpace source,
-            MovementSpace.Boundary boundary)
+        public static ConnectionStatus GetConnectionStatus(MovementSpace source, MovementSpace.Boundary boundary)
         {
             if (source == null)
                 return ConnectionStatus.MissingTarget;
@@ -80,9 +78,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
             if (!drawConnections && !drawPlayers)
                 return;
 
-            MovementSpace[] spaces = Object.FindObjectsByType<MovementSpace>(
-                FindObjectsInactive.Include,
-                FindObjectsSortMode.None);
+            MovementSpace[] spaces = Object.FindObjectsByType<MovementSpace>(FindObjectsInactive.Include);
 
             for (int i = 0; i < spaces.Length; i++)
             {
@@ -99,11 +95,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
             }
         }
 
-        public static void DrawConnection(
-            MovementSpace source,
-            MovementSpace.Boundary boundary,
-            bool drawConnection,
-            bool drawPlayers)
+        public static void DrawConnection(MovementSpace source, MovementSpace.Boundary boundary, bool drawConnection, bool drawPlayers)
         {
             if (source == null || !IsConfigured(source, boundary))
                 return;

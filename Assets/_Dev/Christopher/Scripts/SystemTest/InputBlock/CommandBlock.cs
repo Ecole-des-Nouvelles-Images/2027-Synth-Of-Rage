@@ -1,6 +1,4 @@
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using Avatar = _Old.Gameplay.Unit.Player.Avatar;
 
 namespace _Dev.Christopher.Scripts.SystemTest.InputBlock
@@ -12,12 +10,7 @@ namespace _Dev.Christopher.Scripts.SystemTest.InputBlock
         // private Stack<ICommand> _commands = new Stack<ICommand>();
         private Vector2 _moveVector;
         private Vector2 _moveInput;
-        private int _comboCounter;
 
-        private void OnEnable()
-        {
-            //_avatar.InputController.OnAttackLightInput += AtkLCommandGenerator;
-        }
         // private void AtkLCommandGenerator(InputAction.CallbackContext callbackContext)
         // {
         //     Debug.Log("AtkLCommandGenerator");
@@ -38,10 +31,8 @@ namespace _Dev.Christopher.Scripts.SystemTest.InputBlock
         // }
         public void IncreaseComboCounter()
         {
-            _comboCounter++;
         }
         public void ResetComboCounter() {
-            _comboCounter = 0;
         }
     }
 }

@@ -1,5 +1,4 @@
 using _Old.Gameplay.Unit.Foes;
-using SynthOfRage.Scripts.Gameplay.Interfaces;
 using UnityEngine;
 
 namespace _Old.Gameplay.Unit

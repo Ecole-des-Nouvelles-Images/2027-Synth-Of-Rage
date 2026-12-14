@@ -27,7 +27,7 @@ namespace SynthOfRage.Scripts.Gameplay.Common.InputCommands
         public static InputCommand CreateMoveCommand()          => new(ECommandType.Move, CommandPriority.Move);
         public static InputCommand CreateMoveCommand(Vector2 context) => new(ECommandType.Move, CommandPriority.Move, context);
         public static InputCommand CreateJumpCommand()          => new(ECommandType.Jump, CommandPriority.Jump);
-        public static InputCommand CreateDashCommand()          => new(ECommandType.Dash, CommandPriority.Dash); // explicit: was relying on the ctor default (2)
+        public static InputCommand CreateDashCommand()          => new(ECommandType.Dash); // explicit: was relying on the ctor default (2)
         public static InputCommand CreateLightAttackCommand()   => new(ECommandType.LightAttack, CommandPriority.LightAttack);
         public static InputCommand CreateHeavyAttackCommand()   => new(ECommandType.HeavyAttack, CommandPriority.HeavyAttack);
         public static InputCommand CreateSpecialCommand()       => new(ECommandType.Special, CommandPriority.Special);

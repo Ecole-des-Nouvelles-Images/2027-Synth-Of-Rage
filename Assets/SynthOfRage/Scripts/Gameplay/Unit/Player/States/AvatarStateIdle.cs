@@ -1,6 +1,5 @@
 using SynthOfRage.Scripts.Gameplay.Common.StateMachine;
 using SynthOfRage.Scripts.Gameplay.Unit.Movement;
-using SynthOfRage.Scripts.Gameplay.Unit.Player;
 using SynthOfRage.Scripts.Utilities;
 using UnityEngine;
 using UnityEngine.Scripting;

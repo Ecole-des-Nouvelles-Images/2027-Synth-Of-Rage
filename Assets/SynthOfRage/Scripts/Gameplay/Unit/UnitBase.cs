@@ -70,6 +70,14 @@ namespace SynthOfRage.Scripts.Gameplay.Unit
         /// The asset itself stays the immutable, shared data template.
         /// </summary>
         public abstract BaseState CreateState(StateSO data, FSM fsm);
+
+        /// <summary>
+        /// Whether this unit supports combo grace: chain inputs stay accepted for a few frames
+        /// (<see cref="Common.Data.ComboTable.GraceFrames"/>) after a chainable state completed naturally, while the
+        /// FSM sits in its default state (see <see cref="FSM.TryGraceChain"/>). Off by default — players opt in.
+        /// </summary>
+        public virtual bool ComboGraceEnabled => false;
+
         /// <summary>
         /// Resolve an incoming command to the target state for this frame. The default implementation is
         /// <see cref="ResolveCommand"/>; override only for unit-specific needs.
@@ -81,6 +89,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit
         /// <list type="number">
         /// <item><term>Empty command → see <see cref="FSM.DefaultState">FSM.DefaultState</see></term></item>
         /// <item><term>Current state chaining combo → the command match something in the current combo chain. Resolved via <see cref="BaseState.TryChain"/>.</term></item>
+        /// <item><term>Combo grace → within the grace window of the last completed chainable state (usually while in the default state), the command resolves through that state's chain table. Resolved via <see cref="FSM.TryGraceChain"/>; only when <see cref="ComboGraceEnabled"/>.</term></item>
         /// <item><term>Routing command/state → the command have multiple outputs via <see cref="InputCommand.OutputStateID"/> and the command-mapped state's asset is <see cref="Common.Data.IRoutable"/>; resolved via <see cref="BaseState.ResolveOutput"/>.</term></item>
         /// <item><term>The command is directly mapped to a state (example: <see cref="ECommandType.Move"/> → <see cref="SynthOfRage.Scripts.Gameplay.Unit.Player.States.AvatarStateMove">AvatarStateMove</see>).</term></item>
         /// </list>
@@ -96,6 +105,11 @@ namespace SynthOfRage.Scripts.Gameplay.Unit
                 // TODO: Add hit condition for chaining combos (for attacks ?)
                 return chained;
             }
+
+            // Combo grace: still checked before routing and the direct map, so a chain-matching input continues
+            // the combo instead of restarting it from the base attack.
+            if (FSM.TryGraceChain(command, out BaseState graceChained))
+                return graceChained;
 
             // Payload routing is data-driven: any command-mapped state whose asset carries a route table
             // (IRoutable) resolves the OutputStateID through BaseState.ResolveOutput — no marker interface needed,

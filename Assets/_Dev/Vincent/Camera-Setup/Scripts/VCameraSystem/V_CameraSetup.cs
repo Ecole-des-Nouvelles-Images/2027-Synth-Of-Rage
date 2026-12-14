@@ -42,13 +42,13 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
             if (autoScrollFixedSpeed == null)
             {
-                UnityEngine.Debug.LogError("Auto Scroll Dolly n'utilise pas Fixed Speed.");
+                Debug.LogError("Auto Scroll Dolly n'utilise pas Fixed Speed.");
                 return;
             }
 
             if (combatFixedSpeed == null)
             {
-                UnityEngine.Debug.LogError("Combat Dolly n'utilise pas Fixed Speed.");
+                Debug.LogError("Combat Dolly n'utilise pas Fixed Speed.");
                 return;
             }
 

@@ -3,6 +3,7 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.RenderGraphModule;
 using UnityEngine.Rendering.RenderGraphModule.Util;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.Serialization;
 
 namespace SynthOfRage.Scripts.SRP
 {
@@ -15,14 +16,14 @@ namespace SynthOfRage.Scripts.SRP
         [System.Serializable]
         public class Settings
         {
-            [Header("Outline")]
-            public Material outlineMaterial;
+            [FormerlySerializedAs("outlineMaterial")] [Header("Outline")]
+            public Material OutlineMaterial;
 
-            [Min(0)]
-            public int materialPassIndex = 0;
+            [FormerlySerializedAs("materialPassIndex")] [Min(0)]
+            public int MaterialPassIndex;
 
-            [Header("Rendering")]
-            public RenderPassEvent injectionPoint =
+            [FormerlySerializedAs("injectionPoint")] [Header("Rendering")]
+            public RenderPassEvent InjectionPoint =
                 RenderPassEvent.BeforeRenderingPostProcessing;
         }
 
@@ -35,19 +36,19 @@ namespace SynthOfRage.Scripts.SRP
         // SHADER GLOBAL TEXTURES
         // ================================================================
 
-        private static readonly int Sprite3DDepthTextureID =
+        private static readonly int _sprite3DDepthTextureID =
             Shader.PropertyToID("_Sprite3DDepthTexture");
 
-        private static readonly int Sprite3DOutlineOccluderDepthTextureID =
+        private static readonly int _sprite3DOutlineOccluderDepthTextureID =
             Shader.PropertyToID("_Sprite3DOutlineOccluderDepthTexture");
 
-        private static readonly int OutlineSurfaceLocalPositionTextureID =
+        private static readonly int _outlineSurfaceLocalPositionTextureID =
             Shader.PropertyToID("_OutlineSurfaceLocalPositionTexture");
 
-        private static readonly int OutlineSurfaceLocalNormalTextureID =
+        private static readonly int _outlineSurfaceLocalNormalTextureID =
             Shader.PropertyToID("_OutlineSurfaceLocalNormalTexture");
 
-        private static readonly int OutlineSurfaceWorldNormalTextureID =
+        private static readonly int _outlineSurfaceWorldNormalTextureID =
             Shader.PropertyToID("_OutlineSurfaceWorldNormalTexture");
 
         // ================================================================
@@ -59,7 +60,7 @@ namespace SynthOfRage.Scripts.SRP
             outlinePass = new ToonOutlineRenderPass();
 
             outlinePass.renderPassEvent =
-                settings.injectionPoint;
+                settings.InjectionPoint;
         }
 
         // ================================================================
@@ -76,17 +77,15 @@ namespace SynthOfRage.Scripts.SRP
             CameraData cameraData = renderingData.cameraData;
 
             // Ignore preview and reflection cameras.
-            if (cameraData.cameraType == CameraType.Preview ||
-                cameraData.cameraType == CameraType.Reflection)
+            if (cameraData.cameraType is CameraType.Preview or CameraType.Reflection)
             {
                 return;
             }
 
-            if (settings.outlineMaterial == null)
+            if (settings.OutlineMaterial == null)
                 return;
 
-            if (settings.materialPassIndex < 0 ||
-                settings.materialPassIndex >= settings.outlineMaterial.passCount)
+            if (/*settings.MaterialPassIndex < 0 ||*/ settings.MaterialPassIndex >= settings.OutlineMaterial.passCount) // TODO: Expression always false ?
             {
                 UnityEngine.Debug.LogWarning(
                     "[ToonOutlineRendererFeature] Invalid material pass index.",
@@ -96,12 +95,12 @@ namespace SynthOfRage.Scripts.SRP
             }
 
             outlinePass.Setup(
-                settings.outlineMaterial,
-                settings.materialPassIndex
+                settings.OutlineMaterial,
+                settings.MaterialPassIndex
             );
 
             outlinePass.renderPassEvent =
-                settings.injectionPoint;
+                settings.InjectionPoint;
 
             // The Outline shader samples the camera depth texture.
             outlinePass.ConfigureInput(
@@ -135,9 +134,9 @@ namespace SynthOfRage.Scripts.SRP
 
             private sealed class PassData
             {
-                public TextureHandle source;
-                public Material material;
-                public int materialPassIndex;
+                public TextureHandle Source;
+                public Material Material;
+                public int MaterialPassIndex;
             }
 
             // ============================================================
@@ -215,21 +214,20 @@ namespace SynthOfRage.Scripts.SRP
                 // --------------------------------------------------------
 
                 using (var builder =
-                    renderGraph.AddRasterRenderPass<PassData>(
+                    renderGraph.AddRasterRenderPass(
                         OutlinePassName,
                         out PassData passData))
                 {
-                    passData.source = copiedColor;
-                    passData.material = outlineMaterial;
-                    passData.materialPassIndex = materialPassIndex;
+                    passData.Source = copiedColor;
+                    passData.Material = outlineMaterial;
+                    passData.MaterialPassIndex = materialPassIndex;
 
                     // ----------------------------------------------------
                     // SOURCE COLOR
                     // ----------------------------------------------------
 
                     builder.UseTexture(
-                        copiedColor,
-                        AccessFlags.Read
+                        copiedColor
                     );
 
                     // ----------------------------------------------------
@@ -237,8 +235,7 @@ namespace SynthOfRage.Scripts.SRP
                     // ----------------------------------------------------
 
                     builder.UseTexture(
-                        cameraDepth,
-                        AccessFlags.Read
+                        cameraDepth
                     );
 
                     // ----------------------------------------------------
@@ -248,8 +245,7 @@ namespace SynthOfRage.Scripts.SRP
                     // ----------------------------------------------------
 
                     builder.UseGlobalTexture(
-                        Sprite3DDepthTextureID,
-                        AccessFlags.Read
+                        _sprite3DDepthTextureID
                     );
 
                     // ----------------------------------------------------
@@ -259,24 +255,20 @@ namespace SynthOfRage.Scripts.SRP
                     // ----------------------------------------------------
 
                     builder.UseGlobalTexture(
-                        Sprite3DOutlineOccluderDepthTextureID,
-                        AccessFlags.Read
+                        _sprite3DOutlineOccluderDepthTextureID
                     );
 
                     // Object-space surface buffers captured by Sprite3DDepthFeature.
                     builder.UseGlobalTexture(
-                        OutlineSurfaceLocalPositionTextureID,
-                        AccessFlags.Read
+                        _outlineSurfaceLocalPositionTextureID
                     );
 
                     builder.UseGlobalTexture(
-                        OutlineSurfaceLocalNormalTextureID,
-                        AccessFlags.Read
+                        _outlineSurfaceLocalNormalTextureID
                     );
 
                     builder.UseGlobalTexture(
-                        OutlineSurfaceWorldNormalTextureID,
-                        AccessFlags.Read
+                        _outlineSurfaceWorldNormalTextureID
                     );
 
                     // ----------------------------------------------------
@@ -285,8 +277,7 @@ namespace SynthOfRage.Scripts.SRP
 
                     builder.SetRenderAttachment(
                         resourcesData.activeColorTexture,
-                        0,
-                        AccessFlags.Write
+                        0
                     );
 
                     // ----------------------------------------------------
@@ -298,10 +289,10 @@ namespace SynthOfRage.Scripts.SRP
                         {
                             Blitter.BlitTexture(
                                 context.cmd,
-                                data.source,
+                                data.Source,
                                 new Vector4(1f, 1f, 0f, 0f),
-                                data.material,
-                                data.materialPassIndex
+                                data.Material,
+                                data.MaterialPassIndex
                             );
                         }
                     );

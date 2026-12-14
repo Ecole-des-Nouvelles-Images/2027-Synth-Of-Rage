@@ -1,12 +1,14 @@
 ﻿using System;
+using Unity.Scripting.LifecycleManagement;
 
 namespace SynthOfRage.Scripts.Gameplay.Common
 {
-    public static class GameplayEvents
+    [AutoStaticsCleanup]
+    public static partial class GameplayEvents
     {
-        public static Action OnPlayerDeath;
+        [AutoStaticsCleanup] public static Action OnPlayerDeath;
         public static Action OnGameOver;
-        public static Action OnCombatStart;
-        public static Action OnCombatEnd;
+        [AutoStaticsCleanup] public static Action OnCombatStart;
+        [AutoStaticsCleanup] public static Action OnCombatEnd;
     }
 }

@@ -2,6 +2,10 @@ using UnityEngine;
 using SynthOfRage.Scripts.Gameplay.Interfaces;
 using SynthOfRage.Scripts.Gameplay.Unit.CombatContainer;
 
+namespace _Dev.Vincent
+{
+}
+
 namespace SynthOfRage.Scripts.Gameplay.Unit
 {
     [DisallowMultipleComponent]

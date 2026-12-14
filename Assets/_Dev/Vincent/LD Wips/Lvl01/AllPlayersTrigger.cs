@@ -263,7 +263,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
         {
             if (!_transportInProgress ||
                 _carriedPlayers.Count == 0 ||
-                playerCarryTarget == null)
+                !playerCarryTarget)
                 return;
 
             Vector3 currentCarryPosition = playerCarryTarget.position;
@@ -284,7 +284,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
 
                 foreach (Avatar player in _carriedPlayers)
                 {
-                    if (player == null ||
+                    if (!player ||
                         !player.isActiveAndEnabled ||
                         !player.gameObject.activeInHierarchy ||
                         !_carriedControllers.TryGetValue(
@@ -611,7 +611,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             switch (detectionMode)
             {
                 case DetectionMode.FirstPlayerEnters:
-                    return inside >= 1;
+                    return /* inside >= 1; */ true; // TODO: Expression always true ?
 
                 case DetectionMode.AllPlayersInside:
                 default:

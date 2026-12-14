@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace _Old.BPM_System
@@ -74,45 +75,50 @@ namespace _Old.BPM_System
         [Serializable]
         public class StemDefinition
         {
-            [Tooltip("Unique identifier used by scripts to control this stem.")]
-            public string id = "New Stem";
+            [FormerlySerializedAs("id")] [Tooltip("Unique identifier used by scripts to control this stem.")]
+            public string ID = "New Stem";
 
-            [Tooltip("Audio file for this stem.")]
-            public AudioClip clip;
+            [FormerlySerializedAs("clip")] [Tooltip("Audio file for this stem.")]
+            public AudioClip Clip;
 
+            [FormerlySerializedAs("bpm")]
             [Tooltip("Reference BPM of this stem. Must match the global BPM for synchronization.")]
             [Min(1f)]
-            public float bpm = 87f;
+            public float Bpm = 87f;
 
-            [Range(0f, 1f)]
-            public float volume = 1f;
+            [FormerlySerializedAs("volume")] [Range(0f, 1f)]
+            public float Volume = 1f;
 
-            [Tooltip("Start this stem automatically when music starts.")]
-            public bool enabledOnPlay;
+            [FormerlySerializedAs("enabledOnPlay")] [Tooltip("Start this stem automatically when music starts.")]
+            public bool EnabledOnPlay;
 
-            [Tooltip("Loop this stem.")]
-            public bool loop = true;
+            [FormerlySerializedAs("loop")] [Tooltip("Loop this stem.")]
+            public bool Loop = true;
 
-            [Tooltip("Quantization used when enabling or disabling this stem.")]
-            public StemTransition transition = StemTransition.NextBar;
+            [FormerlySerializedAs("transition")] [Tooltip("Quantization used when enabling or disabling this stem.")]
+            public StemTransition Transition = StemTransition.NextBar;
 
+            [FormerlySerializedAs("fadeIn")]
             [Header("Fade In")]
 
             [Tooltip("Enable a fade-in when this stem starts.")]
-            public bool fadeIn;
+            public bool FadeIn;
 
+            [FormerlySerializedAs("fadeInBeats")]
             [Tooltip("Fade-in duration, measured in beats.")]
             [Min(0f)]
-            public float fadeInBeats = 1f;
+            public float FadeInBeats = 1f;
 
+            [FormerlySerializedAs("fadeOut")]
             [Header("Fade Out")]
 
             [Tooltip("Enable a fade-out when this stem stops.")]
-            public bool fadeOut;
+            public bool FadeOut;
 
+            [FormerlySerializedAs("fadeOutBeats")]
             [Tooltip("Fade-out duration, measured in beats.")]
             [Min(0f)]
-            public float fadeOutBeats = 1f;
+            public float FadeOutBeats = 1f;
         }
 
         [Header("Audio Stems")]
@@ -130,29 +136,29 @@ namespace _Old.BPM_System
 
         private class StemRuntime
         {
-            public StemDefinition definition;
-            public AudioSource source;
+            public StemDefinition Definition;
+            public AudioSource Source;
 
             // Effective state: global request OR at least one owner request.
-            public bool desiredState;
+            public bool DesiredState;
 
             // Request made through the legacy/global SetStem API.
-            public bool globalDesiredState;
+            public bool GlobalDesiredState;
 
             // Owners currently requesting this stem.
-            public readonly HashSet<EntityId> ownerRequests = new HashSet<EntityId>();
+            public readonly HashSet<EntityId> OwnerRequests = new HashSet<EntityId>();
 
-            public bool isPlaying;
+            public bool IsPlaying;
 
             // DSP fade state.
-            public bool isFading;
-            public bool stopAfterFade;
+            public bool IsFading;
+            public bool StopAfterFade;
 
-            public double fadeStartDsp;
-            public double fadeEndDsp;
+            public double FadeStartDsp;
+            public double FadeEndDsp;
 
-            public float fadeStartVolume;
-            public float fadeTargetVolume;
+            public float FadeStartVolume;
+            public float FadeTargetVolume;
         }
 
         private readonly List<StemRuntime> _stemRuntime =
@@ -231,10 +237,10 @@ namespace _Old.BPM_System
         // PUBLIC PROPERTIES
         // ============================================================
 
-        public float BPM =>
+        public float Bpm =>
             _scheduled ? _activeBpm : Mathf.Max(1f, _bpm);
 
-        public double SecondsPerBeat => 60.0 / BPM;
+        public double SecondsPerBeat => 60.0 / Bpm;
 
         public bool IsReady =>
             _scheduled &&
@@ -330,8 +336,8 @@ namespace _Old.BPM_System
 
                 if (_debugBeats)
                 {
-                    UnityEngine.Debug.Log(
-                        $"[RhythmManager] Beat {_lastBeat} / BPM {BPM}",
+                    Debug.Log(
+                        $"[RhythmManager] Beat {_lastBeat} / BPM {Bpm}",
                         this);
                 }
             }
@@ -356,33 +362,33 @@ namespace _Old.BPM_System
                 if (definition == null)
                     continue;
 
-                if (string.IsNullOrWhiteSpace(definition.id))
+                if (string.IsNullOrWhiteSpace(definition.ID))
                 {
-                    UnityEngine.Debug.LogWarning(
+                    Debug.LogWarning(
                         $"[RhythmManager] Stem at index {i} has no ID.",
                         this);
                     continue;
                 }
 
-                if (!definition.clip)
+                if (!definition.Clip)
                 {
-                    UnityEngine.Debug.LogWarning(
-                        $"[RhythmManager] Stem '{definition.id}' has no AudioClip.",
+                    Debug.LogWarning(
+                        $"[RhythmManager] Stem '{definition.ID}' has no AudioClip.",
                         this);
                     continue;
                 }
 
-                if (FindStemRuntime(definition.id) != null)
+                if (FindStemRuntime(definition.ID) != null)
                 {
-                    UnityEngine.Debug.LogWarning(
-                        $"[RhythmManager] Duplicate stem ID '{definition.id}'.",
+                    Debug.LogWarning(
+                        $"[RhythmManager] Duplicate stem ID '{definition.ID}'.",
                         this);
                     continue;
                 }
 
                 if (!_createStemAudioSources)
                 {
-                    UnityEngine.Debug.LogError(
+                    Debug.LogError(
                         "[RhythmManager] Automatic AudioSource creation is disabled. " +
                         "Enable it to use the stem system.",
                         this);
@@ -390,7 +396,7 @@ namespace _Old.BPM_System
                 }
 
                 GameObject stemObject =
-                    new GameObject($"Stem - {definition.id}");
+                    new GameObject($"Stem - {definition.ID}");
 
                 stemObject.transform.SetParent(transform, false);
 
@@ -398,31 +404,31 @@ namespace _Old.BPM_System
                     stemObject.AddComponent<AudioSource>();
 
                 stemSource.playOnAwake = false;
-                stemSource.clip = definition.clip;
-                stemSource.loop = definition.loop;
-                stemSource.volume = definition.volume;
+                stemSource.clip = definition.Clip;
+                stemSource.loop = definition.Loop;
+                stemSource.volume = definition.Volume;
                 stemSource.spatialBlend = 0f;
                 stemSource.priority = _source.priority;
                 stemSource.pitch = 1f;
 
                 StemRuntime runtime = new StemRuntime
                 {
-                    definition = definition,
-                    source = stemSource,
-                    globalDesiredState = definition.enabledOnPlay,
-                    desiredState = definition.enabledOnPlay,
-                    isPlaying = false,
-                    isFading = false,
-                    stopAfterFade = false
+                    Definition = definition,
+                    Source = stemSource,
+                    GlobalDesiredState = definition.EnabledOnPlay,
+                    DesiredState = definition.EnabledOnPlay,
+                    IsPlaying = false,
+                    IsFading = false,
+                    StopAfterFade = false
                 };
 
                 _stemRuntime.Add(runtime);
 
-                if (Mathf.Abs(definition.bpm - _bpm) > 0.01f)
+                if (Mathf.Abs(definition.Bpm - _bpm) > 0.01f)
                 {
-                    UnityEngine.Debug.LogWarning(
-                        $"[RhythmManager] Stem '{definition.id}' uses " +
-                        $"{definition.bpm} BPM, but the global BPM is {_bpm}. " +
+                    Debug.LogWarning(
+                        $"[RhythmManager] Stem '{definition.ID}' uses " +
+                        $"{definition.Bpm} BPM, but the global BPM is {_bpm}. " +
                         "The stem will not be time-stretched.",
                         this);
                 }
@@ -437,7 +443,7 @@ namespace _Old.BPM_System
             for (int i = 0; i < _stemRuntime.Count; i++)
             {
                 if (string.Equals(
-                    _stemRuntime[i].definition.id,
+                    _stemRuntime[i].Definition.ID,
                     id,
                     StringComparison.OrdinalIgnoreCase))
                 {
@@ -475,7 +481,7 @@ namespace _Old.BPM_System
 
             if (runtime == null)
             {
-                UnityEngine.Debug.LogWarning(
+                Debug.LogWarning(
                     $"[RhythmManager] Stem '{id}' was not found.",
                     this);
                 return;
@@ -486,8 +492,8 @@ namespace _Old.BPM_System
             _stemOwners[ownerId] = owner;
 
             bool changed = enable
-                ? runtime.ownerRequests.Add(ownerId)
-                : runtime.ownerRequests.Remove(ownerId);
+                ? runtime.OwnerRequests.Add(ownerId)
+                : runtime.OwnerRequests.Remove(ownerId);
 
             if (!changed)
                 return;
@@ -516,7 +522,7 @@ namespace _Old.BPM_System
                 if (runtime == null)
                     continue;
 
-                if (runtime.ownerRequests.Remove(ownerId))
+                if (runtime.OwnerRequests.Remove(ownerId))
                 {
                     removedFromAnyStem = true;
                     RecalculateStemDesiredState(runtime);
@@ -527,7 +533,7 @@ namespace _Old.BPM_System
 
             if (_debugStems && removedFromAnyStem)
             {
-                UnityEngine.Debug.Log(
+                Debug.Log(
                     $"[RhythmManager] Released all stem requests for owner {ownerId}.",
                     this);
             }
@@ -564,19 +570,19 @@ namespace _Old.BPM_System
                 return;
 
             bool effectiveState =
-                runtime.globalDesiredState ||
-                runtime.ownerRequests.Count > 0;
+                runtime.GlobalDesiredState ||
+                runtime.OwnerRequests.Count > 0;
 
-            if (runtime.desiredState == effectiveState)
+            if (runtime.DesiredState == effectiveState)
                 return;
 
-            runtime.desiredState = effectiveState;
+            runtime.DesiredState = effectiveState;
 
             if (_debugStems)
             {
-                UnityEngine.Debug.Log(
-                    $"[RhythmManager] Stem '{runtime.definition.id}' effective state: {effectiveState} " +
-                    $"(Global: {runtime.globalDesiredState}, Owners: {runtime.ownerRequests.Count}).",
+                Debug.Log(
+                    $"[RhythmManager] Stem '{runtime.Definition.ID}' effective state: {effectiveState} " +
+                    $"(Global: {runtime.GlobalDesiredState}, Owners: {runtime.OwnerRequests.Count}).",
                     this);
             }
 
@@ -613,7 +619,7 @@ namespace _Old.BPM_System
             {
                 if (_debugStems)
                 {
-                    UnityEngine.Debug.Log(
+                    Debug.Log(
                         $"[RhythmManager] Ignored stem command '{id}': Fixed Music mode is active.",
                         this);
                 }
@@ -625,19 +631,19 @@ namespace _Old.BPM_System
 
             if (runtime == null)
             {
-                UnityEngine.Debug.LogWarning(
+                Debug.LogWarning(
                     $"[RhythmManager] Stem '{id}' was not found.",
                     this);
                 return;
             }
 
-            if (!runtime.source)
+            if (!runtime.Source)
                 return;
 
-            if (runtime.globalDesiredState == enable)
+            if (runtime.GlobalDesiredState == enable)
                 return;
 
-            runtime.globalDesiredState = enable;
+            runtime.GlobalDesiredState = enable;
 
             RecalculateStemDesiredState(runtime);
         }
@@ -661,7 +667,7 @@ namespace _Old.BPM_System
                 if (runtime == null)
                     continue;
 
-                runtime.globalDesiredState = true;
+                runtime.GlobalDesiredState = true;
                 RecalculateStemDesiredState(runtime);
             }
         }
@@ -676,7 +682,7 @@ namespace _Old.BPM_System
                 if (runtime == null)
                     continue;
 
-                runtime.globalDesiredState = false;
+                runtime.GlobalDesiredState = false;
                 RecalculateStemDesiredState(runtime);
             }
         }
@@ -685,7 +691,7 @@ namespace _Old.BPM_System
         {
             StemRuntime runtime = FindStemRuntime(id);
 
-            return runtime != null && runtime.desiredState;
+            return runtime != null && runtime.DesiredState;
         }
 
         public bool IsStemAudible(string id)
@@ -693,25 +699,25 @@ namespace _Old.BPM_System
             StemRuntime runtime = FindStemRuntime(id);
 
             return runtime != null &&
-                   runtime.source &&
-                   runtime.source.isPlaying;
+                   runtime.Source &&
+                   runtime.Source.isPlaying;
         }
 
         public void SetStemVolume(string id, float volume)
         {
             StemRuntime runtime = FindStemRuntime(id);
 
-            if (runtime == null || !runtime.source)
+            if (runtime == null || !runtime.Source)
                 return;
 
             volume = Mathf.Clamp01(volume);
 
-            runtime.definition.volume = volume;
+            runtime.Definition.Volume = volume;
 
-            if (!runtime.isFading)
-                runtime.source.volume = volume;
+            if (!runtime.IsFading)
+                runtime.Source.volume = volume;
             else
-                runtime.fadeTargetVolume = volume;
+                runtime.FadeTargetVolume = volume;
         }
 
         // ============================================================
@@ -720,12 +726,12 @@ namespace _Old.BPM_System
 
         private void ScheduleStemTransition(StemRuntime runtime)
         {
-            if (runtime == null || !runtime.source)
+            if (runtime == null || !runtime.Source)
                 return;
 
             double targetDsp;
 
-            switch (runtime.definition.transition)
+            switch (runtime.Definition.Transition)
             {
                 case StemTransition.Immediate:
                     targetDsp = AudioSettings.dspTime + 0.05;
@@ -741,7 +747,7 @@ namespace _Old.BPM_System
                     break;
             }
 
-            if (runtime.desiredState)
+            if (runtime.DesiredState)
                 StartStem(runtime, targetDsp);
             else
                 StopStem(runtime, targetDsp);
@@ -763,11 +769,11 @@ namespace _Old.BPM_System
 
         private void StartStem(StemRuntime runtime, double targetDsp)
         {
-            if (!runtime.source || !runtime.definition.clip)
+            if (!runtime.Source || !runtime.Definition.Clip)
                 return;
 
-            AudioSource stemSource = runtime.source;
-            AudioClip clip = runtime.definition.clip;
+            AudioSource stemSource = runtime.Source;
+            AudioClip clip = runtime.Definition.Clip;
 
             CancelStemFade(runtime);
 
@@ -775,21 +781,21 @@ namespace _Old.BPM_System
             stemSource.Stop();
 
             stemSource.clip = clip;
-            stemSource.loop = runtime.definition.loop;
+            stemSource.loop = runtime.Definition.Loop;
             stemSource.pitch = 1f;
 
             bool useFadeIn =
-                runtime.definition.fadeIn &&
-                runtime.definition.fadeInBeats > 0f;
+                runtime.Definition.FadeIn &&
+                runtime.Definition.FadeInBeats > 0f;
 
             stemSource.volume = useFadeIn
                 ? 0f
-                : runtime.definition.volume;
+                : runtime.Definition.Volume;
 
             // Join the musical arrangement at the correct position.
             double elapsedSeconds = targetDsp - _songStartDsp;
 
-            if (runtime.definition.loop && clip.length > 0f)
+            if (runtime.Definition.Loop && clip.length > 0f)
                 elapsedSeconds %= clip.length;
 
             elapsedSeconds = Math.Max(0.0, elapsedSeconds);
@@ -804,29 +810,29 @@ namespace _Old.BPM_System
 
             stemSource.PlayScheduled(targetDsp);
 
-            runtime.isPlaying = true;
+            runtime.IsPlaying = true;
 
             if (useFadeIn)
             {
                 double fadeDuration =
-                    BeatsToSeconds(runtime.definition.fadeInBeats);
+                    BeatsToSeconds(runtime.Definition.FadeInBeats);
 
                 StartStemFade(
                     runtime,
                     targetDsp,
                     targetDsp + fadeDuration,
                     0f,
-                    runtime.definition.volume,
+                    runtime.Definition.Volume,
                     false);
             }
 
             if (_debugStems)
             {
-                UnityEngine.Debug.Log(
-                    $"[RhythmManager] Stem ON: {runtime.definition.id} " +
+                Debug.Log(
+                    $"[RhythmManager] Stem ON: {runtime.Definition.ID} " +
                     $"at beat {CurrentBeat:F2} (DSP: {targetDsp:F3})" +
                     (useFadeIn
-                        ? $" | Fade In: {runtime.definition.fadeInBeats:F2} beats"
+                        ? $" | Fade In: {runtime.Definition.FadeInBeats:F2} beats"
                         : ""),
                     this);
             }
@@ -834,22 +840,22 @@ namespace _Old.BPM_System
 
         private void StopStem(StemRuntime runtime, double targetDsp)
         {
-            if (!runtime.source)
+            if (!runtime.Source)
                 return;
 
             CancelStemFade(runtime);
 
             bool useFadeOut =
-                runtime.definition.fadeOut &&
-                runtime.definition.fadeOutBeats > 0f &&
-                runtime.isPlaying;
+                runtime.Definition.FadeOut &&
+                runtime.Definition.FadeOutBeats > 0f &&
+                runtime.IsPlaying;
 
             if (useFadeOut)
             {
                 double fadeDuration =
-                    BeatsToSeconds(runtime.definition.fadeOutBeats);
+                    BeatsToSeconds(runtime.Definition.FadeOutBeats);
 
-                float currentVolume = runtime.source.volume;
+                float currentVolume = runtime.Source.volume;
 
                 StartStemFade(
                     runtime,
@@ -861,30 +867,30 @@ namespace _Old.BPM_System
 
                 if (_debugStems)
                 {
-                    UnityEngine.Debug.Log(
-                        $"[RhythmManager] Stem FADE OUT: {runtime.definition.id} " +
+                    Debug.Log(
+                        $"[RhythmManager] Stem FADE OUT: {runtime.Definition.ID} " +
                         $"at beat {CurrentBeat:F2} | " +
-                        $"Duration: {runtime.definition.fadeOutBeats:F2} beats",
+                        $"Duration: {runtime.Definition.FadeOutBeats:F2} beats",
                         this);
                 }
             }
             else
             {
-                if (runtime.isPlaying)
+                if (runtime.IsPlaying)
                 {
-                    runtime.source.SetScheduledEndTime(targetDsp);
+                    runtime.Source.SetScheduledEndTime(targetDsp);
                 }
                 else
                 {
-                    runtime.source.Stop();
+                    runtime.Source.Stop();
                 }
 
-                runtime.isPlaying = false;
+                runtime.IsPlaying = false;
 
                 if (_debugStems)
                 {
-                    UnityEngine.Debug.Log(
-                        $"[RhythmManager] Stem OFF: {runtime.definition.id} " +
+                    Debug.Log(
+                        $"[RhythmManager] Stem OFF: {runtime.Definition.ID} " +
                         $"at beat {CurrentBeat:F2} (DSP: {targetDsp:F3})",
                         this);
                 }
@@ -903,17 +909,17 @@ namespace _Old.BPM_System
             float targetVolume,
             bool stopAfterFade)
         {
-            if (runtime == null || !runtime.source)
+            if (runtime == null || !runtime.Source)
                 return;
 
-            runtime.isFading = true;
-            runtime.stopAfterFade = stopAfterFade;
+            runtime.IsFading = true;
+            runtime.StopAfterFade = stopAfterFade;
 
-            runtime.fadeStartDsp = startDsp;
-            runtime.fadeEndDsp = endDsp;
+            runtime.FadeStartDsp = startDsp;
+            runtime.FadeEndDsp = endDsp;
 
-            runtime.fadeStartVolume = startVolume;
-            runtime.fadeTargetVolume = targetVolume;
+            runtime.FadeStartVolume = startVolume;
+            runtime.FadeTargetVolume = targetVolume;
         }
 
         private void CancelStemFade(StemRuntime runtime)
@@ -921,8 +927,8 @@ namespace _Old.BPM_System
             if (runtime == null)
                 return;
 
-            runtime.isFading = false;
-            runtime.stopAfterFade = false;
+            runtime.IsFading = false;
+            runtime.StopAfterFade = false;
         }
 
         private void UpdateStemFades()
@@ -935,54 +941,54 @@ namespace _Old.BPM_System
             foreach (StemRuntime runtime in _stemRuntime)
             {
                 if (runtime == null ||
-                    !runtime.source ||
-                    !runtime.isFading)
+                    !runtime.Source ||
+                    !runtime.IsFading)
                     continue;
 
-                if (currentDsp < runtime.fadeStartDsp)
+                if (currentDsp < runtime.FadeStartDsp)
                     continue;
 
                 double duration =
-                    runtime.fadeEndDsp - runtime.fadeStartDsp;
+                    runtime.FadeEndDsp - runtime.FadeStartDsp;
 
                 float progress = duration <= 0.0
                     ? 1f
                     : Mathf.Clamp01(
-                        (float)((currentDsp - runtime.fadeStartDsp) / duration));
+                        (float)((currentDsp - runtime.FadeStartDsp) / duration));
 
-                runtime.source.volume = Mathf.Lerp(
-                    runtime.fadeStartVolume,
-                    runtime.fadeTargetVolume,
+                runtime.Source.volume = Mathf.Lerp(
+                    runtime.FadeStartVolume,
+                    runtime.FadeTargetVolume,
                     progress);
 
                 if (progress < 1f)
                     continue;
 
-                runtime.isFading = false;
+                runtime.IsFading = false;
 
-                if (runtime.stopAfterFade)
+                if (runtime.StopAfterFade)
                 {
-                    runtime.source.Stop();
-                    runtime.source.volume = 0f;
+                    runtime.Source.Stop();
+                    runtime.Source.volume = 0f;
 
-                    runtime.isPlaying = false;
-                    runtime.stopAfterFade = false;
+                    runtime.IsPlaying = false;
+                    runtime.StopAfterFade = false;
 
                     if (_debugStems)
                     {
-                        UnityEngine.Debug.Log(
-                            $"[RhythmManager] Stem fade-out completed: {runtime.definition.id}",
+                        Debug.Log(
+                            $"[RhythmManager] Stem fade-out completed: {runtime.Definition.ID}",
                             this);
                     }
                 }
                 else
                 {
-                    runtime.source.volume = runtime.definition.volume;
+                    runtime.Source.volume = runtime.Definition.Volume;
 
                     if (_debugStems)
                     {
-                        UnityEngine.Debug.Log(
-                            $"[RhythmManager] Stem fade-in completed: {runtime.definition.id}",
+                        Debug.Log(
+                            $"[RhythmManager] Stem fade-in completed: {runtime.Definition.ID}",
                             this);
                     }
                 }
@@ -993,15 +999,15 @@ namespace _Old.BPM_System
         {
             foreach (StemRuntime runtime in _stemRuntime)
             {
-                if (!runtime.source)
+                if (!runtime.Source)
                     continue;
 
                 CancelStemFade(runtime);
 
-                runtime.source.Stop();
-                runtime.source.volume = runtime.definition.volume;
+                runtime.Source.Stop();
+                runtime.Source.volume = runtime.Definition.Volume;
 
-                runtime.isPlaying = false;
+                runtime.IsPlaying = false;
             }
         }
 
@@ -1099,7 +1105,7 @@ namespace _Old.BPM_System
         {
             if (_audioMode == AudioMode.FixedMusic && !_music)
             {
-                UnityEngine.Debug.LogWarning(
+                Debug.LogWarning(
                     "[RhythmManager] Fixed Music mode requires a Music Clip.",
                     this);
                 return;
@@ -1108,7 +1114,7 @@ namespace _Old.BPM_System
             if (_audioMode == AudioMode.StemSystem &&
                 _stemRuntime.Count == 0)
             {
-                UnityEngine.Debug.LogWarning(
+                Debug.LogWarning(
                     "[RhythmManager] Stem System mode has no valid stems configured. " +
                     "The musical clock will still run.",
                     this);
@@ -1145,7 +1151,7 @@ namespace _Old.BPM_System
 
                     if (Math.Abs(beatCount - Math.Round(beatCount)) > 0.04)
                     {
-                        UnityEngine.Debug.LogWarning(
+                        Debug.LogWarning(
                             $"[RhythmManager] Clip length is {beatCount:F2} beats. " +
                             "The loop may drift against the beat grid.",
                             this);
@@ -1165,23 +1171,23 @@ namespace _Old.BPM_System
 
                     // enabledOnPlay controls the global request.
                     // Owner requests remain independent.
-                    runtime.globalDesiredState =
-                        runtime.definition.enabledOnPlay;
+                    runtime.GlobalDesiredState =
+                        runtime.Definition.EnabledOnPlay;
 
-                    runtime.desiredState =
-                        runtime.globalDesiredState ||
-                        runtime.ownerRequests.Count > 0;
+                    runtime.DesiredState =
+                        runtime.GlobalDesiredState ||
+                        runtime.OwnerRequests.Count > 0;
 
-                    runtime.isPlaying = false;
+                    runtime.IsPlaying = false;
 
-                    if (runtime.desiredState)
+                    if (runtime.DesiredState)
                         StartStem(runtime, _songStartDsp);
                 }
             }
 
             if (_debugBeats)
             {
-                UnityEngine.Debug.Log(
+                Debug.Log(
                     $"[RhythmManager] Playback started. " +
                     $"Mode: {_audioMode} | BPM: {_activeBpm}",
                     this);
@@ -1290,13 +1296,13 @@ namespace _Old.BPM_System
                 if (stem == null)
                     continue;
 
-                stem.bpm = Mathf.Max(1f, stem.bpm);
+                stem.Bpm = Mathf.Max(1f, stem.Bpm);
 
-                stem.volume = Mathf.Clamp01(stem.volume);
+                stem.Volume = Mathf.Clamp01(stem.Volume);
 
-                stem.fadeInBeats = Mathf.Max(0f, stem.fadeInBeats);
+                stem.FadeInBeats = Mathf.Max(0f, stem.FadeInBeats);
 
-                stem.fadeOutBeats = Mathf.Max(0f, stem.fadeOutBeats);
+                stem.FadeOutBeats = Mathf.Max(0f, stem.FadeOutBeats);
             }
         }
 

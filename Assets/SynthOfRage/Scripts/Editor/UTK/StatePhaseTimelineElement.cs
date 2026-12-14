@@ -224,7 +224,7 @@ namespace SynthOfRage.Scripts.Editor.UTK
             _entries.Clear();
             _watcher?.Watch(sequence); // track newly added row leaves (dedup by path)
 
-            if (sequence != null && sequence.isArray)
+            if (sequence is { isArray: true })
             {
                 foreach (KeyValuePair<int, SerializedProperty> pair in StatePhasePropertyHelper.EntriesSortedByStart(sequence))
                 {
@@ -267,9 +267,9 @@ namespace SynthOfRage.Scripts.Editor.UTK
             _slider.MarkDirtyRepaint();
         }
 
-        private void SetTimelineVisible(bool visible)
+        private void SetTimelineVisible(bool isVisible)
         {
-            DisplayStyle display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+            DisplayStyle display = isVisible ? DisplayStyle.Flex : DisplayStyle.None;
             _durationLabel.style.display = display;
             _titleLabel.style.display = display;
             _slider.style.display = display;
@@ -281,7 +281,7 @@ namespace SynthOfRage.Scripts.Editor.UTK
         /// Rebuilds the region name labels (one per entry, shown only when the region is wide enough for the text).
         /// <c>MeasureTextSize</c> is only called once a label is on a panel — before that it reads
         /// <c>panel.dpi</c> and logs a "not on a panel" warning on every rebuild. Until then the text width is an
-        /// estimate; the label self-clips through USS (<c>overflow: hidden; white-space: nowrap;
+        /// estimate; the label self-clips through USS (<c>overflow: hidden</c>; <c>white-space: nowrap</c>;
         /// <c>text-overflow: ellipsis</c> on <c>.timeline-region-label</c>) and always gets
         /// <c>width = region width</c> in <see cref="RelayoutChildren"/>, so it can never overlay knobs or other
         /// regions.
@@ -605,7 +605,7 @@ namespace SynthOfRage.Scripts.Editor.UTK
             painter.LineTo(new Vector2(rect.xMax, rect.yMax));
             painter.LineTo(new Vector2(rect.x, rect.yMax));
             painter.ClosePath();
-            painter.Fill(FillRule.NonZero);
+            painter.Fill();
         }
 
         /// <summary>
