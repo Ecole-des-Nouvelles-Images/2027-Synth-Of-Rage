@@ -156,11 +156,12 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         /// </summary>
         private static BaseState CreateAttackState(AttackStateSO data, FSM fsm) => data.Behavior switch
         {
-            EAttackBehavior.LightAttackA => new AvatarStateLightAttackBase(fsm),
-            EAttackBehavior.LightAttackA2 => new AvatarStateLightAttack2(fsm),
-            EAttackBehavior.LightAttackA3 => new AvatarStateLightAttack3(fsm),
-            EAttackBehavior.LightAttackA4 => new AvatarStateLightAttack4(fsm),
-            EAttackBehavior.HeavyAttackBase => new AvatarStateHeavyAttackBase(fsm),
+            EAttackBehavior.LightAttackA => new AvatarStateLightAttackBaseA(fsm),
+            EAttackBehavior.LightAttackA2 => new AvatarStateLightAttackA2(fsm),
+            EAttackBehavior.LightAttackA3 => new AvatarStateLightAttackA3(fsm),
+            EAttackBehavior.LightAttackA4 => new AvatarStateLightAttackA4(fsm),
+            EAttackBehavior.HeavyAttackBase => new AvatarStateHeavyAttackBaseA(fsm),
+            EAttackBehavior.HeavyAttackA2 => new AvatarStateHeavyAttackA2(fsm),
             EAttackBehavior.AirLightAttack => new AvatarStateAirLightAttack(fsm),
             EAttackBehavior.AirHeavyAttack => new AvatarStateAirHeavyAttack(fsm),
             _ => throw new ArgumentException("[Avatar::CreateAttackState] Wrong StateSO:EAttackBehavior supplied")

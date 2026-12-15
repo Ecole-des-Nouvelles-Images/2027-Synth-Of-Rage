@@ -6,15 +6,15 @@ using UnityEngine.Scripting;
 namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
 {
     [Preserve]
-    public class AvatarStateLightAttack2 : BaseState
+    public class AvatarStateHeavyAttackBaseA : BaseState
     {
-        private static readonly int _animatorActiveState = Animator.StringToHash("LightAttack2");
+        private static readonly int _animatorActiveState = Animator.StringToHash("HeavyAttack1");
 
-        public AvatarStateLightAttack2(FSM fsm) : base(fsm) {}
+        public AvatarStateHeavyAttackBaseA(FSM fsm) : base(fsm) {}
 
         public override void EnterState()
         {
-            FSM.Context.AvatarHurtbox.Damage = ((AttackStateSO)StateData).Damage;
+            FSM.Context.AvatarHurtbox.Damage = ((AttackMeleeStateSO)StateData).Damage;
             FSM.Context.Animator.Play(_animatorActiveState);
         }
 
