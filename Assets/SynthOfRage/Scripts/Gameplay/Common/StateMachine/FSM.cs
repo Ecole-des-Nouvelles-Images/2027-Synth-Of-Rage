@@ -200,6 +200,10 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
 
             FrameClock.Tick();
 
+            // Age the input buffer once per logical frame: a stacked command expires BufferLifetime frames
+            // after the input, even while it is consumed and re-buffered frame after frame (see SwitchOrHold).
+            InputBuffer.ManageLifecycle();
+
             InputCommand command = InputBuffer.Consume();
             BaseState target = ResolveTargetState(command);
             if (target == CurrentState)
@@ -223,7 +227,7 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
                 EndState();
         }
 
-        /// <summary>Switch to <paramref name="target"/> if the current state yields to it, otherwise keep updating the current state (the incoming command waits).</summary>
+        /// <summary>Switch to <paramref name="target"/> if the current state yields to it, otherwise keep updating the current state (the incoming command is re-buffered and waits).</summary>
         private void SwitchOrHold(BaseState target, InputCommand command)
         {
             if (CanCancelCurrentState(command))
@@ -231,7 +235,12 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
             else if (IsOver(CurrentState))
                 SwitchState(target, cancelledByInput: false); // State already over: the queued command takes the slot
             else
-                CurrentState.UpdateState(); // Not cancellable and not over: the incoming command is ignored this frame
+            {
+                // Not cancellable and not over: the command cannot act this frame — re-buffer it (without
+                // restarting its lifetime) so it takes the slot once the current state is over or cancellable.
+                InputBuffer.Restack(command);
+                CurrentState.UpdateState();
+            }
         }
 
         /// <summary>

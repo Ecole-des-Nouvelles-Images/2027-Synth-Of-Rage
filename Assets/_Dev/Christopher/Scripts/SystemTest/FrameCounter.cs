@@ -6,20 +6,9 @@ namespace _Dev.Christopher.Scripts.SystemTest
 {
     public class FrameCounter : SingletonMonoBehaviour<FrameCounter>
     {
-        public Action OnFrameTick;
+        // public Action OnFrameTick;
 
         private float _accumulator;
-        // private int _frameCounter = 0;
-
-        /*private void OnEnable()
-        {
-            OnFrameTick+=FrameCounterDebug;
-        }
-
-        private void OnDisable()
-        {
-            OnFrameTick-=FrameCounterDebug;
-        }*/
 
         private void FixedUpdate()
         {
@@ -27,7 +16,7 @@ namespace _Dev.Christopher.Scripts.SystemTest
             if (_accumulator >= 1f/60f)
             {
                 _accumulator -= 1f/60f;
-                OnFrameTick?.Invoke();
+                // OnFrameTick?.Invoke();
             }
         }
 
