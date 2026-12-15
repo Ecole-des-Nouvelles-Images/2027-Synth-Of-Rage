@@ -7,6 +7,7 @@ using SynthOfRage.Scripts.Gameplay.Interfaces;
 using SynthOfRage.Scripts.Gameplay.Common.StateMachine;
 using SynthOfRage.Scripts.Gameplay.SO.States;
 using SynthOfRage.Scripts.Gameplay.Unit.Player;
+using SynthOfRage.Scripts.Utilities.Attributes;
 
 namespace SynthOfRage.Scripts.Gameplay.Unit
 {
@@ -24,18 +25,20 @@ namespace SynthOfRage.Scripts.Gameplay.Unit
 
         #endregion
 
-        /// <summary>The delay before the command buffer reset. Mostly important for the <see cref="Player.Avatar">Avatar</see></summary>
+        /// <summary>Lifetime of a buffered input command, in <b>fixed frames</b> (60 per second at the project's fixed timestep). <b>Negative = infinite</b> (never expires). Mostly important for the <see cref="Player.Avatar">Avatar</see></summary>
         [Header("Internals")]
-        [SerializeField] private float _bufferResetDelay = 1.5f;
+        [Tooltip("How many fixed frames a buffered command stays alive before the buffer resets — the input anticipation window. Negative = infinite (never expires), e.g. for AI units that anticipate early.")]
+        [DisplayAs("({0:0.##} seconds at 60 fixed fps)", ValueScale = 1f / 60f)]
+        [SerializeField] private int _bufferLifetimeFrames = 30; // 0.5 s at 60 fixed fps
 
         [Header("State data")]
         [Tooltip("Every state this unit can enter, with its data asset. Command marks the states directly triggerable by a command; None = reachable only via routing.")]
         [SerializeField] private List<StateEntry> _stateEntries = new();
-        
+
         [Header("Gameplay")]
         [SerializeField] private int _maxHP;
-        
-        public InputBuffer InputBuffer { get; private set; }
+
+        public InputBuffer InputBuffer { get; private set; } = new();
         public FSM FSM { get; protected set; }
 
         /// <summary>
@@ -54,7 +57,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit
         {
             if (transform.childCount >= 2) AvatarHurtbox = transform.GetChild(0)?.GetComponent<AvatarHurtbox>();
             else UnityEngine.Debug.LogError($"{name} has not 2 children where first with {nameof(AvatarHurtbox)}");
-            InputBuffer = new InputBuffer(_bufferResetDelay);
+            InputBuffer = new InputBuffer(_bufferLifetimeFrames);
             Animator = GetComponent<Animator>();
         }
 

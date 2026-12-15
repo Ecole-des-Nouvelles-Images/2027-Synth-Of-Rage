@@ -254,7 +254,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe49e4eb2b3a407591608231bd315c75, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.Gameplay.Unit.Player.Avatar
-  _bufferResetDelay: 1.5
+  _bufferLifetimeFrames: 90
   _stateEntries:
   - Data: {fileID: 11400000, guid: e3ae9731666a131458c327cf23117a0c, type: 2}
     Command: 0
