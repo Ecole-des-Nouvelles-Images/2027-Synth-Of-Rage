@@ -1751,6 +1751,57 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
             }
         }
 
+        /// <summary>
+        /// Rebuilds the camera follow state after players have been teleported.
+        /// Called while the screen is still faded to black so the camera snaps
+        /// to the new player positions instead of travelling from the old area.
+        /// </summary>
+        public void NotifyPlayersTeleported()
+        {
+            _player1CameraFrozen = false;
+            _player1RespawnPositionDetected = false;
+            _respawnRecoveryActive = false;
+            _respawnRecoveryVelocity = 0f;
+
+            _previousFrameWasBlend = false;
+            _currentBlendActive = false;
+            ClearBlendRailCache();
+
+            _splineVelocity = 0f;
+            _horizontalCorrectionVelocity = 0f;
+            _cameraReferenceInitialized = false;
+
+            _focusedTrackingPlayer = null;
+            _playerProjectionStates.Clear();
+            ResetGameplayProjection();
+
+            CollectAllPlayers();
+
+            if (!_splineCorrespondenceValid || _cachedAvatars.Count == 0)
+                return;
+
+            float destinationSplinePosition = GetTrackingSplinePosition();
+
+            _currentSplinePosition = destinationSplinePosition;
+            _targetSplinePosition = destinationSplinePosition;
+            _splineVelocity = 0f;
+
+            if (_autoScrollDolly != null)
+                _autoScrollDolly.CameraPosition = destinationSplinePosition;
+
+            InitializeCameraReference();
+            ApplyMovementSpaceCameraRotationImmediate();
+
+            if (_debugEnabled)
+            {
+                UnityDebug.Log(
+                    $"[{nameof(VCameraSetupFollow)}] Camera follow state reset after player teleport. " +
+                    $"SplinePosition={destinationSplinePosition:F3}.",
+                    this
+                );
+            }
+        }
+
         private void ValidateSplineCorrespondence()
         {
             if (!_gameplaySplineContainer ||

@@ -28,10 +28,13 @@ public sealed class HealthPickupSpawner : MonoBehaviour
 
         // No parent is assigned: the pickup remains in the scene independently
         // of the trash can and its fragment cleanup.
+        // Match the spawner's world-space Y rotation while keeping the pickup upright.
+        Quaternion spawnRotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+
         GameObject pickup = Instantiate(
             _pickupPrefab,
             position,
-            Quaternion.identity
+            spawnRotation
         );
 
         if (pickup == null)

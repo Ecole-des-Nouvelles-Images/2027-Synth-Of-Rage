@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using _Old.BPM_System;
-using _Old.Gameplay.Unit.Player;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -25,7 +24,6 @@ namespace _Old.Gameplay.Common.Modules
         [Header("UI")]
         [SerializeField] private Slider _healthBar;
 
-        private PlayerMovement _playerMovement;
         private Color _originalColor = Color.white;
         private Coroutine _reactionCoroutine;
         private bool _isStunned;
@@ -113,12 +111,25 @@ namespace _Old.Gameplay.Common.Modules
             if (!_spriteRenderer)
                 _spriteRenderer = GetComponentInChildren<SpriteRenderer>(true);
 
-            _playerMovement = GetComponent<PlayerMovement>();
 
             if (_spriteRenderer)
                 _originalColor = _spriteRenderer.color;
 
             RefreshHealthBar();
+        }
+
+        /// <summary>
+        /// Applies direct damage without starting a legacy PlayerMovement hit reaction.
+        /// Returns the actual amount of HP removed.
+        /// </summary>
+        public int TakeDamage(int amount)
+        {
+            if (amount <= 0 || HP <= 0 || IsAttackInvincible)
+                return 0;
+
+            int previousHP = HP;
+            Apply(-amount);
+            return previousHP - HP;
         }
 
         /// <summary>
@@ -337,11 +348,7 @@ namespace _Old.Gameplay.Common.Modules
                     float progress = Mathf.Clamp01(curve != null ? curve.Evaluate(t) : t);
                     float movement = Mathf.Max(0f, progress - previousProgress) * distance;
 
-                    if (_playerMovement && _playerMovement.enabled)
-                    {
-                        _playerMovement.ApplyExternalMovement(direction * movement);
-                    }
-                    else if (_controller && _controller.enabled)
+                    if (_controller && _controller.enabled)
                     {
                         _controller.Move(direction * movement);
                     }

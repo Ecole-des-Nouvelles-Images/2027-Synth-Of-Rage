@@ -34,6 +34,10 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         private Vector3 hitboxInitialLocalScale;
         private bool hitboxFacingInitialized;
         private Vector3 pendingExternalMovement;
+        private bool movementLocked;
+
+        /// <summary>True while external gameplay temporarily locks Avatar locomotion.</summary>
+        public bool MovementLocked => movementLocked;
 
         /// <summary>
         /// Latest directional input received from the Move command. Kept by Avatar so
@@ -152,6 +156,26 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         /// </summary>
         public override BaseState ProcessCommand(InputCommand command)
         {
+            if (movementLocked)
+            {
+                if (command.Type == ECommandType.Move)
+                {
+                    LastMoveInput = Vector2.zero;
+
+                    if (FSM != null && FSM.States != null &&
+                        FSM.States.TryGet(ECommandType.Move, out BaseState lockedMoveState) &&
+                        lockedMoveState is AvatarStateMove lockedMove)
+                    {
+                        lockedMove.SetMoveInput(Vector2.zero);
+                    }
+
+                    return FSM != null ? FSM.CurrentState : null;
+                }
+
+                if (command.Type == ECommandType.Jump || command.Type == ECommandType.Dash)
+                    return FSM != null ? FSM.CurrentState : null;
+            }
+
             if (command.Type == ECommandType.Move)
             {
                 LastMoveInput = command.Context;
@@ -226,6 +250,37 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         };
 
         #region Movement Space
+
+        /// <summary>
+        /// Processes MovementSpace transitions after every FSM state tick.
+        /// This keeps blends and boundary constraints active during attacks, hitstun
+        /// and other states that do not implement their own locomotion.
+        /// </summary>
+        public override void OnPostFixedUpdate()
+        {
+            if (!isActiveAndEnabled ||
+                characterController == null ||
+                !characterController.enabled)
+                return;
+
+            MovementSpace movementSpace = currentMovementSpace;
+            if (movementSpace == null)
+                return;
+
+            movementSpace.ProcessPlayer(gameObject);
+
+            // ProcessPlayer can transfer ownership to the target MovementSpace.
+            movementSpace = currentMovementSpace;
+            if (movementSpace == null)
+                return;
+
+            Vector3 constrainedPosition =
+                movementSpace.BoundaryConstraintCalculation(transform.position, gameObject);
+            Vector3 correction = constrainedPosition - transform.position;
+
+            if (correction.sqrMagnitude > 0.000001f && characterController.enabled)
+                characterController.Move(correction);
+        }
 
         /// <summary>
         /// Sets the initial MovementSpace. Call this after Instantiate and before
@@ -378,6 +433,42 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
 
         #endregion
 
+        /// <summary>
+        /// Immediately cancels state-driven and externally queued movement.
+        /// Returns the Avatar to its default FSM state without disabling its
+        /// MovementSpace registration or CharacterController.
+        /// </summary>
+        /// <summary>
+        /// Locks or restores locomotion without disabling or stopping the FSM.
+        /// Movement states continue ticking their state timers while their physical simulation is held.
+        /// </summary>
+        public void SetMovementLocked(bool locked)
+        {
+            movementLocked = locked;
+            HorizontalVelocity = Vector3.zero;
+            VerticalVelocity = 0f;
+            LastMoveInput = Vector2.zero;
+            pendingExternalMovement = Vector3.zero;
+
+            if (FSM != null && FSM.States != null &&
+                FSM.States.TryGet(ECommandType.Move, out BaseState moveState) &&
+                moveState is AvatarStateMove move)
+            {
+                move.SetMoveInput(Vector2.zero);
+            }
+        }
+
+        public void CancelMovementImmediately()
+        {
+            HorizontalVelocity = Vector3.zero;
+            VerticalVelocity = 0f;
+            LastMoveInput = Vector2.zero;
+            pendingExternalMovement = Vector3.zero;
+
+            if (FSM != null && FSM.IsRunning && FSM.DefaultState != null)
+                FSM.ForceState(FSM.DefaultState);
+        }
+
         #region External Movement
 
         /// <summary>
@@ -402,7 +493,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         /// </summary>
         private void FixedUpdate()
         {
-            if (pendingExternalMovement.sqrMagnitude <= 0.0000001f)
+            if (movementLocked || pendingExternalMovement.sqrMagnitude <= 0.0000001f)
             {
                 pendingExternalMovement = Vector3.zero;
                 return;

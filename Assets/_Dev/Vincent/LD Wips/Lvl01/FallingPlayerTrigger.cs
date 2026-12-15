@@ -1,90 +1,66 @@
 using System.Collections;
 using System.Collections.Generic;
+using SynthOfRage.Scripts.Gameplay.Unit.Player;
 using _Old.Gameplay.Common.Modules;
-using _Old.Gameplay.Unit.Player;
 using UnityEngine;
 using UnityEngine.Serialization;
+using Avatar = SynthOfRage.Scripts.Gameplay.Unit.Player.Avatar;
 
 namespace _Dev.Vincent.LD_Wips.Lvl01
 {
     /// <summary>
-    ///     FallingPlayerTrigger
-    ///     Lorsqu'un joueur entre dans le trigger :
-    ///     1) Annule immédiatement tous ses déplacements en cours.
-    ///     2) Immobilise le joueur.
-    ///     3) Lui inflige les dégâts configurés.
-    ///     4) Le téléporte immédiatement au Respawn Point.
-    ///     5) Le maintient immobile dans les airs.
-    ///     6) Le fait clignoter pendant le délai de respawn.
-    ///     7) Lui applique une invulnérabilité complète pendant cette période.
-    ///     8) Restaure son état initial à la fin du délai.
-    ///     Chaque joueur est traité indépendamment.
+    /// Respawns each Avatar entering this trigger independently.
+    /// Movement and state execution are suspended without disabling the Avatar
+    /// component, so its MovementSpace registration remains intact.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Collider))]
-    public class FallingPlayerTrigger : MonoBehaviour
+    public sealed class FallingPlayerTrigger : MonoBehaviour
     {
-        // ============================================================
-        // RESPAWN
-        // ============================================================
+        [Header("Respawn")]
+        [FormerlySerializedAs("respawnPoint")]
+        [Tooltip("Point de réapparition. Placez un Transform enfant du trigger.")]
+        [SerializeField] private Transform _respawnPoint;
 
-        [FormerlySerializedAs("respawnPoint")] [Header("Respawn")] [Tooltip("Point de réapparition. Placez un Transform enfant du trigger.")] [SerializeField]
-        private Transform _respawnPoint;
+        [FormerlySerializedAs("respawnDuration")]
+        [Tooltip("Durée pendant laquelle le joueur reste immobilisé et invulnérable.")]
+        [Min(0f)]
+        [SerializeField] private float _respawnDuration = 1.5f;
 
-        [FormerlySerializedAs("respawnDuration")] [Tooltip("Durée pendant laquelle le joueur reste immobilisé et invulnérable.")] [Min(0f)] [SerializeField]
-        private float _respawnDuration = 1.5f;
+        [FormerlySerializedAs("preservePlayerRotation")]
+        [Tooltip("Conserver la rotation actuelle du joueur au respawn.")]
+        [SerializeField] private bool _preservePlayerRotation;
 
-        [FormerlySerializedAs("preservePlayerRotation")] [Tooltip("Conserver la rotation actuelle du joueur au respawn.")] [SerializeField]
-        private bool _preservePlayerRotation;
+        [Header("Damage")]
+        [FormerlySerializedAs("damage")]
+        [Min(0)]
+        [SerializeField] private int _damage = 10;
 
+        [Header("Blink")]
+        [FormerlySerializedAs("blinkPlayer")]
+        [SerializeField] private bool _blinkPlayer = true;
 
-        // ============================================================
-        // DAMAGE
-        // ============================================================
+        [FormerlySerializedAs("blinkInterval")]
+        [Min(0.01f)]
+        [SerializeField] private float _blinkInterval = 0.1f;
 
-        [FormerlySerializedAs("damage")] [Header("Damage")] [Tooltip("Dégâts infligés au joueur lors de la chute.")] [Min(0)] [SerializeField]
-        private int _damage = 10;
+        [FormerlySerializedAs("blinkIgnoresTimeScale")]
+        [SerializeField] private bool _blinkIgnoresTimeScale = true;
 
-        [FormerlySerializedAs("damageStunDuration")] [Tooltip("Durée du stun appliqué par HealthModule.ReceiveHit.")] [Min(0f)] [SerializeField]
-        private float _damageStunDuration;
+        [Header("Detection")]
+        [FormerlySerializedAs("triggerVolume")]
+        [SerializeField] private Collider _triggerVolume;
 
+        [FormerlySerializedAs("allowRetriggerAfterExit")]
+        [SerializeField] private bool _allowRetriggerAfterExit = true;
 
-        // ============================================================
-        // BLINK
-        // ============================================================
+        [Header("Debug")]
+        [FormerlySerializedAs("showDebugLogs")]
+        [SerializeField] private bool _showDebugLogs;
 
-        [FormerlySerializedAs("blinkPlayer")] [Header("Blink")] [Tooltip("Active le clignotement du joueur pendant le respawn.")] [SerializeField]
-        private bool _blinkPlayer = true;
-
-        [FormerlySerializedAs("blinkInterval")] [Tooltip("Intervalle entre chaque alternance visible/invisible.")] [Min(0.01f)] [SerializeField]
-        private float _blinkInterval = 0.1f;
-
-        [FormerlySerializedAs("blinkIgnoresTimeScale")] [Tooltip("Le clignotement ignore Time.timeScale.")] [SerializeField]
-        private bool _blinkIgnoresTimeScale = true;
-
-
-        // ============================================================
-        // DETECTION
-        // ============================================================
-
-        [FormerlySerializedAs("triggerVolume")] [Header("Detection")] [Tooltip("Collider utilisé pour détecter les joueurs.")] [SerializeField]
-        private Collider _triggerVolume;
-
-        [FormerlySerializedAs("allowRetriggerAfterExit")] [Tooltip("Autorise un nouveau déclenchement après être sorti du trigger.")] [SerializeField]
-        private bool _allowRetriggerAfterExit = true;
-
-
-        // ============================================================
-        // DEBUG
-        // ============================================================
-
-        [FormerlySerializedAs("showDebugLogs")] [Header("Debug")] [SerializeField] private bool _showDebugLogs;
-
-        private readonly Dictionary<PlayerMovement, PlayerRespawnState> _activePlayers = new();
-
-        private readonly HashSet<PlayerMovement> _playersBeingProcessed = new();
-
-        private readonly HashSet<PlayerMovement> _playersInside = new();
+        private readonly Dictionary<Avatar, RespawnState> _activePlayers = new();
+        private readonly HashSet<Avatar> _playersBeingProcessed = new();
+        private readonly HashSet<Avatar> _playersInside = new();
 
         private void Awake()
         {
@@ -98,73 +74,34 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
                 _triggerVolume.isTrigger = true;
 
             if (_respawnPoint == null)
-                Debug.LogError(
-                    $"[{nameof(FallingPlayerTrigger)}] {name}: RespawnPoint manquant.",
-                    this);
+                Debug.LogError($"[{nameof(FallingPlayerTrigger)}] {name}: RespawnPoint manquant.", this);
         }
-
-
-        // ============================================================
-        // INITIALIZATION
-        // ============================================================
 
         private void Reset()
         {
             _triggerVolume = GetComponent<Collider>();
-
             if (_triggerVolume != null)
                 _triggerVolume.isTrigger = true;
 
             FindRespawnPoint();
         }
 
-
-        // ============================================================
-        // CLEANUP
-        // ============================================================
-
-        private void OnDisable()
+        private void OnValidate()
         {
-            // Si le trigger est désactivé pendant un respawn,
-            // on restaure les joueurs pour éviter de les bloquer.
+            if (_triggerVolume == null)
+                _triggerVolume = GetComponent<Collider>();
 
-            StopAllCoroutines();
-
-            foreach (KeyValuePair<PlayerMovement, PlayerRespawnState> entry in _activePlayers) RestorePlayerState(entry.Value);
-
-            _activePlayers.Clear();
-            _playersBeingProcessed.Clear();
-            _playersInside.Clear();
+            _respawnDuration = Mathf.Max(0f, _respawnDuration);
+            _damage = Mathf.Max(0, _damage);
+            _blinkInterval = Mathf.Max(0.01f, _blinkInterval);
         }
 
-
-        // ============================================================
-        // GIZMOS
-        // ============================================================
-
-        private void OnDrawGizmosSelected()
+        private void FindRespawnPoint()
         {
-            Transform point = _respawnPoint;
-
-            if (point == null)
-                point = transform.Find("RespawnPoint");
-
-            if (point == null)
-                return;
-
-            Gizmos.color = Color.green;
-
-            Gizmos.DrawWireSphere(point.position, 0.25f);
-
-            Gizmos.DrawLine(
-                point.position,
-                point.position + point.forward * 0.75f);
+            Transform point = transform.Find("RespawnPoint");
+            if (point != null)
+                _respawnPoint = point;
         }
-
-
-        // ============================================================
-        // TRIGGER DETECTION
-        // ============================================================
 
         private void OnTriggerEnter(Collider other)
         {
@@ -176,354 +113,170 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             if (!_allowRetriggerAfterExit)
                 return;
 
-            PlayerMovement player =
-                other.GetComponentInParent<PlayerMovement>();
-
-            if (player == null)
+            Avatar avatar = other.GetComponentInParent<Avatar>();
+            if (avatar == null || HasOtherColliderInside(avatar, other))
                 return;
 
-            // Plusieurs colliders peuvent appartenir au même joueur.
-            // On attend que tous aient quitté la zone.
+            _playersInside.Remove(avatar);
 
-            if (!HasOtherColliderInside(player, other))
-            {
-                _playersInside.Remove(player);
-
-                if (_showDebugLogs)
-                    Debug.Log(
-                        $"[{nameof(FallingPlayerTrigger)}] {player.name}: sortie du trigger.",
-                        this);
-            }
-        }
-
-
-        // ============================================================
-        // VALIDATION
-        // ============================================================
-
-        private void OnValidate()
-        {
-            if (_triggerVolume == null)
-                _triggerVolume = GetComponent<Collider>();
-
-            _respawnDuration = Mathf.Max(0f, _respawnDuration);
-
-            _damage = Mathf.Max(0, _damage);
-
-            _damageStunDuration = Mathf.Max(0f, _damageStunDuration);
-
-            _blinkInterval = Mathf.Max(0.01f, _blinkInterval);
-        }
-
-        private void FindRespawnPoint()
-        {
-            Transform found = transform.Find("RespawnPoint");
-
-            if (found != null)
-                _respawnPoint = found;
+            if (_showDebugLogs)
+                Debug.Log($"[{nameof(FallingPlayerTrigger)}] {avatar.name}: sortie du trigger.", this);
         }
 
         private void TryProcessPlayer(Collider other)
         {
-            PlayerMovement player =
-                other.GetComponentInParent<PlayerMovement>();
-
-            if (player == null || !player.isActiveAndEnabled)
+            Avatar avatar = other.GetComponentInParent<Avatar>();
+            if (avatar == null || !avatar.isActiveAndEnabled)
                 return;
 
-            // Empêche plusieurs traitements simultanés.
-            if (_playersBeingProcessed.Contains(player))
-                return;
-
-            // Empêche les déclenchements multiples à l'intérieur.
-            if (!_playersInside.Add(player))
+            if (_playersBeingProcessed.Contains(avatar) || !_playersInside.Add(avatar))
                 return;
 
             if (_respawnPoint == null)
             {
-                Debug.LogError(
-                    $"[{nameof(FallingPlayerTrigger)}] {name}: RespawnPoint manquant.",
-                    this);
-
-                _playersInside.Remove(player);
+                Debug.LogError($"[{nameof(FallingPlayerTrigger)}] {name}: RespawnPoint manquant.", this);
+                _playersInside.Remove(avatar);
                 return;
             }
 
-            StartCoroutine(ProcessFallingPlayer(player));
+            StartCoroutine(ProcessFallingPlayer(avatar));
         }
 
-
-        // ============================================================
-        // MAIN RESPAWN ROUTINE
-        // ============================================================
-
-        private IEnumerator ProcessFallingPlayer(PlayerMovement player)
+        private IEnumerator ProcessFallingPlayer(Avatar avatar)
         {
-            if (player == null)
+            if (avatar == null)
                 yield break;
 
-            _playersBeingProcessed.Add(player);
+            _playersBeingProcessed.Add(avatar);
 
-            // --------------------------------------------------------
-            // COMPONENT REFERENCES
-            // --------------------------------------------------------
-
-            CharacterController controller =
-                player.GetComponent<CharacterController>();
-
-            if (controller == null)
-                controller = player.GetComponentInChildren<CharacterController>();
-
-            HealthModule health =
-                player.GetComponent<HealthModule>();
+            HealthModule health = avatar.GetComponent<HealthModule>();
 
             if (health == null)
-                health = player.GetComponentInChildren<HealthModule>();
+                health = avatar.GetComponentInChildren<HealthModule>(true);
 
-            SpriteRenderer[] renderers =
-                player.GetComponentsInChildren<SpriteRenderer>(true);
+            SpriteRenderer[] renderers = avatar.GetComponentsInChildren<SpriteRenderer>(true);
 
-
-            // --------------------------------------------------------
-            // SAVE INITIAL STATE
-            // --------------------------------------------------------
-
-            PlayerRespawnState state = new()
+            RespawnState state = new()
             {
-                Player = player,
-                Controller = controller,
+                Avatar = avatar,
                 Health = health,
-
-                MovementWasEnabled = player.enabled,
-
-                ControllerWasEnabled =
-                    controller != null && controller.enabled,
-
+                OriginalRotation = avatar.transform.rotation,
                 Renderers = renderers,
-
-                RendererWasEnabled = new bool[renderers.Length],
-
-                OriginalRotation = player.transform.rotation
+                RendererWasEnabled = new bool[renderers.Length]
             };
 
             for (int i = 0; i < renderers.Length; i++)
-                state.RendererWasEnabled[i] =
-                    renderers[i] != null && renderers[i].enabled;
+                state.RendererWasEnabled[i] = renderers[i] != null && renderers[i].enabled;
 
-            _activePlayers[player] = state;
+            _activePlayers[avatar] = state;
 
+            // Keep the FSM running, but freeze all physical locomotion and gravity during flickering.
+            avatar.SetMovementLocked(true);
+            avatar.CancelMovementImmediately();
 
-            // --------------------------------------------------------
-            // STEP 1 - CANCEL ALL ACTIVE MOVEMENT
-            // --------------------------------------------------------
-
-            // Annule les déplacements résiduels avant toute désactivation.
-            // Cela comprend le mouvement horizontal, le saut, la gravité,
-            // le dash et le transport par ascenseur.
-
-            player.CancelMovementImmediately();
-
-
-            // --------------------------------------------------------
-            // STEP 2 - IMMOBILIZE PLAYER
-            // --------------------------------------------------------
-
-            // Désactive les déplacements, la gravité et les actions
-            // gérés par PlayerMovement.
-
-            player.enabled = false;
-
-            // Désactive les mouvements physiques du CharacterController.
-
-            if (controller != null)
-                controller.enabled = false;
-
-
-            // --------------------------------------------------------
-            // STEP 3 - APPLY DAMAGE
-            // --------------------------------------------------------
-
-            // Les dégâts sont appliqués une seule fois, au début
-            // du traitement, avant l'activation de l'invulnérabilité.
-
+            // Apply damage before granting this trigger's temporary invulnerability.
             if (health != null && _damage > 0)
-                health.ReceiveHit(
-                    _damage,
-                    transform.position,
-                    0f,
-                    0f,
-                    AnimationCurve.Linear(0f, 0f, 1f, 1f),
-                    _damageStunDuration,
-                    0f,
-                    _blinkInterval,
-                    Color.white);
-            else if (health == null && _showDebugLogs)
-                Debug.LogWarning(
-                    $"[{nameof(FallingPlayerTrigger)}] {player.name}: HealthModule introuvable.",
-                    player);
+            {
+                int appliedDamage = health.TakeDamage(_damage);
 
-
-            // --------------------------------------------------------
-            // STEP 4 - ENABLE DAMAGE IMMUNITY
-            // --------------------------------------------------------
-
-            // On conserve une éventuelle invulnérabilité préexistante.
-            // On ne désactive que celle que ce trigger a lui-même activée.
+                if (_showDebugLogs)
+                    Debug.Log($"[{nameof(FallingPlayerTrigger)}] {avatar.name}: dégâts appliqués = {appliedDamage}.", this);
+            }
+            else if (health == null && _damage > 0 && _showDebugLogs)
+            {
+                Debug.LogWarning($"[{nameof(FallingPlayerTrigger)}] {avatar.name}: HealthModule introuvable, dégâts ignorés.", avatar);
+            }
 
             if (health != null && !health.IsAttackInvincible)
             {
                 health.EnableAttackInvincibility();
-
                 state.EnabledInvincibilityByTrigger = true;
             }
 
+            // Teleport directly; neither the CharacterController nor the FSM is suspended.
+            avatar.transform.SetPositionAndRotation(
+                _respawnPoint.position,
+                _preservePlayerRotation ? state.OriginalRotation : _respawnPoint.rotation);
 
-            // --------------------------------------------------------
-            // STEP 5 - TELEPORT IMMEDIATELY
-            // --------------------------------------------------------
-
-            player.transform.position = _respawnPoint.position;
-
-            player.transform.rotation = _preservePlayerRotation
-                ? state.OriginalRotation
-                : _respawnPoint.rotation;
-
+            // The FSM stays enabled. Clear any velocity/input state once more after teleport.
+            avatar.CancelMovementImmediately();
             Physics.SyncTransforms();
 
-
             if (_showDebugLogs)
-                Debug.Log(
-                    $"[{nameof(FallingPlayerTrigger)}] {player.name}: " +
-                    $"déplacement annulé, dégâts appliqués ({_damage}), " +
-                    $"téléportation effectuée. Respawn : {_respawnDuration:F2}s.",
-                    this);
-
-
-            // --------------------------------------------------------
-            // STEP 6 - BLINK DURING RESPAWN
-            // --------------------------------------------------------
-
-            // Le joueur reste à sa position de respawn.
-            // PlayerMovement et CharacterController restent désactivés.
-            // HealthModule conserve son invulnérabilité.
+                Debug.Log($"[{nameof(FallingPlayerTrigger)}] {avatar.name}: téléporté. Respawn {_respawnDuration:F2}s.", this);
 
             float elapsed = 0f;
             float nextBlink = _blinkInterval;
-
             bool visible = true;
 
             while (elapsed < _respawnDuration)
             {
-                float deltaTime = _blinkIgnoresTimeScale
-                    ? Time.unscaledDeltaTime
-                    : Time.deltaTime;
-
-                elapsed += deltaTime;
+                elapsed += _blinkIgnoresTimeScale ? Time.unscaledDeltaTime : Time.deltaTime;
 
                 if (_blinkPlayer && elapsed >= nextBlink)
                 {
                     visible = !visible;
-
                     nextBlink = elapsed + _blinkInterval;
 
                     for (int i = 0; i < renderers.Length; i++)
+                    {
                         if (renderers[i] != null)
-                            renderers[i].enabled =
-                                visible && state.RendererWasEnabled[i];
+                            renderers[i].enabled = visible && state.RendererWasEnabled[i];
+                    }
                 }
 
                 yield return null;
             }
 
-
-            // --------------------------------------------------------
-            // STEP 7 - RESTORE PLAYER
-            // --------------------------------------------------------
+            // Restore locomotion only after the final flicker has ended.
+            if (avatar != null)
+                avatar.SetMovementLocked(false);
 
             RestorePlayerState(state);
-
-            _activePlayers.Remove(player);
-            _playersBeingProcessed.Remove(player);
-
-
-            // --------------------------------------------------------
-            // STEP 8 - UPDATE TRIGGER STATE
-            // --------------------------------------------------------
-
-            // Synchronisation physique pour éviter de dépendre
-            // exclusivement des événements OnTriggerExit.
+            _activePlayers.Remove(avatar);
+            _playersBeingProcessed.Remove(avatar);
 
             Physics.SyncTransforms();
-
             yield return new WaitForFixedUpdate();
 
-            if (player != null && _allowRetriggerAfterExit)
-                // Si le joueur est sorti de la zone pendant son respawn,
-                // il peut immédiatement déclencher un nouveau traitement.
-                if (!HasOtherColliderInside(player, null))
-                    _playersInside.Remove(player);
+            if (avatar != null && _allowRetriggerAfterExit && !HasOtherColliderInside(avatar, null))
+                _playersInside.Remove(avatar);
 
-            if (_showDebugLogs && player != null)
-                Debug.Log(
-                    $"[{nameof(FallingPlayerTrigger)}] {player.name}: respawn terminé.",
-                    this);
+            if (_showDebugLogs && avatar != null)
+                Debug.Log($"[{nameof(FallingPlayerTrigger)}] {avatar.name}: respawn terminé.", this);
         }
 
-
-        // ============================================================
-        // RESTORE PLAYER STATE
-        // ============================================================
-
-        private void RestorePlayerState(PlayerRespawnState state)
+        private void RestorePlayerState(RespawnState state)
         {
             if (state == null)
                 return;
 
-            // Restore sprite visibility.
-
             if (state.Renderers != null)
+            {
                 for (int i = 0; i < state.Renderers.Length; i++)
+                {
                     if (state.Renderers[i] != null)
-                        state.Renderers[i].enabled =
-                            state.RendererWasEnabled[i];
+                        state.Renderers[i].enabled = state.RendererWasEnabled[i];
+                }
+            }
 
-            // Restore CharacterController.
+            if (state.Avatar != null)
+                state.Avatar.SetMovementLocked(false);
 
-            if (state.Controller != null)
-                state.Controller.enabled =
-                    state.ControllerWasEnabled;
-
-            // Restore PlayerMovement.
-
-            if (state.Player != null)
-                state.Player.enabled =
-                    state.MovementWasEnabled;
-
-            // Remove only the invulnerability granted by this trigger.
-
-            if (state.EnabledInvincibilityByTrigger &&
-                state.Health != null)
+            if (state.EnabledInvincibilityByTrigger && state.Health != null)
                 state.Health.DisableAttackInvincibility();
         }
 
-
-        // ============================================================
-        // COLLIDER DETECTION
-        // ============================================================
-
-        private bool HasOtherColliderInside(
-            PlayerMovement player,
-            Collider exitingCollider)
+        private bool HasOtherColliderInside(Avatar avatar, Collider exitingCollider)
         {
-            if (player == null || _triggerVolume == null)
+            if (avatar == null || _triggerVolume == null)
                 return false;
 
-            Collider[] playerColliders =
-                player.GetComponentsInChildren<Collider>(true);
+            Collider[] colliders = avatar.GetComponentsInChildren<Collider>(true);
 
-            for (int i = 0; i < playerColliders.Length; i++)
+            for (int i = 0; i < colliders.Length; i++)
             {
-                Collider candidate = playerColliders[i];
+                Collider candidate = colliders[i];
 
                 if (candidate == null ||
                     candidate == exitingCollider ||
@@ -538,26 +291,40 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             return false;
         }
 
-
-        // ============================================================
-        // PLAYER STATE
-        // ============================================================
-
-        private sealed class PlayerRespawnState
+        private void OnDisable()
         {
-            public CharacterController Controller;
-            public bool ControllerWasEnabled;
+            StopAllCoroutines();
 
-            public bool EnabledInvincibilityByTrigger;
+            foreach (KeyValuePair<Avatar, RespawnState> entry in _activePlayers)
+                RestorePlayerState(entry.Value);
+
+            _activePlayers.Clear();
+            _playersBeingProcessed.Clear();
+            _playersInside.Clear();
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            Transform point = _respawnPoint != null ? _respawnPoint : transform.Find("RespawnPoint");
+            if (point == null)
+                return;
+
+            Gizmos.color = Color.green;
+            Gizmos.DrawWireSphere(point.position, 0.25f);
+            Gizmos.DrawLine(point.position, point.position + point.forward * 0.75f);
+        }
+
+        private sealed class RespawnState
+        {
+            public Avatar Avatar;
+
             public HealthModule Health;
-
-            public bool MovementWasEnabled;
+            public bool EnabledInvincibilityByTrigger;
 
             public Quaternion OriginalRotation;
-            public PlayerMovement Player;
-            public bool[] RendererWasEnabled;
 
             public SpriteRenderer[] Renderers;
+            public bool[] RendererWasEnabled;
         }
     }
 }
