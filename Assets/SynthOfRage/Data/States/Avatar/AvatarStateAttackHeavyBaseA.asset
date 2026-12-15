@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: AvatarStateAttackHeavyBaseA
   m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.Gameplay.SO.States.AttackMeleeStateSO
   DatalessState: 0
-  CanBeCancellable: 0
+  CanBeCancellable: 1
   _cancelPriority: 5
   StatePhases:
     _sequence:
@@ -36,7 +36,7 @@ MonoBehaviour:
       value:
         Start: 60
         End: 90
-        Cancellable: 0
+        Cancellable: 1
   _behavior: 5
   _damage: 35
   _chainable: 1
