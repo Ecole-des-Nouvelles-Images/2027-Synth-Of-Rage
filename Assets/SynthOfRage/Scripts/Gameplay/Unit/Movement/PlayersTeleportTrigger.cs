@@ -1,13 +1,12 @@
 using System.Collections;
 using System.Collections.Generic;
-using _Old.Gameplay;
-using SynthOfRage.Scripts.Gameplay.Unit.Movement;
-using SynthOfRage.Scripts.Gameplay.Unit.Player;
 using _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem;
+using _Old.Gameplay;
 using UnityEngine;
+using UnityEngine.Serialization;
 using Avatar = SynthOfRage.Scripts.Gameplay.Unit.Player.Avatar;
 
-namespace _Dev.Vincent.LD_Wips.Lvl01
+namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
 {
     /// <summary>
     /// Teleports active Avatars to a destination after fading the screen to black.
@@ -28,103 +27,112 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             FirstPlayerEnters
         }
 
+        [FormerlySerializedAs("playerManager")]
         [Header("References")]
-        [SerializeField] private PlayerManager playerManager;
-        [SerializeField] private Collider triggerVolume;
-        [SerializeField] private CanvasGroup screenFade;
-        [SerializeField] private VCameraSetupFollow cameraSetup;
+        [SerializeField] private PlayerManager _playerManager;
+        [FormerlySerializedAs("triggerVolume")] [SerializeField] private Collider _triggerVolume;
+        [FormerlySerializedAs("screenFade")] [SerializeField] private CanvasGroup _screenFade;
+        [FormerlySerializedAs("cameraSetup")] [SerializeField] private VCameraSetupFollow _cameraSetup;
 
+        [FormerlySerializedAs("detectionMode")]
         [Header("Detection")]
-        [SerializeField] private DetectionMode detectionMode = DetectionMode.AllPlayersInside;
-        [SerializeField, Min(0.02f)] private float detectionRefreshInterval = 0.05f;
-        [SerializeField, Min(0f)] private float boundsTolerance = 0.02f;
+        [SerializeField] private DetectionMode _detectionMode = DetectionMode.AllPlayersInside;
+        [FormerlySerializedAs("detectionRefreshInterval")] [SerializeField, Min(0.02f)] private float _detectionRefreshInterval = 0.05f;
+        [FormerlySerializedAs("boundsTolerance")] [SerializeField, Min(0f)] private float _boundsTolerance = 0.02f;
 
+        [FormerlySerializedAs("destination")]
         [Header("Destination")]
         [Tooltip("Fallback destination used when no per-player destination point is assigned.")]
-        [SerializeField] private Transform destination;
+        [SerializeField] private Transform _destination;
+        [FormerlySerializedAs("destinationPoints")]
         [Tooltip("Optional destination points, in PlayerManager order. Missing entries use Destination.")]
-        [SerializeField] private Transform[] destinationPoints;
+        [SerializeField] private Transform[] _destinationPoints;
+        [FormerlySerializedAs("destinationMovementSpace")]
         [Tooltip("MovementSpace assigned to every teleported Avatar. If empty, it is searched on Destination or its parents.")]
-        [SerializeField] private MovementSpace destinationMovementSpace;
+        [SerializeField] private MovementSpace _destinationMovementSpace;
 
+        [FormerlySerializedAs("fadeOutDuration")]
         [Header("Screen Fade")]
-        [SerializeField, Min(0f)] private float fadeOutDuration = 0.35f;
-        [SerializeField, Min(0f)] private float blackScreenDuration = 0.15f;
-        [SerializeField, Min(0f)] private float fadeInDuration = 0.35f;
-        [SerializeField] private bool useUnscaledTime = true;
+        [SerializeField, Min(0f)] private float _fadeOutDuration = 0.35f;
+        [FormerlySerializedAs("blackScreenDuration")] [SerializeField, Min(0f)] private float _blackScreenDuration = 0.15f;
+        [FormerlySerializedAs("fadeInDuration")] [SerializeField, Min(0f)] private float _fadeInDuration = 0.35f;
+        [FormerlySerializedAs("useUnscaledTime")] [SerializeField] private bool _useUnscaledTime = true;
 
+        [FormerlySerializedAs("triggerOnce")]
         [Header("Behaviour")]
-        [SerializeField] private bool triggerOnce = true;
-        [SerializeField] private bool requireAllPlayersToBeValid = true;
+        [SerializeField] private bool _triggerOnce = true;
+        [FormerlySerializedAs("requireAllPlayersToBeValid")] [SerializeField] private bool _requireAllPlayersToBeValid = true;
 
+        [FormerlySerializedAs("showDebugLogs")]
         [Header("Debug")]
-        [SerializeField] private bool showDebugLogs = true;
+        [SerializeField] private bool _showDebugLogs = true;
 
-        private readonly List<Avatar> activePlayers = new();
-        private readonly List<Avatar> playersToTeleport = new();
-        private readonly HashSet<Avatar> uniquePlayers = new();
+        private readonly List<Avatar> _activePlayers = new();
+        private readonly List<Avatar> _playersToTeleport = new();
+        private readonly HashSet<Avatar> _uniquePlayers = new();
 
-        private float nextDetectionTime;
-        private bool hasTriggered;
-        private bool teleportInProgress;
+        private float _nextDetectionTime;
+        private bool _hasTriggered;
+        private bool _teleportInProgress;
 
         private void Awake()
         {
-            if (triggerVolume == null)
-                triggerVolume = GetComponent<Collider>();
+            if (_triggerVolume == null)
+                _triggerVolume = GetComponent<Collider>();
 
-            if (triggerVolume != null)
-                triggerVolume.isTrigger = true;
+            if (_triggerVolume != null)
+                _triggerVolume.isTrigger = true;
 
-            if (destinationMovementSpace == null && destination != null)
+            if (_destinationMovementSpace == null && _destination != null)
             {
-                destinationMovementSpace = destination.GetComponent<MovementSpace>();
-                if (destinationMovementSpace == null)
-                    destinationMovementSpace = destination.GetComponentInParent<MovementSpace>();
+                _destinationMovementSpace = _destination.GetComponent<MovementSpace>();
+                if (_destinationMovementSpace == null)
+                    _destinationMovementSpace = _destination.GetComponentInParent<MovementSpace>();
             }
 
-            if (screenFade != null)
-                screenFade.alpha = 0f;
+            if (_screenFade != null)
+                _screenFade.alpha = 0f;
 
-            if (triggerVolume == null)
-                Debug.LogError($"[{nameof(PlayersTeleportTrigger)}] {name}: no Collider found.", this);
-            else if (!triggerVolume.isTrigger)
-                Debug.LogWarning($"[{nameof(PlayersTeleportTrigger)}] {name}: Collider was not a trigger; enabling isTrigger.", this);
+            if (_triggerVolume == null)
+                UnityEngine.Debug.LogError($"[{nameof(PlayersTeleportTrigger)}] {name}: no Collider found.", this);
+            else if (!_triggerVolume.isTrigger)
+                UnityEngine.Debug.LogWarning($"[{nameof(PlayersTeleportTrigger)}] {name}: Collider was not a trigger; enabling isTrigger.", this);
         }
 
         private void OnEnable()
         {
-            nextDetectionTime = 0f;
+            _nextDetectionTime = 0f;
         }
 
+        [FormerlySerializedAs("logTriggerStay")]
         [Header("Trigger Callback Debug")]
-        [SerializeField] private bool logTriggerStay;
-        
+        [SerializeField] private bool _logTriggerStay;
+
         private void OnTriggerEnter(Collider other)
         {
-            if (!showDebugLogs)
+            if (!_showDebugLogs)
                 return;
 
             Avatar avatar = other.GetComponentInParent<Avatar>();
             CharacterController controller = other.GetComponentInParent<CharacterController>();
 
-            Debug.Log(
+            UnityEngine.Debug.Log(
                 $"[{nameof(PlayersTeleportTrigger)}] OnTriggerEnter | " +
                 $"Other: {GetHierarchyPath(other.transform)} | " +
                 $"Avatar: {(avatar != null ? GetHierarchyPath(avatar.transform) : "NOT FOUND")} | " +
                 $"CharacterController: {(controller != null ? controller.name : "NOT FOUND")} | " +
-                $"ThisCollider: {(triggerVolume != null ? triggerVolume.name : "NULL")} " +
-                $"(isTrigger: {(triggerVolume != null && triggerVolume.isTrigger)})",
+                $"ThisCollider: {(_triggerVolume != null ? _triggerVolume.name : "NULL")} " +
+                $"(isTrigger: {(_triggerVolume != null && _triggerVolume.isTrigger)})",
                 this);
         }
 
         private void OnTriggerStay(Collider other)
         {
-            if (!showDebugLogs || !logTriggerStay)
+            if (!_showDebugLogs || !_logTriggerStay)
                 return;
 
             Avatar avatar = other.GetComponentInParent<Avatar>();
-            Debug.Log(
+            UnityEngine.Debug.Log(
                 $"[{nameof(PlayersTeleportTrigger)}] OnTriggerStay | " +
                 $"Other: {GetHierarchyPath(other.transform)} | " +
                 $"Avatar: {(avatar != null ? GetHierarchyPath(avatar.transform) : "NOT FOUND")}",
@@ -133,11 +141,11 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
 
         private void OnTriggerExit(Collider other)
         {
-            if (!showDebugLogs)
+            if (!_showDebugLogs)
                 return;
 
             Avatar avatar = other.GetComponentInParent<Avatar>();
-            Debug.Log(
+            UnityEngine.Debug.Log(
                 $"[{nameof(PlayersTeleportTrigger)}] OnTriggerExit | " +
                 $"Other: {GetHierarchyPath(other.transform)} | " +
                 $"Avatar: {(avatar != null ? GetHierarchyPath(avatar.transform) : "NOT FOUND")}",
@@ -161,33 +169,33 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
 
         private void Update()
         {
-            if (teleportInProgress || (triggerOnce && hasTriggered))
+            if (_teleportInProgress || (_triggerOnce && _hasTriggered))
                 return;
 
-            if (Time.unscaledTime < nextDetectionTime)
+            if (Time.unscaledTime < _nextDetectionTime)
                 return;
 
-            nextDetectionTime = Time.unscaledTime + detectionRefreshInterval;
+            _nextDetectionTime = Time.unscaledTime + _detectionRefreshInterval;
             RefreshPlayers();
 
             // playersToTeleport is populated only when the coroutine starts.
             // Testing it here prevented the trigger from ever starting.
-            if (activePlayers.Count == 0)
+            if (_activePlayers.Count == 0)
             {
-                if (showDebugLogs)
-                    Debug.Log($"[{nameof(PlayersTeleportTrigger)}] Detection skipped: no active Avatar found.", this);
+                if (_showDebugLogs)
+                    UnityEngine.Debug.Log($"[{nameof(PlayersTeleportTrigger)}] Detection skipped: no active Avatar found.", this);
                 return;
             }
 
-            bool conditionMet = detectionMode == DetectionMode.FirstPlayerEnters
+            bool conditionMet = _detectionMode == DetectionMode.FirstPlayerEnters
                 ? IsAnyPlayerInside()
                 : AreAllPlayersInside();
 
-            if (showDebugLogs)
+            if (_showDebugLogs)
             {
-                Debug.Log(
+                UnityEngine.Debug.Log(
                     $"[{nameof(PlayersTeleportTrigger)}] Detection check | " +
-                    $"Mode: {detectionMode} | Active Avatars: {activePlayers.Count} | " +
+                    $"Mode: {_detectionMode} | Active Avatars: {_activePlayers.Count} | " +
                     $"Condition met: {conditionMet}",
                     this);
             }
@@ -198,48 +206,42 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             if (!ValidateConfiguration())
                 return;
 
-            hasTriggered = true;
+            _hasTriggered = true;
             StartCoroutine(TeleportRoutine());
         }
 
         private void RefreshPlayers()
         {
-            activePlayers.Clear();
-            uniquePlayers.Clear();
+            _activePlayers.Clear();
+            _uniquePlayers.Clear();
 
             // PlayerManager remains the preferred source, but it is not required
             // for trigger detection. A missing or not-yet-populated manager used
             // to make the trigger silently ignore every player.
-            if (playerManager != null)
-                playerManager.GetActivePlayers(activePlayers);
+            if (_playerManager != null)
+                _playerManager.GetActivePlayers(_activePlayers);
 
             // Fallback: discover active Avatars directly in the scene. This also
             // covers the short initialization window before PlayerManager has
             // registered players.
-            if (activePlayers.Count == 0)
+            if (_activePlayers.Count == 0)
             {
-                Avatar[] sceneAvatars = FindObjectsByType<Avatar>(FindObjectsSortMode.None);
+                Avatar[] sceneAvatars = FindObjectsByType<Avatar>();
                 for (int i = 0; i < sceneAvatars.Length; i++)
-                    if (sceneAvatars[i] != null && sceneAvatars[i].isActiveAndEnabled &&
-                        sceneAvatars[i].gameObject.activeInHierarchy)
-                        activePlayers.Add(sceneAvatars[i]);
+                    if (sceneAvatars[i] && sceneAvatars[i].isActiveAndEnabled && sceneAvatars[i].gameObject.activeInHierarchy) _activePlayers.Add(sceneAvatars[i]);
             }
 
-            for (int i = activePlayers.Count - 1; i >= 0; i--)
+            for (int i = _activePlayers.Count - 1; i >= 0; i--)
             {
-                Avatar avatar = activePlayers[i];
-                if (avatar == null ||
-                    !avatar.isActiveAndEnabled ||
-                    !avatar.gameObject.activeInHierarchy ||
-                    !uniquePlayers.Add(avatar))
-                    activePlayers.RemoveAt(i);
+                Avatar avatar = _activePlayers[i];
+                if (!avatar || !avatar.isActiveAndEnabled || !avatar.gameObject.activeInHierarchy || !_uniquePlayers.Add(avatar)) _activePlayers.RemoveAt(i);
             }
         }
 
         private bool IsAnyPlayerInside()
         {
-            for (int i = 0; i < activePlayers.Count; i++)
-                if (IsPlayerInside(activePlayers[i]))
+            for (int i = 0; i < _activePlayers.Count; i++)
+                if (IsPlayerInside(_activePlayers[i]))
                     return true;
 
             return false;
@@ -247,11 +249,11 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
 
         private bool AreAllPlayersInside()
         {
-            if (activePlayers.Count == 0)
+            if (_activePlayers.Count == 0)
                 return false;
 
-            for (int i = 0; i < activePlayers.Count; i++)
-                if (!IsPlayerInside(activePlayers[i]))
+            for (int i = 0; i < _activePlayers.Count; i++)
+                if (!IsPlayerInside(_activePlayers[i]))
                     return false;
 
             return true;
@@ -259,21 +261,18 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
 
         private bool IsPlayerInside(Avatar avatar)
         {
-            if (avatar == null || triggerVolume == null ||
-                !triggerVolume.enabled || !triggerVolume.gameObject.activeInHierarchy)
+            if (!avatar || !_triggerVolume || !_triggerVolume.enabled || !_triggerVolume.gameObject.activeInHierarchy)
                 return false;
 
             // Avatar owns a CharacterController on its root. Test it directly:
             // child hurtboxes are often triggers and ComputePenetration is not
             // reliable for every trigger/controller collider combination.
             CharacterController characterController = avatar.GetComponent<CharacterController>();
-            if (characterController != null &&
-                characterController.enabled &&
-                characterController.gameObject.activeInHierarchy)
+            if (characterController && characterController.enabled && characterController.gameObject.activeInHierarchy)
             {
                 Bounds playerBounds = characterController.bounds;
-                playerBounds.Expand(boundsTolerance * 2f);
-                return triggerVolume.bounds.Intersects(playerBounds);
+                playerBounds.Expand(_boundsTolerance * 2f);
+                return _triggerVolume.bounds.Intersects(playerBounds);
             }
 
             // Fallback for player prefabs that do not use a root CharacterController.
@@ -281,15 +280,12 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             for (int i = 0; i < colliders.Length; i++)
             {
                 Collider playerCollider = colliders[i];
-                if (playerCollider == null ||
-                    !playerCollider.enabled ||
-                    !playerCollider.gameObject.activeInHierarchy ||
-                    playerCollider.isTrigger)
+                if (!playerCollider || !playerCollider.enabled || !playerCollider.gameObject.activeInHierarchy || playerCollider.isTrigger)
                     continue;
 
                 Bounds playerBounds = playerCollider.bounds;
-                playerBounds.Expand(boundsTolerance * 2f);
-                if (triggerVolume.bounds.Intersects(playerBounds))
+                playerBounds.Expand(_boundsTolerance * 2f);
+                if (_triggerVolume.bounds.Intersects(playerBounds))
                     return true;
             }
 
@@ -298,31 +294,30 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
 
         private bool ValidateConfiguration()
         {
-            if (triggerVolume == null || screenFade == null || destination == null)
+            if (!_triggerVolume || !_screenFade || !_destination)
             {
-                Debug.LogError(
+                UnityEngine.Debug.LogError(
                     $"[{nameof(PlayersTeleportTrigger)}] {name}: Trigger, Screen Fade and Destination are required. " +
-                    $"Trigger: {triggerVolume != null}, ScreenFade: {screenFade != null}, Destination: {destination != null}.",
+                    $"Trigger: {_triggerVolume}, ScreenFade: {_screenFade}, Destination: {_destination}.",
                     this);
                 return false;
             }
 
-            if (destinationMovementSpace == null)
+            if (!_destinationMovementSpace)
             {
-                Debug.LogError(
+                UnityEngine.Debug.LogError(
                     $"[{nameof(PlayersTeleportTrigger)}] {name}: no destination MovementSpace assigned or found on Destination.",
                     this);
                 return false;
             }
 
-            if (requireAllPlayersToBeValid)
+            if (_requireAllPlayersToBeValid)
             {
-                for (int i = 0; i < activePlayers.Count; i++)
+                for (int i = 0; i < _activePlayers.Count; i++)
                 {
-                    if (activePlayers[i] == null ||
-                        activePlayers[i].GetComponent<CharacterController>() == null)
+                    if (!_activePlayers[i] || !_activePlayers[i].GetComponent<CharacterController>())
                     {
-                        Debug.LogError(
+                        UnityEngine.Debug.LogError(
                             $"[{nameof(PlayersTeleportTrigger)}] {name}: Avatar at index {i} has no root CharacterController.",
                             this);
                         return false;
@@ -335,31 +330,31 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
 
         private IEnumerator TeleportRoutine()
         {
-            teleportInProgress = true;
-            playersToTeleport.Clear();
+            _teleportInProgress = true;
+            _playersToTeleport.Clear();
 
             // Freeze the exact active-player set for this transition.
-            for (int i = 0; i < activePlayers.Count; i++)
-                if (activePlayers[i] != null)
-                    playersToTeleport.Add(activePlayers[i]);
+            for (int i = 0; i < _activePlayers.Count; i++)
+                if (_activePlayers[i])
+                    _playersToTeleport.Add(_activePlayers[i]);
 
-            yield return Fade(1f, fadeOutDuration);
+            yield return Fade(1f, _fadeOutDuration);
 
-            if (blackScreenDuration > 0f)
-                yield return Wait(blackScreenDuration);
+            if (_blackScreenDuration > 0f)
+                yield return Wait(_blackScreenDuration);
 
-            for (int i = 0; i < playersToTeleport.Count; i++)
+            for (int i = 0; i < _playersToTeleport.Count; i++)
             {
-                Avatar avatar = playersToTeleport[i];
-                if (avatar == null)
+                Avatar avatar = _playersToTeleport[i];
+                if (!avatar)
                     continue;
 
                 Transform target = GetDestinationForPlayer(i);
-                if (target == null)
+                if (!target)
                     continue;
 
                 CharacterController controller = avatar.GetComponent<CharacterController>();
-                bool controllerWasEnabled = controller != null && controller.enabled;
+                bool controllerWasEnabled = controller && controller.enabled;
 
                 if (controllerWasEnabled)
                     controller.enabled = false;
@@ -371,22 +366,22 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
                 // in-progress blend owned by that MovementSpace. This also handles
                 // teleporting to another point inside the same MovementSpace.
                 MovementSpace previousMovementSpace = avatar.CurrentMovementSpace;
-                if (previousMovementSpace != null)
+                if (previousMovementSpace)
                     previousMovementSpace.UnregisterPlayer(avatar.gameObject);
 
                 // Re-register through Avatar's normal ownership API.
-                avatar.SetMovementSpace(destinationMovementSpace);
-                avatar.SetMovementSpaceRotation(destinationMovementSpace.transform.rotation);
+                avatar.SetMovementSpace(_destinationMovementSpace);
+                avatar.SetMovementSpaceRotation(_destinationMovementSpace.transform.rotation);
 
-                if (showDebugLogs)
+                if (_showDebugLogs)
                 {
-                    Debug.Log(
+                    UnityEngine.Debug.Log(
                         $"[{nameof(PlayersTeleportTrigger)}] Avatar teleported | " +
                         $"Avatar: {avatar.name} | " +
-                        $"MovementSpace: {destinationMovementSpace.name} | " +
+                        $"MovementSpace: {_destinationMovementSpace.name} | " +
                         $"Avatar rotation: {avatar.transform.eulerAngles} | " +
-                        $"MovementSpace rotation: {destinationMovementSpace.transform.eulerAngles} | " +
-                        $"Angle difference: {Quaternion.Angle(avatar.transform.rotation, destinationMovementSpace.transform.rotation):F2}°",
+                        $"MovementSpace rotation: {_destinationMovementSpace.transform.eulerAngles} | " +
+                        $"Angle difference: {Quaternion.Angle(avatar.transform.rotation, _destinationMovementSpace.transform.rotation):F2}°",
                         avatar);
                 }
 
@@ -398,62 +393,60 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             // asking the camera rig to rebuild its player projection/blend state.
             yield return null;
 
-            if (cameraSetup != null)
+            if (_cameraSetup)
             {
-                cameraSetup.NotifyPlayersTeleported();
+                _cameraSetup.NotifyPlayersTeleported();
 
-                if (showDebugLogs)
-                    Debug.Log(
+                if (_showDebugLogs)
+                    UnityEngine.Debug.Log(
                         $"[{nameof(PlayersTeleportTrigger)}] Camera notified after teleport. " +
-                        $"Target MovementSpace rotation: {destinationMovementSpace.transform.eulerAngles}",
-                        cameraSetup);
+                        $"Target MovementSpace rotation: {_destinationMovementSpace.transform.eulerAngles}",
+                        _cameraSetup);
             }
-            else if (showDebugLogs)
+            else if (_showDebugLogs)
             {
-                Debug.LogWarning(
+                UnityEngine.Debug.LogWarning(
                     $"[{nameof(PlayersTeleportTrigger)}] Camera Setup reference is missing; camera was not notified.",
                     this);
             }
 
-            yield return Fade(0f, fadeInDuration);
+            yield return Fade(0f, _fadeInDuration);
 
-            if (showDebugLogs)
-                Debug.Log($"[{nameof(PlayersTeleportTrigger)}] Teleported {playersToTeleport.Count} Avatar(s) to {destination.name}.", this);
+            if (_showDebugLogs)
+                UnityEngine.Debug.Log($"[{nameof(PlayersTeleportTrigger)}] Teleported {_playersToTeleport.Count} Avatar(s) to {_destination.name}.", this);
 
-            teleportInProgress = false;
+            _teleportInProgress = false;
         }
 
         private Transform GetDestinationForPlayer(int playerIndex)
         {
-            if (destinationPoints != null &&
-                playerIndex < destinationPoints.Length &&
-                destinationPoints[playerIndex] != null)
-                return destinationPoints[playerIndex];
+            if (_destinationPoints != null && playerIndex < _destinationPoints.Length && _destinationPoints[playerIndex])
+                return _destinationPoints[playerIndex];
 
-            return destination;
+            return _destination;
         }
 
         private IEnumerator Fade(float targetAlpha, float duration)
         {
-            if (screenFade == null)
+            if (!_screenFade)
                 yield break;
 
-            float startAlpha = screenFade.alpha;
+            float startAlpha = _screenFade.alpha;
             if (duration <= 0f)
             {
-                screenFade.alpha = targetAlpha;
+                _screenFade.alpha = targetAlpha;
                 yield break;
             }
 
             float elapsed = 0f;
             while (elapsed < duration)
             {
-                elapsed += useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
-                screenFade.alpha = Mathf.Lerp(startAlpha, targetAlpha, Mathf.Clamp01(elapsed / duration));
+                elapsed += _useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+                _screenFade.alpha = Mathf.Lerp(startAlpha, targetAlpha, Mathf.Clamp01(elapsed / duration));
                 yield return null;
             }
 
-            screenFade.alpha = targetAlpha;
+            _screenFade.alpha = targetAlpha;
         }
 
         private IEnumerator Wait(float duration)
@@ -461,43 +454,43 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             float elapsed = 0f;
             while (elapsed < duration)
             {
-                elapsed += useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+                elapsed += _useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
                 yield return null;
             }
         }
 
         private void OnValidate()
         {
-            detectionRefreshInterval = Mathf.Max(0.02f, detectionRefreshInterval);
-            boundsTolerance = Mathf.Max(0f, boundsTolerance);
-            fadeOutDuration = Mathf.Max(0f, fadeOutDuration);
-            blackScreenDuration = Mathf.Max(0f, blackScreenDuration);
-            fadeInDuration = Mathf.Max(0f, fadeInDuration);
+            _detectionRefreshInterval = Mathf.Max(0.02f, _detectionRefreshInterval);
+            _boundsTolerance = Mathf.Max(0f, _boundsTolerance);
+            _fadeOutDuration = Mathf.Max(0f, _fadeOutDuration);
+            _blackScreenDuration = Mathf.Max(0f, _blackScreenDuration);
+            _fadeInDuration = Mathf.Max(0f, _fadeInDuration);
         }
 
         private void OnDrawGizmosSelected()
         {
-            Collider volume = triggerVolume != null ? triggerVolume : GetComponent<Collider>();
+            Collider volume = _triggerVolume != null ? _triggerVolume : GetComponent<Collider>();
             if (volume == null)
                 return;
 
             Gizmos.color = new Color(0.1f, 0.8f, 1f, 0.8f);
             Gizmos.DrawWireCube(volume.bounds.center, volume.bounds.size);
 
-            if (destination != null)
+            if (_destination != null)
             {
                 Gizmos.color = Color.green;
-                Gizmos.DrawLine(transform.position, destination.position);
-                Gizmos.DrawWireSphere(destination.position, 0.2f);
+                Gizmos.DrawLine(transform.position, _destination.position);
+                Gizmos.DrawWireSphere(_destination.position, 0.2f);
             }
 
-            if (destinationPoints == null)
+            if (_destinationPoints == null)
                 return;
 
             Gizmos.color = Color.yellow;
-            for (int i = 0; i < destinationPoints.Length; i++)
-                if (destinationPoints[i] != null)
-                    Gizmos.DrawWireSphere(destinationPoints[i].position, 0.15f);
+            for (int i = 0; i < _destinationPoints.Length; i++)
+                if (_destinationPoints[i] != null)
+                    Gizmos.DrawWireSphere(_destinationPoints[i].position, 0.15f);
         }
     }
 }

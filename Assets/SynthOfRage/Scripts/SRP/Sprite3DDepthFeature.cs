@@ -153,7 +153,7 @@ namespace SynthOfRage.Scripts.SRP
                 LayerMask layerMask
             )
             {
-                this._layerMask = layerMask;
+                _layerMask = layerMask;
             }
 
             // ============================================================

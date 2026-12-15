@@ -1,9 +1,10 @@
 using SynthOfRage.Scripts.Debug;
-using UnityEngine;
 using SynthOfRage.Scripts.Gameplay.Interfaces;
+using SynthOfRage.Scripts.Gameplay.Unit;
 using SynthOfRage.Scripts.Gameplay.Unit.CombatContainer;
+using UnityEngine;
 
-namespace SynthOfRage.Scripts.Gameplay.Unit
+namespace _Dev.Vincent
 {
     [DisallowMultipleComponent]
     public sealed class TrashCanBreakable : MonoBehaviour, IDamageable
@@ -61,15 +62,18 @@ namespace SynthOfRage.Scripts.Gameplay.Unit
 
             for (int i = 0; i < fragmentInitialScales.Length; i++)
             {
-                Rigidbody rb = fragments[i];
-                if (rb == null) continue;
+                if (fragments != null)
+                {
+                    Rigidbody rb = fragments[i];
+                    if (rb == null) continue;
 
-                fragmentInitialScales[i] = rb.transform.localScale;
+                    fragmentInitialScales[i] = rb.transform.localScale;
 
-                rb.isKinematic = true;
-                rb.useGravity = false;
-                rb.detectCollisions = false;
-                rb.collisionDetectionMode = collisionMode;
+                    rb.isKinematic = true;
+                    rb.useGravity = false;
+                    rb.detectCollisions = false;
+                    rb.collisionDetectionMode = collisionMode;
+                }
             }
         }
 

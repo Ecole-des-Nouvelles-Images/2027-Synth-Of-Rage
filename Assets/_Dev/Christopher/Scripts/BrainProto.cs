@@ -12,11 +12,11 @@ namespace _Dev.Christopher.Scripts
     [RequireComponent(typeof(CharacterController))]
     public class BrainProto : MonoBehaviour, IDamageable
     {
-        private static readonly int Move = Animator.StringToHash("Move");
-        private static readonly int Hurt = Animator.StringToHash("Hurt");
-        private static readonly int Death = Animator.StringToHash("Death");
-        private static readonly int LightAttack01 = Animator.StringToHash("LightAttack01");
-        private static readonly int LightAttack02 = Animator.StringToHash("LightAttack02");
+        private static readonly int _move = Animator.StringToHash("Move");
+        private static readonly int _hurt = Animator.StringToHash("Hurt");
+        private static readonly int _death = Animator.StringToHash("Death");
+        private static readonly int _lightAttack01 = Animator.StringToHash("LightAttack01");
+        private static readonly int _lightAttack02 = Animator.StringToHash("LightAttack02");
 
         private enum AttackState { Chase, WaitingForBeat, Attacking, Cooldown }
 
@@ -156,8 +156,8 @@ namespace _Dev.Christopher.Scripts
 
                 if (_animator)
                 {
-                    _animator.ResetTrigger(Hurt);
-                    _animator.SetTrigger(Hurt);
+                    _animator.ResetTrigger(_hurt);
+                    _animator.SetTrigger(_hurt);
                 }
 
                 return;
@@ -175,9 +175,9 @@ namespace _Dev.Christopher.Scripts
 
             if (_animator)
             {
-                _animator.ResetTrigger(Hurt);
-                _animator.ResetTrigger(Death);
-                _animator.SetTrigger(Death);
+                _animator.ResetTrigger(_hurt);
+                _animator.ResetTrigger(_death);
+                _animator.SetTrigger(_death);
             }
 
             enabled = false;
@@ -447,10 +447,10 @@ namespace _Dev.Christopher.Scripts
             UpdateAttackAnimationSpeed();
             if (_animator)
             {
-                _animator.SetBool(Move, false);
-                _animator.ResetTrigger(LightAttack01);
-                _animator.ResetTrigger(LightAttack02);
-                _animator.SetTrigger(combo ? LightAttack02 : LightAttack01);
+                _animator.SetBool(_move, false);
+                _animator.ResetTrigger(_lightAttack01);
+                _animator.ResetTrigger(_lightAttack02);
+                _animator.SetTrigger(combo ? _lightAttack02 : _lightAttack01);
             }
 
             Log($"{(combo ? "LightAttack02 (confirmed combo)" : "LightAttack01")} triggered at beat {now:F3}");
@@ -593,7 +593,7 @@ namespace _Dev.Christopher.Scripts
 
         private void SetMovementAnimation(bool moving)
         {
-            if (_animator) _animator.SetBool(Move, moving);
+            if (_animator) _animator.SetBool(_move, moving);
         }
 
         private void Log(string message)

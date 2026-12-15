@@ -66,7 +66,7 @@ namespace SynthOfRage.Scripts.SRP
 
             public LightShaftPass(LayerMask layerMask)
             {
-                this._layerMask = layerMask;
+                _layerMask = layerMask;
             }
 
             public void SetLayerMask(LayerMask value)

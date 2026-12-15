@@ -137,7 +137,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.CombatContainer
 
             // The camera controller applies presentation before the encounter starts.
             _cameraController.BeginCombatPresentation(container);
-            container.ActivateFight(true);
+            container.ActivateFight();
 
             if (_debugEnabled)
             {

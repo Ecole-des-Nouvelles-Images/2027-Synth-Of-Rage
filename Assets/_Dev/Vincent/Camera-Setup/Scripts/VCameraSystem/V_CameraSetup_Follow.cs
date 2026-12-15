@@ -504,14 +504,12 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
         private static void ApplyAvatarMovement(Avatar avatar, Vector3 worldDisplacement)
         {
-            if (avatar == null || worldDisplacement.sqrMagnitude <= 0.000001f)
+            if (!avatar || worldDisplacement.sqrMagnitude <= 0.000001f)
                 return;
 
             CharacterController controller = avatar.GetComponent<CharacterController>();
 
-            if (controller != null &&
-                controller.enabled &&
-                avatar.gameObject.activeInHierarchy)
+            if (controller && controller.enabled && avatar.gameObject.activeInHierarchy)
             {
                 controller.Move(worldDisplacement);
             }
@@ -974,7 +972,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
             if (!_focusedTrackingPlayer)
                 _focusedTrackingPlayer = GetPlayer1();
 
-            MovementSpace movementSpace = _focusedTrackingPlayer != null
+            MovementSpace movementSpace = _focusedTrackingPlayer
                 ? _focusedTrackingPlayer.CurrentMovementSpace
                 : null;
 
@@ -1255,12 +1253,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
                 Vector3 worldPosition =
                     _gameplaySplineContainer.transform.TransformPoint(localPosition);
 
-                float knot = SplineUtility.ConvertIndexUnit(
-                    spline,
-                    t,
-                    PathIndexUnit.Normalized,
-                    PathIndexUnit.Knot
-                );
+                float knot = spline.ConvertIndexUnit(t, PathIndexUnit.Normalized, PathIndexUnit.Knot);
 
                 _gameplayProjectionWorldSamples[i] = worldPosition;
                 _gameplayProjectionKnotSamples[i] = knot;
@@ -1464,7 +1457,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
             foreach (KeyValuePair<Avatar, PlayerProjectionState> pair
                      in _playerProjectionStates)
             {
-                if (pair.Key == null ||
+                if (!pair.Key ||
                     !_cachedAvatars.Contains(pair.Key))
                 {
                     _playersToRemove.Add(pair.Key);
@@ -1564,7 +1557,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
             int centerIndex = 0;
             int searchRadius = sampleCount;
 
-            if (useContinuity && state != null && state.Initialized)
+            if (useContinuity && state is { Initialized: true })
             {
                 centerIndex = state.SampleIndex >= 0
                     ? state.SampleIndex
@@ -1786,7 +1779,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
             _targetSplinePosition = destinationSplinePosition;
             _splineVelocity = 0f;
 
-            if (_autoScrollDolly != null)
+            if (_autoScrollDolly)
                 _autoScrollDolly.CameraPosition = destinationSplinePosition;
 
             InitializeCameraReference();

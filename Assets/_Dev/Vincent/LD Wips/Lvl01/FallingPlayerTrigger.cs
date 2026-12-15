@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using SynthOfRage.Scripts.Gameplay.Unit.Player;
 using _Old.Gameplay.Common.Modules;
 using UnityEngine;
 using UnityEngine.Serialization;

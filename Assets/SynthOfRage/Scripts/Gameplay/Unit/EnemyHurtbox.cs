@@ -3,7 +3,7 @@ using SynthOfRage.Scripts.Debug;
 using SynthOfRage.Scripts.Gameplay.Interfaces;
 using UnityEngine;
 
-namespace SynthOfRage.Scripts.Gameplay.Unit.Enemy
+namespace SynthOfRage.Scripts.Gameplay.Unit
 {
     /// <summary>
     /// Applies damage to the Player when this attack hitbox enters its collider.

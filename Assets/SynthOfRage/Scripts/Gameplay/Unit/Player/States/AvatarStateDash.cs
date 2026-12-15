@@ -32,9 +32,9 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
             CharacterController controller,
             SpriteRenderer spriteRenderer) : base(context)
         {
-            this._avatar = avatar;
-            this._controller = controller;
-            this._spriteRenderer = spriteRenderer;
+            _avatar = avatar;
+            _controller = controller;
+            _spriteRenderer = spriteRenderer;
         }
 
         /// <summary>

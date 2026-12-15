@@ -7,6 +7,7 @@ using SynthOfRage.Scripts.Gameplay.Common.StateMachine;
 using SynthOfRage.Scripts.Gameplay.SO.States;
 using SynthOfRage.Scripts.Gameplay.Unit.Movement;
 using SynthOfRage.Scripts.Gameplay.Unit.Player.States;
+using UnityEngine.Serialization;
 
 namespace SynthOfRage.Scripts.Gameplay.Unit.Player
 {
@@ -18,25 +19,25 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
     [RequireComponent(typeof(AvatarController), typeof(CharacterController))]
     public class Avatar : UnitBase, IMovementSpaceParticipant, IMovementSpaceRotationReceiver
     {
-        [Header("Movement Space")] [SerializeField]
-        private MovementSpace startingMovementSpace;
+        [FormerlySerializedAs("startingMovementSpace")] [Header("Movement Space")] [SerializeField]
+        private MovementSpace _startingMovementSpace;
 
-        private MovementSpace currentMovementSpace;
-        private bool hasStarted;
+        private MovementSpace _currentMovementSpace;
+        private bool _hasStarted;
 
-        private float stableBlendProgress;
-        private bool hasStableBlendProgress;
+        private float _stableBlendProgress;
+        private bool _hasStableBlendProgress;
 
-        private CharacterController characterController;
-        private SpriteRenderer spriteRenderer;
-        private AvatarHurtbox avatarHurtbox;
-        private Vector3 hitboxInitialLocalScale;
-        private bool hitboxFacingInitialized;
-        private Vector3 pendingExternalMovement;
-        private bool movementLocked;
+        private CharacterController _characterController;
+        private SpriteRenderer _spriteRenderer;
+        private AvatarHurtbox _avatarHurtbox;
+        private Vector3 _hitboxInitialLocalScale;
+        private bool _hitboxFacingInitialized;
+        private Vector3 _pendingExternalMovement;
+        private bool _movementLocked;
 
         /// <summary>True while external gameplay temporarily locks Avatar locomotion.</summary>
-        public bool MovementLocked => movementLocked;
+        public bool MovementLocked => _movementLocked;
 
         /// <summary>
         /// Latest directional input received from the Move command. Kept by Avatar so
@@ -50,7 +51,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         /// </summary>
         public Vector3 HorizontalVelocity { get; set; }
 
-        public MovementSpace CurrentMovementSpace => currentMovementSpace;
+        public MovementSpace CurrentMovementSpace => _currentMovementSpace;
 
         #region Unity Lifecycle
 
@@ -63,17 +64,17 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         {
             base.Start();
 
-            characterController = GetComponent<CharacterController>();
+            _characterController = GetComponent<CharacterController>();
             InitializeHitboxFacing();
 
             if (FSM == null)
-                throw new System.Exception("FSM is not recovered by Avatar");
+                throw new Exception("FSM is not recovered by Avatar");
 
             // The whole moveset (states + data assets + command mapping) is declared in the inspector
             // State entries; FSM.Init asks the unit (CreateState) which behavior class pairs with each StateSO.
             FSM.Init(this, StateEntries);
 
-            hasStarted = true;
+            _hasStarted = true;
             RegisterStartingMovementSpace();
         }
 
@@ -84,25 +85,25 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
 
         private void OnEnable()
         {
-            if (characterController == null)
-                characterController = GetComponent<CharacterController>();
+            if (_characterController == null)
+                _characterController = GetComponent<CharacterController>();
 
-            if (hasStarted)
+            if (_hasStarted)
                 RegisterStartingMovementSpace();
         }
 
         private void OnDisable()
         {
-            pendingExternalMovement = Vector3.zero;
+            _pendingExternalMovement = Vector3.zero;
 
-            if (currentMovementSpace != null)
+            if (_currentMovementSpace != null)
             {
-                currentMovementSpace.UnregisterPlayer(gameObject);
-                currentMovementSpace = null;
+                _currentMovementSpace.UnregisterPlayer(gameObject);
+                _currentMovementSpace = null;
             }
 
-            hasStableBlendProgress = false;
-            stableBlendProgress = 0f;
+            _hasStableBlendProgress = false;
+            _stableBlendProgress = 0f;
         }
 
         #endregion
@@ -113,20 +114,20 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         /// </summary>
         private void InitializeHitboxFacing()
         {
-            if (!spriteRenderer)
-                spriteRenderer = GetComponentInChildren<SpriteRenderer>(true);
+            if (!_spriteRenderer)
+                _spriteRenderer = GetComponentInChildren<SpriteRenderer>(true);
 
-            if (!avatarHurtbox)
-                avatarHurtbox = GetComponentInChildren<AvatarHurtbox>(true);
+            if (!_avatarHurtbox)
+                _avatarHurtbox = GetComponentInChildren<AvatarHurtbox>(true);
 
-            if (!avatarHurtbox)
+            if (!_avatarHurtbox)
             {
                 Log.Warn($"[{nameof(Avatar)}] No AvatarHurtbox found in the child hierarchy.", this);
                 return;
             }
 
-            hitboxInitialLocalScale = avatarHurtbox.transform.localScale;
-            hitboxFacingInitialized = true;
+            _hitboxInitialLocalScale = _avatarHurtbox.transform.localScale;
+            _hitboxFacingInitialized = true;
             UpdateHitboxFacing();
         }
 
@@ -135,7 +136,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         /// </summary>
         private void LateUpdate()
         {
-            if (!hitboxFacingInitialized || !avatarHurtbox || !spriteRenderer)
+            if (!_hitboxFacingInitialized || !_avatarHurtbox || !_spriteRenderer)
                 return;
 
             UpdateHitboxFacing();
@@ -143,10 +144,10 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
 
         private void UpdateHitboxFacing()
         {
-            Vector3 localScale = hitboxInitialLocalScale;
-            localScale.x = Mathf.Abs(localScale.x) * (spriteRenderer.flipX ? -1f : 1f);
+            Vector3 localScale = _hitboxInitialLocalScale;
+            localScale.x = Mathf.Abs(localScale.x) * (_spriteRenderer.flipX ? -1f : 1f);
 
-            avatarHurtbox.transform.localScale = localScale;
+            _avatarHurtbox.transform.localScale = localScale;
         }
 
         /// <summary>
@@ -155,7 +156,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         /// </summary>
         public override BaseState ProcessCommand(InputCommand command)
         {
-            if (movementLocked)
+            if (_movementLocked)
             {
                 if (command.Type == ECommandType.Move)
                 {
@@ -259,18 +260,18 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         public override void OnPostFixedUpdate()
         {
             if (!isActiveAndEnabled ||
-                characterController == null ||
-                !characterController.enabled)
+                _characterController == null ||
+                !_characterController.enabled)
                 return;
 
-            MovementSpace movementSpace = currentMovementSpace;
+            MovementSpace movementSpace = _currentMovementSpace;
             if (movementSpace == null)
                 return;
 
             movementSpace.ProcessPlayer(gameObject);
 
             // ProcessPlayer can transfer ownership to the target MovementSpace.
-            movementSpace = currentMovementSpace;
+            movementSpace = _currentMovementSpace;
             if (movementSpace == null)
                 return;
 
@@ -278,8 +279,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
                 movementSpace.BoundaryConstraintCalculation(transform.position, gameObject);
             Vector3 correction = constrainedPosition - transform.position;
 
-            if (correction.sqrMagnitude > 0.000001f && characterController.enabled)
-                characterController.Move(correction);
+            if (correction.sqrMagnitude > 0.000001f && _characterController.enabled)
+                _characterController.Move(correction);
         }
 
         /// <summary>
@@ -299,38 +300,38 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         /// </summary>
         public void SetMovementSpace(MovementSpace movementSpace)
         {
-            if (startingMovementSpace == movementSpace &&
-                currentMovementSpace == movementSpace)
+            if (_startingMovementSpace == movementSpace &&
+                _currentMovementSpace == movementSpace)
                 return;
 
             // Unregister from the previous MovementSpace.
-            if (currentMovementSpace != null && currentMovementSpace != movementSpace)
+            if (_currentMovementSpace != null && _currentMovementSpace != movementSpace)
             {
-                currentMovementSpace.UnregisterPlayer(gameObject);
-                currentMovementSpace = null;
+                _currentMovementSpace.UnregisterPlayer(gameObject);
+                _currentMovementSpace = null;
             }
 
             // Store the new MovementSpace as the Avatar's starting/current owner.
-            startingMovementSpace = movementSpace;
+            _startingMovementSpace = movementSpace;
 
             // If called before Start, registration will happen in Start.
-            if (!hasStarted)
+            if (!_hasStarted)
                 return;
 
             if (movementSpace == null)
             {
-                currentMovementSpace = null;
-                hasStableBlendProgress = false;
-                stableBlendProgress = 0f;
+                _currentMovementSpace = null;
+                _hasStableBlendProgress = false;
+                _stableBlendProgress = 0f;
                 return;
             }
 
             // Register only if this MovementSpace does not already own the Avatar.
-            if (currentMovementSpace != movementSpace)
+            if (_currentMovementSpace != movementSpace)
                 movementSpace.RegisterPlayer(gameObject);
 
-            hasStableBlendProgress = false;
-            stableBlendProgress = 0f;
+            _hasStableBlendProgress = false;
+            _stableBlendProgress = 0f;
         }
 
         /// <summary>
@@ -364,23 +365,23 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
 
         private void RegisterStartingMovementSpace()
         {
-            if (startingMovementSpace == null)
+            if (_startingMovementSpace == null)
             {
                 Log.Error($"[{nameof(Avatar)}] No Starting Movement Space assigned on {name}.", this);
                 return;
             }
 
             // Avoid registering twice if the Avatar is already owned by this space.
-            if (currentMovementSpace == startingMovementSpace)
+            if (_currentMovementSpace == _startingMovementSpace)
                 return;
 
-            if (currentMovementSpace != null)
+            if (_currentMovementSpace != null)
             {
-                currentMovementSpace.UnregisterPlayer(gameObject);
-                currentMovementSpace = null;
+                _currentMovementSpace.UnregisterPlayer(gameObject);
+                _currentMovementSpace = null;
             }
 
-            startingMovementSpace.RegisterPlayer(gameObject);
+            _startingMovementSpace.RegisterPlayer(gameObject);
         }
 
         /// <summary>
@@ -389,7 +390,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         /// </summary>
         public void OnMovementSpaceChanged(MovementSpace newMovementSpace)
         {
-            currentMovementSpace = newMovementSpace;
+            _currentMovementSpace = newMovementSpace;
         }
 
         /// <summary>
@@ -403,32 +404,32 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
             float maxProgressSpeed,
             float deltaTime)
         {
-            if (!hasStableBlendProgress)
+            if (!_hasStableBlendProgress)
             {
                 float totalAngle = Quaternion.Angle(sourceRotation, targetRotation);
                 float currentAngle = Quaternion.Angle(sourceRotation, transform.rotation);
-                stableBlendProgress = totalAngle <= 0.001f
+                _stableBlendProgress = totalAngle <= 0.001f
                     ? 0f
                     : Mathf.Min(blendProgress, Mathf.Clamp01(currentAngle / totalAngle));
-                hasStableBlendProgress = true;
+                _hasStableBlendProgress = true;
             }
 
-            stableBlendProgress = Mathf.MoveTowards(
-                stableBlendProgress,
+            _stableBlendProgress = Mathf.MoveTowards(
+                _stableBlendProgress,
                 blendProgress,
                 maxProgressSpeed * deltaTime);
 
             transform.rotation = Quaternion.Slerp(
                 sourceRotation,
                 targetRotation,
-                Mathf.Clamp01(stableBlendProgress));
+                Mathf.Clamp01(_stableBlendProgress));
         }
 
         public void SetMovementSpaceRotation(Quaternion rotation)
         {
             transform.rotation = rotation;
-            stableBlendProgress = 0f;
-            hasStableBlendProgress = false;
+            _stableBlendProgress = 0f;
+            _hasStableBlendProgress = false;
         }
 
         #endregion
@@ -444,15 +445,13 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         /// </summary>
         public void SetMovementLocked(bool locked)
         {
-            movementLocked = locked;
+            _movementLocked = locked;
             HorizontalVelocity = Vector3.zero;
             VerticalVelocity = 0f;
             LastMoveInput = Vector2.zero;
-            pendingExternalMovement = Vector3.zero;
+            _pendingExternalMovement = Vector3.zero;
 
-            if (FSM != null && FSM.States != null &&
-                FSM.States.TryGet(ECommandType.Move, out BaseState moveState) &&
-                moveState is AvatarStateMove move)
+            if (FSM && FSM.States != null && FSM.States.TryGet(ECommandType.Move, out BaseState moveState) && moveState is AvatarStateMove move)
             {
                 move.SetMoveInput(Vector2.zero);
             }
@@ -463,9 +462,9 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
             HorizontalVelocity = Vector3.zero;
             VerticalVelocity = 0f;
             LastMoveInput = Vector2.zero;
-            pendingExternalMovement = Vector3.zero;
+            _pendingExternalMovement = Vector3.zero;
 
-            if (FSM != null && FSM.IsRunning && FSM.DefaultState != null)
+            if (FSM && FSM.IsRunning && FSM.DefaultState != null)
                 FSM.ForceState(FSM.DefaultState);
         }
 
@@ -478,12 +477,10 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         /// </summary>
         public void QueueExternalMovement(Vector3 displacement)
         {
-            if (!isActiveAndEnabled ||
-                !gameObject.activeInHierarchy ||
-                displacement.sqrMagnitude <= 0.0000001f)
+            if (!isActiveAndEnabled || !gameObject.activeInHierarchy || displacement.sqrMagnitude <= 0.0000001f)
                 return;
 
-            pendingExternalMovement += displacement;
+            _pendingExternalMovement += displacement;
         }
 
         /// <summary>
@@ -493,20 +490,20 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         /// </summary>
         private void FixedUpdate()
         {
-            if (movementLocked || pendingExternalMovement.sqrMagnitude <= 0.0000001f)
+            if (_movementLocked || _pendingExternalMovement.sqrMagnitude <= 0.0000001f)
             {
-                pendingExternalMovement = Vector3.zero;
+                _pendingExternalMovement = Vector3.zero;
                 return;
             }
 
-            Vector3 displacement = pendingExternalMovement;
-            pendingExternalMovement = Vector3.zero;
+            Vector3 displacement = _pendingExternalMovement;
+            _pendingExternalMovement = Vector3.zero;
 
-            if (characterController == null)
-                characterController = GetComponent<CharacterController>();
+            if (!_characterController)
+                _characterController = GetComponent<CharacterController>();
 
-            if (characterController != null && characterController.enabled)
-                characterController.Move(displacement);
+            if (_characterController && _characterController.enabled)
+                _characterController.Move(displacement);
         }
 
         #endregion

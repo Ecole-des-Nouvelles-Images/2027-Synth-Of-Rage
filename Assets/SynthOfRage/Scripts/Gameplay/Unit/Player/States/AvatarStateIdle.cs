@@ -24,8 +24,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
             Avatar avatar,
             CharacterController controller) : base(context)
         {
-            this._avatar = avatar;
-            this._controller = controller;
+            _avatar = avatar;
+            _controller = controller;
         }
 
         public override void EnterState()

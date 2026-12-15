@@ -1,11 +1,10 @@
 using System.Collections;
 using System.Collections.Generic;
 using _Old.Gameplay;
-using SynthOfRage.Scripts.Gameplay.Unit.Player;
 using UnityEngine;
 using Avatar = SynthOfRage.Scripts.Gameplay.Unit.Player.Avatar;
 
-namespace _Dev.Vincent.LD_Wips.Lvl01
+namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
 {
     /// <summary>
     /// Displays a Canvas with a fade-in when the configured player detection condition is met.
@@ -79,10 +78,10 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             }
 
             if (triggerVolume == null)
-                Debug.LogError($"[{nameof(PlayersCanvasTrigger)}] {name}: no Collider found.", this);
+                UnityEngine.Debug.LogError($"[{nameof(PlayersCanvasTrigger)}] {name}: no Collider found.", this);
 
             if (targetCanvas == null)
-                Debug.LogError($"[{nameof(PlayersCanvasTrigger)}] {name}: no Canvas assigned.", this);
+                UnityEngine.Debug.LogError($"[{nameof(PlayersCanvasTrigger)}] {name}: no Canvas assigned.", this);
         }
 
         private void OnEnable()
@@ -119,19 +118,17 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             activePlayers.Clear();
             uniquePlayers.Clear();
 
-            if (playerManager != null)
+            if (playerManager)
                 playerManager.GetActivePlayers(activePlayers);
 
             // Fallback while PlayerManager is not assigned or has not registered players yet.
             if (activePlayers.Count == 0)
             {
-                Avatar[] sceneAvatars = FindObjectsByType<Avatar>(FindObjectsSortMode.None);
+                Avatar[] sceneAvatars = FindObjectsByType<Avatar>();
                 for (int i = 0; i < sceneAvatars.Length; i++)
                 {
                     Avatar avatar = sceneAvatars[i];
-                    if (avatar != null &&
-                        avatar.isActiveAndEnabled &&
-                        avatar.gameObject.activeInHierarchy)
+                    if (avatar && avatar.isActiveAndEnabled && avatar.gameObject.activeInHierarchy)
                     {
                         activePlayers.Add(avatar);
                     }
@@ -141,10 +138,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             for (int i = activePlayers.Count - 1; i >= 0; i--)
             {
                 Avatar avatar = activePlayers[i];
-                if (avatar == null ||
-                    !avatar.isActiveAndEnabled ||
-                    !avatar.gameObject.activeInHierarchy ||
-                    !uniquePlayers.Add(avatar))
+                if (avatar == null || !avatar.isActiveAndEnabled || !avatar.gameObject.activeInHierarchy || !uniquePlayers.Add(avatar))
                 {
                     activePlayers.RemoveAt(i);
                 }
@@ -222,7 +216,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
         {
             if (targetCanvas == null)
             {
-                Debug.LogError($"[{nameof(PlayersCanvasTrigger)}] {name}: cannot display Canvas because no Canvas is assigned.", this);
+                UnityEngine.Debug.LogError($"[{nameof(PlayersCanvasTrigger)}] {name}: cannot display Canvas because no Canvas is assigned.", this);
                 return;
             }
 
@@ -248,7 +242,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
 
             if (showDebugLogs)
             {
-                Debug.Log(
+                UnityEngine.Debug.Log(
                     $"[{nameof(PlayersCanvasTrigger)}] Canvas fade-in started: {targetCanvas.name}. " +
                     $"Duration: {fadeInDuration:0.##}s. Detection mode: {detectionMode}.",
                     this);
