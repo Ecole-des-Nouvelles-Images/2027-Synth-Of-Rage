@@ -6,11 +6,11 @@ using UnityEngine.Scripting;
 namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
 {
     [Preserve]
-    public class AvatarStateHeavyAttackBase : BaseState
+    public class AvatarStateHeavyAttackA2 : BaseState
     {
-        private static readonly int _animatorActiveState = Animator.StringToHash("HeavyAttack1");
+        private static readonly int _animatorActiveState = Animator.StringToHash("HeavyAttack2");
 
-        public AvatarStateHeavyAttackBase(FSM fsm) : base(fsm) {}
+        public AvatarStateHeavyAttackA2(FSM fsm) : base(fsm) {}
 
         public override void EnterState()
         {
