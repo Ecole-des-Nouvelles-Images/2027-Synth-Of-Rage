@@ -22,7 +22,7 @@ AnimationClip:
       serializedVersion: 2
       m_Curve:
       - serializedVersion: 3
-        time: 0.083333336
+        time: 0.1
         value: 1.2
         inSlope: 0
         outSlope: 0
@@ -52,7 +52,7 @@ AnimationClip:
       serializedVersion: 2
       m_Curve:
       - serializedVersion: 3
-        time: 0.083333336
+        time: 0.1
         value: 1.8
         inSlope: 0
         outSlope: 0
@@ -112,7 +112,7 @@ AnimationClip:
         inWeight: 0
         outWeight: 0
       - serializedVersion: 3
-        time: 0.083333336
+        time: 0.1
         value: 1
         inSlope: Infinity
         outSlope: Infinity
@@ -142,7 +142,7 @@ AnimationClip:
       serializedVersion: 2
       m_Curve:
       - serializedVersion: 3
-        time: 0.083333336
+        time: 0.1
         value: 2
         inSlope: 0
         outSlope: 0
@@ -172,7 +172,7 @@ AnimationClip:
       serializedVersion: 2
       m_Curve:
       - serializedVersion: 3
-        time: 0.083333336
+        time: 0.1
         value: 3
         inSlope: 0
         outSlope: 0
@@ -202,7 +202,7 @@ AnimationClip:
       serializedVersion: 2
       m_Curve:
       - serializedVersion: 3
-        time: 0.083333336
+        time: 0.1
         value: 2
         inSlope: 0
         outSlope: 0
@@ -231,13 +231,17 @@ AnimationClip:
   - serializedVersion: 2
     curve:
     - time: 0
-      value: {fileID: 21300000, guid: 214e5a9534741e64f898dc31affe825c, type: 3}
-    - time: 0.083333336
-      value: {fileID: 21300000, guid: 2f1962cf2b45a874391bfe782fc5b6ad, type: 3}
+      value: {fileID: 21300000, guid: 6d398f2b85439a44a8a8b05dab934229, type: 3}
+    - time: 0.033333335
+      value: {fileID: 21300000, guid: f62dabc8a9df42946a77ae90e2d7b30e, type: 3}
+    - time: 0.06666667
+      value: {fileID: 21300000, guid: 5a3c65e5264480948b96b10e0a43c31c, type: 3}
+    - time: 0.1
+      value: {fileID: 21300000, guid: 279c5e6cac8949d439d14dcea93c247b, type: 3}
     - time: 0.25
-      value: {fileID: 21300000, guid: 2f1962cf2b45a874391bfe782fc5b6ad, type: 3}
+      value: {fileID: 21300000, guid: 4cc8734122fe17f428a975107b02a061, type: 3}
     - time: 0.3
-      value: {fileID: 21300000, guid: 214e5a9534741e64f898dc31affe825c, type: 3}
+      value: {fileID: 21300000, guid: 4215f9fab06deab4e9654ec8c2ae4900, type: 3}
     attribute: m_Sprite
     path: Display
     classID: 212
@@ -331,10 +335,12 @@ AnimationClip:
       isSerializeReferenceCurve: 0
       metaData: 0
     pptrCurveMapping:
-    - {fileID: 21300000, guid: 214e5a9534741e64f898dc31affe825c, type: 3}
-    - {fileID: 21300000, guid: 2f1962cf2b45a874391bfe782fc5b6ad, type: 3}
-    - {fileID: 21300000, guid: 2f1962cf2b45a874391bfe782fc5b6ad, type: 3}
-    - {fileID: 21300000, guid: 214e5a9534741e64f898dc31affe825c, type: 3}
+    - {fileID: 21300000, guid: 6d398f2b85439a44a8a8b05dab934229, type: 3}
+    - {fileID: 21300000, guid: f62dabc8a9df42946a77ae90e2d7b30e, type: 3}
+    - {fileID: 21300000, guid: 5a3c65e5264480948b96b10e0a43c31c, type: 3}
+    - {fileID: 21300000, guid: 279c5e6cac8949d439d14dcea93c247b, type: 3}
+    - {fileID: 21300000, guid: 4cc8734122fe17f428a975107b02a061, type: 3}
+    - {fileID: 21300000, guid: 4215f9fab06deab4e9654ec8c2ae4900, type: 3}
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}
@@ -361,7 +367,7 @@ AnimationClip:
       serializedVersion: 2
       m_Curve:
       - serializedVersion: 3
-        time: 0.083333336
+        time: 0.1
         value: 1.2
         inSlope: 0
         outSlope: 0
@@ -391,7 +397,7 @@ AnimationClip:
       serializedVersion: 2
       m_Curve:
       - serializedVersion: 3
-        time: 0.083333336
+        time: 0.1
         value: 1.8
         inSlope: 0
         outSlope: 0
@@ -451,7 +457,7 @@ AnimationClip:
         inWeight: 0
         outWeight: 0
       - serializedVersion: 3
-        time: 0.083333336
+        time: 0.1
         value: 1
         inSlope: Infinity
         outSlope: Infinity
@@ -481,7 +487,7 @@ AnimationClip:
       serializedVersion: 2
       m_Curve:
       - serializedVersion: 3
-        time: 0.083333336
+        time: 0.1
         value: 2
         inSlope: 0
         outSlope: 0
@@ -511,7 +517,7 @@ AnimationClip:
       serializedVersion: 2
       m_Curve:
       - serializedVersion: 3
-        time: 0.083333336
+        time: 0.1
         value: 3
         inSlope: 0
         outSlope: 0
@@ -541,7 +547,7 @@ AnimationClip:
       serializedVersion: 2
       m_Curve:
       - serializedVersion: 3
-        time: 0.083333336
+        time: 0.1
         value: 2
         inSlope: 0
         outSlope: 0

@@ -42,6 +42,7 @@ MonoBehaviour:
   _chainable: 0
   _chain:
     _entries: []
+    _graceFrames: 0
   _routable: 0
   _route:
     _variants: []
