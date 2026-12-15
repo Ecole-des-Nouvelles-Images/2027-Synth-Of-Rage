@@ -14,24 +14,29 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
     /// The main class that represents the player.
     /// Act as a hub or context for all other required components and gameplay logic
     /// </summary>
+    [DefaultExecutionOrder(-100)]
     [RequireComponent(typeof(AvatarController), typeof(CharacterController))]
     public class Avatar : UnitBase, IMovementSpaceParticipant, IMovementSpaceRotationReceiver
     {
         [Header("Movement Space")] [SerializeField]
         private MovementSpace startingMovementSpace;
 
-        [Header("Combo grace")]
-        [Tooltip("Allow chain inputs to continue a combo for a few frames (per-asset ComboTable GraceFrames) after an attack completed naturally, while in Idle. Off = combos require the input during the attack's cancellable phases only.")]
-        [SerializeField] private bool _comboGraceEnabled = true;
-
-        /// <inheritdoc />
-        public override bool ComboGraceEnabled => _comboGraceEnabled;
-
         private MovementSpace currentMovementSpace;
         private bool hasStarted;
 
         private float stableBlendProgress;
         private bool hasStableBlendProgress;
+
+        private CharacterController characterController;
+        private SpriteRenderer spriteRenderer;
+        private AvatarHurtbox avatarHurtbox;
+        private Vector3 hitboxInitialLocalScale;
+        private bool hitboxFacingInitialized;
+        private Vector3 pendingExternalMovement;
+        private bool movementLocked;
+
+        /// <summary>True while external gameplay temporarily locks Avatar locomotion.</summary>
+        public bool MovementLocked => movementLocked;
 
         /// <summary>
         /// Latest directional input received from the Move command. Kept by Avatar so
@@ -58,8 +63,11 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         {
             base.Start();
 
+            characterController = GetComponent<CharacterController>();
+            InitializeHitboxFacing();
+
             if (FSM == null)
-                throw new Exception("FSM is not recovered by Avatar");
+                throw new System.Exception("FSM is not recovered by Avatar");
 
             // The whole moveset (states + data assets + command mapping) is declared in the inspector
             // State entries; FSM.Init asks the unit (CreateState) which behavior class pairs with each StateSO.
@@ -76,17 +84,70 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
 
         private void OnEnable()
         {
+            if (characterController == null)
+                characterController = GetComponent<CharacterController>();
+
             if (hasStarted)
                 RegisterStartingMovementSpace();
         }
 
         private void OnDisable()
         {
+            pendingExternalMovement = Vector3.zero;
+
             if (currentMovementSpace != null)
+            {
                 currentMovementSpace.UnregisterPlayer(gameObject);
+                currentMovementSpace = null;
+            }
+
+            hasStableBlendProgress = false;
+            stableBlendProgress = 0f;
         }
 
         #endregion
+
+        /// <summary>
+        /// Cache the hitbox's original local scale. SpriteRenderer.flipX only flips
+        /// the sprite, not child Transforms, so the hitbox scale must be mirrored.
+        /// </summary>
+        private void InitializeHitboxFacing()
+        {
+            if (!spriteRenderer)
+                spriteRenderer = GetComponentInChildren<SpriteRenderer>(true);
+
+            if (!avatarHurtbox)
+                avatarHurtbox = GetComponentInChildren<AvatarHurtbox>(true);
+
+            if (!avatarHurtbox)
+            {
+                Log.Warn($"[{nameof(Avatar)}] No AvatarHurtbox found in the child hierarchy.", this);
+                return;
+            }
+
+            hitboxInitialLocalScale = avatarHurtbox.transform.localScale;
+            hitboxFacingInitialized = true;
+            UpdateHitboxFacing();
+        }
+
+        /// <summary>
+        /// Runs after animation evaluation so the hitbox follows the final flipX value.
+        /// </summary>
+        private void LateUpdate()
+        {
+            if (!hitboxFacingInitialized || !avatarHurtbox || !spriteRenderer)
+                return;
+
+            UpdateHitboxFacing();
+        }
+
+        private void UpdateHitboxFacing()
+        {
+            Vector3 localScale = hitboxInitialLocalScale;
+            localScale.x = Mathf.Abs(localScale.x) * (spriteRenderer.flipX ? -1f : 1f);
+
+            avatarHurtbox.transform.localScale = localScale;
+        }
 
         /// <summary>
         /// Resolve the Move command payload before the FSM updates the target state.
@@ -94,6 +155,26 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         /// </summary>
         public override BaseState ProcessCommand(InputCommand command)
         {
+            if (movementLocked)
+            {
+                if (command.Type == ECommandType.Move)
+                {
+                    LastMoveInput = Vector2.zero;
+
+                    if (FSM != null && FSM.States != null &&
+                        FSM.States.TryGet(ECommandType.Move, out BaseState lockedMoveState) &&
+                        lockedMoveState is AvatarStateMove lockedMove)
+                    {
+                        lockedMove.SetMoveInput(Vector2.zero);
+                    }
+
+                    return FSM != null ? FSM.CurrentState : null;
+                }
+
+                if (command.Type == ECommandType.Jump || command.Type == ECommandType.Dash)
+                    return FSM != null ? FSM.CurrentState : null;
+            }
+
             if (command.Type == ECommandType.Move)
             {
                 LastMoveInput = command.Context;
@@ -101,7 +182,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
                 if (FSM && FSM.States != null && FSM.States.TryGet(ECommandType.Move, out BaseState moveState) && moveState is AvatarStateMove move)
                     move.SetMoveInput(command.Context);
             }
-            else if (command.IsEmpty) {
+            else if (command.IsEmpty)
+            {
                 LastMoveInput = Vector2.zero;
             }
 
@@ -170,21 +252,114 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         #region Movement Space
 
         /// <summary>
+        /// Processes MovementSpace transitions after every FSM state tick.
+        /// This keeps blends and boundary constraints active during attacks, hitstun
+        /// and other states that do not implement their own locomotion.
+        /// </summary>
+        public override void OnPostFixedUpdate()
+        {
+            if (!isActiveAndEnabled ||
+                characterController == null ||
+                !characterController.enabled)
+                return;
+
+            MovementSpace movementSpace = currentMovementSpace;
+            if (movementSpace == null)
+                return;
+
+            movementSpace.ProcessPlayer(gameObject);
+
+            // ProcessPlayer can transfer ownership to the target MovementSpace.
+            movementSpace = currentMovementSpace;
+            if (movementSpace == null)
+                return;
+
+            Vector3 constrainedPosition =
+                movementSpace.BoundaryConstraintCalculation(transform.position, gameObject);
+            Vector3 correction = constrainedPosition - transform.position;
+
+            if (correction.sqrMagnitude > 0.000001f && characterController.enabled)
+                characterController.Move(correction);
+        }
+
+        /// <summary>
         /// Sets the initial MovementSpace. Call this after Instantiate and before
         /// Start, or at runtime to transfer the Avatar to another starting space.
         /// </summary>
         public void SetStartingMovementSpace(MovementSpace movementSpace)
         {
-            if (startingMovementSpace == movementSpace)
+            SetMovementSpace(movementSpace);
+        }
+
+        /// <summary>
+        /// Transfers this Avatar to another MovementSpace.
+        /// Unregisters it from its previous MovementSpace before registering it
+        /// with the new one.
+        /// Can be called before Start or at runtime.
+        /// </summary>
+        public void SetMovementSpace(MovementSpace movementSpace)
+        {
+            if (startingMovementSpace == movementSpace &&
+                currentMovementSpace == movementSpace)
                 return;
 
-            if (currentMovementSpace != null)
+            // Unregister from the previous MovementSpace.
+            if (currentMovementSpace != null && currentMovementSpace != movementSpace)
+            {
                 currentMovementSpace.UnregisterPlayer(gameObject);
+                currentMovementSpace = null;
+            }
 
+            // Store the new MovementSpace as the Avatar's starting/current owner.
             startingMovementSpace = movementSpace;
 
-            if (hasStarted)
-                RegisterStartingMovementSpace();
+            // If called before Start, registration will happen in Start.
+            if (!hasStarted)
+                return;
+
+            if (movementSpace == null)
+            {
+                currentMovementSpace = null;
+                hasStableBlendProgress = false;
+                stableBlendProgress = 0f;
+                return;
+            }
+
+            // Register only if this MovementSpace does not already own the Avatar.
+            if (currentMovementSpace != movementSpace)
+                movementSpace.RegisterPlayer(gameObject);
+
+            hasStableBlendProgress = false;
+            stableBlendProgress = 0f;
+        }
+
+        /// <summary>
+        /// Compatibility overload for callers that provide the MovementSpace Transform.
+        /// The MovementSpace component must be on the provided GameObject or one of its parents.
+        /// </summary>
+        public void SetMovementSpace(Transform movementSpaceTransform)
+        {
+            if (movementSpaceTransform == null)
+            {
+                SetMovementSpace((MovementSpace)null);
+                return;
+            }
+
+            MovementSpace movementSpace =
+                movementSpaceTransform.GetComponent<MovementSpace>();
+
+            if (movementSpace == null)
+                movementSpace = movementSpaceTransform.GetComponentInParent<MovementSpace>();
+
+            if (movementSpace == null)
+            {
+                Log.Error(
+                    $"[{nameof(Avatar)}] No MovementSpace component found on '{movementSpaceTransform.name}' or its parents.",
+                    this);
+                return;
+            }
+
+            SetMovementSpace(movementSpace);
         }
 
         private void RegisterStartingMovementSpace()
@@ -193,6 +368,16 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
             {
                 Log.Error($"[{nameof(Avatar)}] No Starting Movement Space assigned on {name}.", this);
                 return;
+            }
+
+            // Avoid registering twice if the Avatar is already owned by this space.
+            if (currentMovementSpace == startingMovementSpace)
+                return;
+
+            if (currentMovementSpace != null)
+            {
+                currentMovementSpace.UnregisterPlayer(gameObject);
+                currentMovementSpace = null;
             }
 
             startingMovementSpace.RegisterPlayer(gameObject);
@@ -244,6 +429,84 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
             transform.rotation = rotation;
             stableBlendProgress = 0f;
             hasStableBlendProgress = false;
+        }
+
+        #endregion
+
+        /// <summary>
+        /// Immediately cancels state-driven and externally queued movement.
+        /// Returns the Avatar to its default FSM state without disabling its
+        /// MovementSpace registration or CharacterController.
+        /// </summary>
+        /// <summary>
+        /// Locks or restores locomotion without disabling or stopping the FSM.
+        /// Movement states continue ticking their state timers while their physical simulation is held.
+        /// </summary>
+        public void SetMovementLocked(bool locked)
+        {
+            movementLocked = locked;
+            HorizontalVelocity = Vector3.zero;
+            VerticalVelocity = 0f;
+            LastMoveInput = Vector2.zero;
+            pendingExternalMovement = Vector3.zero;
+
+            if (FSM != null && FSM.States != null &&
+                FSM.States.TryGet(ECommandType.Move, out BaseState moveState) &&
+                moveState is AvatarStateMove move)
+            {
+                move.SetMoveInput(Vector2.zero);
+            }
+        }
+
+        public void CancelMovementImmediately()
+        {
+            HorizontalVelocity = Vector3.zero;
+            VerticalVelocity = 0f;
+            LastMoveInput = Vector2.zero;
+            pendingExternalMovement = Vector3.zero;
+
+            if (FSM != null && FSM.IsRunning && FSM.DefaultState != null)
+                FSM.ForceState(FSM.DefaultState);
+        }
+
+        #region External Movement
+
+        /// <summary>
+        /// Queues displacement supplied by an external moving platform.
+        /// The displacement is accumulated until the next FixedUpdate and
+        /// applied before the FSM performs the Avatar's normal state movement.
+        /// </summary>
+        public void QueueExternalMovement(Vector3 displacement)
+        {
+            if (!isActiveAndEnabled ||
+                !gameObject.activeInHierarchy ||
+                displacement.sqrMagnitude <= 0.0000001f)
+                return;
+
+            pendingExternalMovement += displacement;
+        }
+
+        /// <summary>
+        /// Runs before the FSM FixedUpdate (see DefaultExecutionOrder).
+        /// Applies queued platform displacement through the CharacterController
+        /// in the same physics tick as the normal Avatar state movement.
+        /// </summary>
+        private void FixedUpdate()
+        {
+            if (movementLocked || pendingExternalMovement.sqrMagnitude <= 0.0000001f)
+            {
+                pendingExternalMovement = Vector3.zero;
+                return;
+            }
+
+            Vector3 displacement = pendingExternalMovement;
+            pendingExternalMovement = Vector3.zero;
+
+            if (characterController == null)
+                characterController = GetComponent<CharacterController>();
+
+            if (characterController != null && characterController.enabled)
+                characterController.Move(displacement);
         }
 
         #endregion

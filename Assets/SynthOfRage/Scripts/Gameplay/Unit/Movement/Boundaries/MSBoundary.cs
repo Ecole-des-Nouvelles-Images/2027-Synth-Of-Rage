@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Boundaries
 {
@@ -23,23 +24,23 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Boundaries
             }
         }
 
-        [SerializeField] private BoundarySide leftSide;
-        [SerializeField] private BoundarySide rightSide;
-        [SerializeField] private BoundarySide frontSide;
-        [SerializeField] private BoundarySide backSide;
+        [FormerlySerializedAs("leftSide")] [SerializeField] private BoundarySide _leftSide;
+        [FormerlySerializedAs("rightSide")] [SerializeField] private BoundarySide _rightSide;
+        [FormerlySerializedAs("frontSide")] [SerializeField] private BoundarySide _frontSide;
+        [FormerlySerializedAs("backSide")] [SerializeField] private BoundarySide _backSide;
 
-        public BoundarySide LeftSide => leftSide;
-        public BoundarySide RightSide => rightSide;
-        public BoundarySide FrontSide => frontSide;
-        public BoundarySide BackSide => backSide;
+        public BoundarySide LeftSide => _leftSide;
+        public BoundarySide RightSide => _rightSide;
+        public BoundarySide FrontSide => _frontSide;
+        public BoundarySide BackSide => _backSide;
 
         public MSBoundary(Vector3 size)
         {
             Configure(size);
-            leftSide.IsLimit = true;
-            rightSide.IsLimit = true;
-            frontSide.IsLimit = true;
-            backSide.IsLimit = true;
+            _leftSide.IsLimit = true;
+            _rightSide.IsLimit = true;
+            _frontSide.IsLimit = true;
+            _backSide.IsLimit = true;
         }
 
         /// <summary>
@@ -50,10 +51,10 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Boundaries
         {
             Vector3 half = size * 0.5f;
 
-            leftSide.Position = new Vector3(-half.x, 0f, 0f);
-            rightSide.Position = new Vector3(half.x, 0f, 0f);
-            frontSide.Position = new Vector3(0f, 0f, -half.z);
-            backSide.Position = new Vector3(0f, 0f, half.z);
+            _leftSide.Position = new Vector3(-half.x, 0f, 0f);
+            _rightSide.Position = new Vector3(half.x, 0f, 0f);
+            _frontSide.Position = new Vector3(0f, 0f, -half.z);
+            _backSide.Position = new Vector3(0f, 0f, half.z);
         }
 
         /// <summary>
@@ -62,17 +63,17 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Boundaries
         /// </summary>
         public Vector3 BoundaryConstraintCalculation(Vector3 localPosition)
         {
-            if (leftSide.IsLimit)
-                localPosition.x = Mathf.Max(localPosition.x, leftSide.Position.x);
+            if (_leftSide.IsLimit)
+                localPosition.x = Mathf.Max(localPosition.x, _leftSide.Position.x);
 
-            if (rightSide.IsLimit)
-                localPosition.x = Mathf.Min(localPosition.x, rightSide.Position.x);
+            if (_rightSide.IsLimit)
+                localPosition.x = Mathf.Min(localPosition.x, _rightSide.Position.x);
 
-            if (frontSide.IsLimit)
-                localPosition.z = Mathf.Max(localPosition.z, frontSide.Position.z);
+            if (_frontSide.IsLimit)
+                localPosition.z = Mathf.Max(localPosition.z, _frontSide.Position.z);
 
-            if (backSide.IsLimit)
-                localPosition.z = Mathf.Min(localPosition.z, backSide.Position.z);
+            if (_backSide.IsLimit)
+                localPosition.z = Mathf.Min(localPosition.z, _backSide.Position.z);
 
             return localPosition;
         }
@@ -81,10 +82,10 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Boundaries
         {
             switch (boundary)
             {
-                case MovementSpace.Boundary.SideLeft: return leftSide;
-                case MovementSpace.Boundary.SideRight: return rightSide;
-                case MovementSpace.Boundary.DepthMin: return frontSide;
-                case MovementSpace.Boundary.DepthMax: return backSide;
+                case MovementSpace.Boundary.SideLeft: return _leftSide;
+                case MovementSpace.Boundary.SideRight: return _rightSide;
+                case MovementSpace.Boundary.DepthMin: return _frontSide;
+                case MovementSpace.Boundary.DepthMax: return _backSide;
                 default: return default;
             }
         }
@@ -93,10 +94,10 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Boundaries
         {
             switch (boundary)
             {
-                case MovementSpace.Boundary.SideLeft: leftSide = value; break;
-                case MovementSpace.Boundary.SideRight: rightSide = value; break;
-                case MovementSpace.Boundary.DepthMin: frontSide = value; break;
-                case MovementSpace.Boundary.DepthMax: backSide = value; break;
+                case MovementSpace.Boundary.SideLeft: _leftSide = value; break;
+                case MovementSpace.Boundary.SideRight: _rightSide = value; break;
+                case MovementSpace.Boundary.DepthMin: _frontSide = value; break;
+                case MovementSpace.Boundary.DepthMax: _backSide = value; break;
             }
         }
     }

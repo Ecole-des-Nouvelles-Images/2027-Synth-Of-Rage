@@ -33,7 +33,7 @@ namespace SynthOfRage.Scripts.SRP
 
         [FormerlySerializedAs("settings")] public Settings Parameters = new Settings();
 
-        private Sprite3DDepthPass pass;
+        private Sprite3DDepthPass _pass;
 
         // ================================================================
         // CREATE
@@ -41,7 +41,7 @@ namespace SynthOfRage.Scripts.SRP
 
         public override void Create()
         {
-            pass = new Sprite3DDepthPass(Parameters.LayerMask)
+            _pass = new Sprite3DDepthPass(Parameters.LayerMask)
             {
                 renderPassEvent = Parameters.InjectionPoint
             };
@@ -56,17 +56,17 @@ namespace SynthOfRage.Scripts.SRP
             ref RenderingData renderingData
         )
         {
-            if (pass == null)
+            if (_pass == null)
                 return;
 
-            pass.SetLayerMask(
+            _pass.SetLayerMask(
                 Parameters.LayerMask
             );
 
-            pass.renderPassEvent =
+            _pass.renderPassEvent =
                 Parameters.InjectionPoint;
 
-            renderer.EnqueuePass(pass);
+            renderer.EnqueuePass(_pass);
         }
 
         // ================================================================
@@ -127,7 +127,7 @@ namespace SynthOfRage.Scripts.SRP
             private static readonly int _surfaceWorldNormalTextureID =
                 Shader.PropertyToID("_OutlineSurfaceWorldNormalTexture");
 
-            private LayerMask layerMask;
+            private LayerMask _layerMask;
 
             // ============================================================
             // PASS DATA
@@ -153,7 +153,7 @@ namespace SynthOfRage.Scripts.SRP
                 LayerMask layerMask
             )
             {
-                this.layerMask = layerMask;
+                this._layerMask = layerMask;
             }
 
             // ============================================================
@@ -164,7 +164,7 @@ namespace SynthOfRage.Scripts.SRP
                 LayerMask newLayerMask
             )
             {
-                layerMask = newLayerMask;
+                _layerMask = newLayerMask;
             }
 
             // ============================================================
@@ -445,7 +445,7 @@ namespace SynthOfRage.Scripts.SRP
                 FilteringSettings filteringSettings =
                     new FilteringSettings(
                         RenderQueueRange.all,
-                        layerMask
+                        _layerMask
                     );
 
                 RendererListParams rendererListParams =
@@ -518,7 +518,7 @@ namespace SynthOfRage.Scripts.SRP
                 FilteringSettings filteringSettings =
                     new FilteringSettings(
                         RenderQueueRange.transparent,
-                        layerMask
+                        _layerMask
                     );
 
                 RendererListParams rendererListParams =
@@ -617,7 +617,7 @@ namespace SynthOfRage.Scripts.SRP
                 FilteringSettings filteringSettings =
                     new FilteringSettings(
                         RenderQueueRange.transparent,
-                        layerMask
+                        _layerMask
                     );
 
                 // ========================================================

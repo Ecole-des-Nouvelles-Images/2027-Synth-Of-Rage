@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Transitions
 {
@@ -10,28 +11,30 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Transitions
     [Serializable]
     public sealed class MovementSpaceConnection
     {
-        [SerializeField] private MovementSpace target;
+        [FormerlySerializedAs("target")] [SerializeField] private MovementSpace _target;
 
+        [FormerlySerializedAs("blendEnabled")]
         [Header("Blend")]
-        [SerializeField] private bool blendEnabled = true;
-        [SerializeField, Range(-1f, 0f)] private float blendNormalizedFromSource = -0.25f;
-        [SerializeField, Range(0f, 1f)] private float blendNormalizedIntoTarget = 0.25f;
-        [SerializeField] private AnimationCurve blendCurve =
+        [SerializeField] private bool _blendEnabled = true;
+        [FormerlySerializedAs("blendNormalizedFromSource")] [SerializeField, Range(-1f, 0f)] private float _blendNormalizedFromSource = -0.25f;
+        [FormerlySerializedAs("blendNormalizedIntoTarget")] [SerializeField, Range(0f, 1f)] private float _blendNormalizedIntoTarget = 0.25f;
+        [FormerlySerializedAs("blendCurve")] [SerializeField] private AnimationCurve _blendCurve =
             AnimationCurve.Linear(0f, 0f, 1f, 1f);
 
+        [FormerlySerializedAs("targetEntryBoundary")]
         [Header("Target Entry")]
-        [SerializeField] private MovementSpace.Boundary targetEntryBoundary =
+        [SerializeField] private MovementSpace.Boundary _targetEntryBoundary =
             MovementSpace.Boundary.DepthMin;
 
         // When both offsets are zero, retain a small automatic blend zone on each side.
         public const float ZeroOffsetFallbackNormalized = 0.05f;
 
-        public MovementSpace Target => target;
-        public bool BlendEnabled => blendEnabled;
-        public float BlendNormalizedFromSource => blendNormalizedFromSource;
-        public float BlendNormalizedIntoTarget => blendNormalizedIntoTarget;
-        public AnimationCurve BlendCurve => blendCurve;
-        public MovementSpace.Boundary TargetEntryBoundary => targetEntryBoundary;
+        public MovementSpace Target => _target;
+        public bool BlendEnabled => _blendEnabled;
+        public float BlendNormalizedFromSource => _blendNormalizedFromSource;
+        public float BlendNormalizedIntoTarget => _blendNormalizedIntoTarget;
+        public AnimationCurve BlendCurve => _blendCurve;
+        public MovementSpace.Boundary TargetEntryBoundary => _targetEntryBoundary;
 
         public void GetEffectiveBlendDistances(
             float sourceMovementLength,
@@ -39,8 +42,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Transitions
             out float sourceDistance,
             out float targetDistance)
         {
-            sourceDistance = sourceMovementLength * Mathf.Abs(blendNormalizedFromSource);
-            targetDistance = targetMovementLength * blendNormalizedIntoTarget;
+            sourceDistance = sourceMovementLength * Mathf.Abs(_blendNormalizedFromSource);
+            targetDistance = targetMovementLength * _blendNormalizedIntoTarget;
 
             if (sourceDistance + targetDistance <= Mathf.Epsilon)
             {
@@ -51,10 +54,10 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement.Transitions
 
         public void Validate()
         {
-            blendNormalizedFromSource = Mathf.Clamp(blendNormalizedFromSource, -1f, 0f);
-            blendNormalizedIntoTarget = Mathf.Clamp01(blendNormalizedIntoTarget);
-            if (blendCurve == null)
-                blendCurve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
+            _blendNormalizedFromSource = Mathf.Clamp(_blendNormalizedFromSource, -1f, 0f);
+            _blendNormalizedIntoTarget = Mathf.Clamp01(_blendNormalizedIntoTarget);
+            if (_blendCurve == null)
+                _blendCurve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
         }
     }
 }

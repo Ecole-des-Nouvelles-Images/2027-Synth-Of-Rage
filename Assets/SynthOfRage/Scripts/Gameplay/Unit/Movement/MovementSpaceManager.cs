@@ -1,6 +1,7 @@
 using SynthOfRage.Scripts.Gameplay.Unit.Movement.Transitions;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
 {
@@ -11,14 +12,15 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
     [DisallowMultipleComponent]
     public sealed class MovementSpaceManager : MonoBehaviour
     {
+        [FormerlySerializedAs("drawConnections")]
         [Header("Scene Debug")]
-        [SerializeField] private bool drawConnections = true;
-        [SerializeField] private bool drawPlayerProgress = true;
+        [SerializeField] private bool _drawConnections = true;
+        [FormerlySerializedAs("drawPlayerProgress")] [SerializeField] private bool _drawPlayerProgress = true;
 
 #if UNITY_EDITOR
         private void OnDrawGizmos()
         {
-            MovementSpaceManagerCore.DrawDebugAll(drawConnections, drawPlayerProgress);
+            MovementSpaceManagerCore.DrawDebugAll(_drawConnections, _drawPlayerProgress);
         }
 #endif
     }

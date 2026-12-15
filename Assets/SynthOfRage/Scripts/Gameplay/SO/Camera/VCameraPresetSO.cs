@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace SynthOfRage.Scripts.Gameplay.SO.Camera
 {
@@ -8,37 +9,41 @@ namespace SynthOfRage.Scripts.Gameplay.SO.Camera
     )]
     public class VCameraPresetSO : ScriptableObject
     {
+        [FormerlySerializedAs("cameraOffset")]
         [Header("Camera Position")]
         [Tooltip(
             "Position locale de la caméra par rapport au Combat Center."
         )]
-        [SerializeField] private Vector3 cameraOffset;
+        [SerializeField] private Vector3 _cameraOffset;
 
+        [FormerlySerializedAs("cameraRotation")]
         [Header("Camera Rotation")]
         [Tooltip(
             "Rotation locale de la caméra par rapport au Combat Center."
         )]
-        [SerializeField] private Vector3 cameraRotation;
+        [SerializeField] private Vector3 _cameraRotation;
 
+        [FormerlySerializedAs("movementSpaceRotation")]
         [Header("Movement Space")]
         [Tooltip(
             "Rotation appliquée au Movement Space pendant ce preset."
         )]
-        [SerializeField] private Vector3 movementSpaceRotation;
+        [SerializeField] private Vector3 _movementSpaceRotation;
 
+        [FormerlySerializedAs("fieldOfView")]
         [Header("Lens")]
         [Tooltip(
             "Vertical Field Of View de la caméra."
         )]
-        [SerializeField] private float fieldOfView = 60f;
+        [SerializeField] private float _fieldOfView = 60f;
 
-        public Vector3 CameraOffset => cameraOffset;
+        public Vector3 CameraOffset => _cameraOffset;
 
-        public Vector3 CameraRotation => cameraRotation;
+        public Vector3 CameraRotation => _cameraRotation;
 
         public Vector3 MovementSpaceRotation =>
-            movementSpaceRotation;
+            _movementSpaceRotation;
 
-        public float FieldOfView => fieldOfView;
+        public float FieldOfView => _fieldOfView;
     }
 }

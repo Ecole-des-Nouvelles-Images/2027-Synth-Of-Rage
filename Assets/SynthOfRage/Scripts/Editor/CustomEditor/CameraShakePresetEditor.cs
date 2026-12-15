@@ -10,19 +10,19 @@ namespace SynthOfRage.Scripts.Editor.CustomEditor
     [UnityEditor.CustomEditor(typeof(VCameraShakePresetSO))]
     public class CameraShakePresetEditor : UnityEditor.Editor
     {
-        private SerializedProperty shape;
-        private SerializedProperty duration;
-        private SerializedProperty direction;
-        private SerializedProperty power;
+        private SerializedProperty _shape;
+        private SerializedProperty _duration;
+        private SerializedProperty _direction;
+        private SerializedProperty _power;
 
         private const float PadSize = 150f;
 
         private void OnEnable()
         {
-            shape = serializedObject.FindProperty("shape");
-            duration = serializedObject.FindProperty("duration");
-            direction = serializedObject.FindProperty("direction");
-            power = serializedObject.FindProperty("power");
+            _shape = serializedObject.FindProperty("shape");
+            _duration = serializedObject.FindProperty("duration");
+            _direction = serializedObject.FindProperty("direction");
+            _power = serializedObject.FindProperty("power");
         }
 
         public override void OnInspectorGUI()
@@ -32,9 +32,9 @@ namespace SynthOfRage.Scripts.Editor.CustomEditor
             EditorGUILayout.Space(5f);
             EditorGUILayout.LabelField("Shake", EditorStyles.boldLabel);
 
-            EditorGUILayout.PropertyField(shape);
-            EditorGUILayout.PropertyField(duration);
-            EditorGUILayout.PropertyField(power);
+            EditorGUILayout.PropertyField(_shape);
+            EditorGUILayout.PropertyField(_duration);
+            EditorGUILayout.PropertyField(_power);
 
             EditorGUILayout.Space(10f);
             EditorGUILayout.LabelField("Direction", EditorStyles.boldLabel);
@@ -42,7 +42,7 @@ namespace SynthOfRage.Scripts.Editor.CustomEditor
             DrawDirectionPad();
 
             EditorGUILayout.Space(4f);
-            EditorGUILayout.PropertyField(direction);
+            EditorGUILayout.PropertyField(_direction);
 
             serializedObject.ApplyModifiedProperties();
 
@@ -69,7 +69,7 @@ namespace SynthOfRage.Scripts.Editor.CustomEditor
             Handles.DrawLine(new Vector3(center.x - radius, center.y), new Vector3(center.x + radius, center.y));
             Handles.DrawLine(new Vector3(center.x, center.y - radius), new Vector3(center.x, center.y + radius));
 
-            Vector2 value = direction.vector2Value;
+            Vector2 value = _direction.vector2Value;
 
             if (value.sqrMagnitude > 0.0001f)
                 value.Normalize();
@@ -104,7 +104,7 @@ namespace SynthOfRage.Scripts.Editor.CustomEditor
             if (mouseDirection.sqrMagnitude > 1f)
                 mouseDirection.Normalize();
 
-            direction.vector2Value = mouseDirection;
+            _direction.vector2Value = mouseDirection;
 
             serializedObject.ApplyModifiedProperties();
 

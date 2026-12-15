@@ -16,22 +16,22 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
     {
         private static readonly int _animatorActiveState = Animator.StringToHash("Idle");
         
-        private readonly Avatar avatar;
-        private readonly CharacterController controller;
+        private readonly Avatar _avatar;
+        private readonly CharacterController _controller;
 
         public AvatarStateIdle(
             FSM context,
             Avatar avatar,
             CharacterController controller) : base(context)
         {
-            this.avatar = avatar;
-            this.controller = controller;
+            this._avatar = avatar;
+            this._controller = controller;
         }
 
         public override void EnterState()
         {
             // Idle is stationary: do not let an old Move/Dash velocity leak into a later jump.
-            avatar.HorizontalVelocity = Vector3.zero;
+            _avatar.HorizontalVelocity = Vector3.zero;
             FSM.Context.Animator.Play(_animatorActiveState);
         }
 
@@ -39,43 +39,43 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
         {
             base.UpdateState(); // increments ExecDuration — required for FSM.IsOver/auto-end and chain windows
 
-            if (avatar == null || controller == null || !controller.enabled)
+            if (_avatar == null || _controller == null || !_controller.enabled)
                 return;
 
             float deltaTime = Time.fixedDeltaTime;
             if (deltaTime <= 0f)
                 return;
 
-            avatar.VerticalVelocity = SimPhysics.ApplyGravity(
-                avatar.VerticalVelocity,
-                controller.isGrounded,
+            _avatar.VerticalVelocity = SimPhysics.ApplyGravity(
+                _avatar.VerticalVelocity,
+                _controller.isGrounded,
                 deltaTime);
 
             // Idle applies gravity only; it never carries horizontal input into movement.
-            controller.Move(Vector3.up * (avatar.VerticalVelocity * deltaTime));
+            _controller.Move(Vector3.up * (_avatar.VerticalVelocity * deltaTime));
 
             ProcessMovementSpace();
         }
 
         private void ProcessMovementSpace()
         {
-            MovementSpace movementSpace = avatar.CurrentMovementSpace;
+            MovementSpace movementSpace = _avatar.CurrentMovementSpace;
             if (movementSpace == null)
                 return;
 
-            movementSpace.ProcessPlayer(avatar.gameObject);
+            movementSpace.ProcessPlayer(_avatar.gameObject);
 
             // ProcessPlayer can transfer ownership to the target MovementSpace.
-            movementSpace = avatar.CurrentMovementSpace;
+            movementSpace = _avatar.CurrentMovementSpace;
             if (movementSpace == null)
                 return;
 
             Vector3 constrainedPosition =
-                movementSpace.BoundaryConstraintCalculation(avatar.transform.position);
-            Vector3 correction = constrainedPosition - avatar.transform.position;
+                movementSpace.BoundaryConstraintCalculation(_avatar.transform.position);
+            Vector3 correction = constrainedPosition - _avatar.transform.position;
 
-            if (correction.sqrMagnitude > 0.000001f && controller.enabled)
-                controller.Move(correction);
+            if (correction.sqrMagnitude > 0.000001f && _controller.enabled)
+                _controller.Move(correction);
         }
 
         public override void ExitState()

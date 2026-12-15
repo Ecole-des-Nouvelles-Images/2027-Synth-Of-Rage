@@ -880,7 +880,7 @@ PlayerSettings:
     Android: 1
     Standalone: 1
   il2cppCompilerConfiguration:
-    Standalone: 0
+    Standalone: 1
   il2cppCodeGeneration:
     Standalone: 1
   il2cppLTOMode: {}

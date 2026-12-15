@@ -80,9 +80,9 @@ namespace SynthOfRage.Scripts.Utilities
         }
     }
 
-#if UNITY_EDITOR
+
     /// <summary>
-    /// Editor-only settings shared globally by every closed <see cref="SingletonMonoBehaviour{T}"/> type.
+    /// Settings shared globally by every closed <see cref="SingletonMonoBehaviour{T}"/> type.
     /// Kept in a non-generic class because Unity menu commands cannot target open generic types.
     /// </summary>
     public static class SingletonMonoBehaviourSettings
@@ -92,6 +92,7 @@ namespace SynthOfRage.Scripts.Utilities
 
         public static bool ThrowOnMissingInstance => _throwOnMissingInstance;
 
+        #if UNITY_EDITOR
         [MenuItem("Custom/Singletons/ThrowOnMissingInstance")]
         public static void ToggleThrowOnMissingInstance()
         {
@@ -104,7 +105,6 @@ namespace SynthOfRage.Scripts.Utilities
             Menu.SetChecked("Custom/Singletons/ThrowOnMissingInstance", _throwOnMissingInstance);
             return true;
         }
+        #endif
     }
-#endif
-
 }

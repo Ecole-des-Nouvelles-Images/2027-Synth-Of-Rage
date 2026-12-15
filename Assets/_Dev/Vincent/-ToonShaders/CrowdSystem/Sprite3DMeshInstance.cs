@@ -1,6 +1,7 @@
 using SynthOfRage.Scripts.Utilities.Render;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Serialization;
 
 namespace _Dev.Vincent._ToonShaders.CrowdSystem
 {
@@ -35,111 +36,123 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
         // Sprite
         // ---------------------------------------------------------
 
+        [FormerlySerializedAs("sourceSprite")]
         [Header("Sprite")]
 
         [SerializeField]
-        private Sprite sourceSprite;
+        private Sprite _sourceSprite;
 
+        [FormerlySerializedAs("materialOverride")]
         [Tooltip("Optional material override. If empty, the existing MeshRenderer material is preserved.")]
         [SerializeField]
-        private Material materialOverride;
+        private Material _materialOverride;
 
-        [SerializeField]
-        private Color spriteColor = Color.white;
+        [FormerlySerializedAs("spriteColor")] [SerializeField]
+        private Color _spriteColor = Color.white;
 
+        [FormerlySerializedAs("spriteScale")]
         [Tooltip("Multiplier applied to the Sprite dimensions.")]
         [SerializeField, Min(0.001f)]
-        private float spriteScale = 1f;
+        private float _spriteScale = 1f;
 
         // ---------------------------------------------------------
         // Billboard
         // ---------------------------------------------------------
 
+        [FormerlySerializedAs("billboardEnabled")]
         [Header("Billboard")]
 
         [SerializeField]
-        private bool billboardEnabled = true;
+        private bool _billboardEnabled = true;
 
-        [SerializeField]
-        private Camera targetCamera;
+        [FormerlySerializedAs("targetCamera")] [SerializeField]
+        private Camera _targetCamera;
 
+        [FormerlySerializedAs("useCameraRoll")]
         [Tooltip("Uses the complete camera orientation, including roll.")]
         [SerializeField]
-        private bool useCameraRoll = true;
+        private bool _useCameraRoll = true;
 
+        [FormerlySerializedAs("useWorldUpWhenNoCameraRoll")]
         [Tooltip("Uses world up when camera roll is disabled.")]
         [SerializeField]
-        private bool useWorldUpWhenNoCameraRoll = true;
+        private bool _useWorldUpWhenNoCameraRoll = true;
 
         // ---------------------------------------------------------
         // Breathing
         // ---------------------------------------------------------
 
+        [FormerlySerializedAs("breathingEnabled")]
         [Header("Breathing")]
 
         [SerializeField]
-        private bool breathingEnabled = true;
+        private bool _breathingEnabled = true;
 
-        [SerializeField, Range(0f, 0.2f)]
-        private float breathingIntensity = 0.035f;
+        [FormerlySerializedAs("breathingIntensity")] [SerializeField, Range(0f, 0.2f)]
+        private float _breathingIntensity = 0.035f;
 
-        [SerializeField, Range(0f, 10f)]
-        private float breathingSpeed = 1.8f;
+        [FormerlySerializedAs("breathingSpeed")] [SerializeField, Range(0f, 10f)]
+        private float _breathingSpeed = 1.8f;
 
+        [FormerlySerializedAs("breathingDirection")]
         [Tooltip("X = horizontal breathing, Y = vertical breathing.")]
         [SerializeField]
-        private Vector2 breathingDirection = new Vector2(0.15f, 1f);
+        private Vector2 _breathingDirection = new Vector2(0.15f, 1f);
 
+        [FormerlySerializedAs("breathingPhase")]
         [Tooltip("Phase offset in radians.")]
         [SerializeField]
-        private float breathingPhase;
+        private float _breathingPhase;
 
         // ---------------------------------------------------------
         // Rendering
         // ---------------------------------------------------------
 
+        [FormerlySerializedAs("castShadows")]
         [Header("Rendering")]
 
         [SerializeField]
-        private bool castShadows;
+        private bool _castShadows;
 
-        [SerializeField]
-        private bool receiveShadows;
+        [FormerlySerializedAs("receiveShadows")] [SerializeField]
+        private bool _receiveShadows;
 
+        [FormerlySerializedAs("boundsPadding")]
         [Tooltip("Additional local-space padding around the generated mesh bounds.")]
         [SerializeField, Min(0f)]
-        private float boundsPadding = 0.05f;
+        private float _boundsPadding = 0.05f;
 
         // ---------------------------------------------------------
         // Outline
         // ---------------------------------------------------------
 
+        [FormerlySerializedAs("outlineEnabled")]
         [Header("Sprite3D Outline")]
 
         [SerializeField]
-        private bool outlineEnabled = true;
+        private bool _outlineEnabled = true;
 
-        [SerializeField]
-        private bool affectOtherOutlines = true;
+        [FormerlySerializedAs("affectOtherOutlines")] [SerializeField]
+        private bool _affectOtherOutlines = true;
 
         // ---------------------------------------------------------
         // Internal
         // ---------------------------------------------------------
 
-        private MeshFilter meshFilter;
-        private MeshRenderer meshRenderer;
+        private MeshFilter _meshFilter;
+        private MeshRenderer _meshRenderer;
 
-        private Mesh generatedMesh;
+        private Mesh _generatedMesh;
 
-        private Vector3[] vertices;
-        private Vector2[] uvs;
+        private Vector3[] _vertices;
+        private Vector2[] _uvs;
 
-        private MaterialPropertyBlock propertyBlock;
+        private MaterialPropertyBlock _propertyBlock;
 
-        private Sprite3DOutlineToggle outlineToggle;
+        private Sprite3DOutlineToggle _outlineToggle;
 
-        private bool isInitialized;
-        private bool isUpdating;
+        private bool _isInitialized;
+        private bool _isUpdating;
 
         private const int VertexCount = 4;
 
@@ -165,8 +178,8 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
         private void OnValidate()
         {
-            spriteScale = Mathf.Max(0.001f, spriteScale);
-            boundsPadding = Mathf.Max(0f, boundsPadding);
+            _spriteScale = Mathf.Max(0.001f, _spriteScale);
+            _boundsPadding = Mathf.Max(0f, _boundsPadding);
 
             if (!isActiveAndEnabled)
                 return;
@@ -177,11 +190,11 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
         private void LateUpdate()
         {
-            if (!isInitialized || generatedMesh == null || isUpdating)
+            if (!_isInitialized || _generatedMesh == null || _isUpdating)
                 return;
 
-            Camera cam = targetCamera != null
-                ? targetCamera
+            Camera cam = _targetCamera != null
+                ? _targetCamera
                 : Camera.main;
 
             Vector3 rightWorld;
@@ -214,22 +227,22 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
         private void InitializeComponents()
         {
-            if (meshFilter == null)
-                meshFilter = GetComponent<MeshFilter>();
+            if (_meshFilter == null)
+                _meshFilter = GetComponent<MeshFilter>();
 
-            if (meshRenderer == null)
-                meshRenderer = GetComponent<MeshRenderer>();
+            if (_meshRenderer == null)
+                _meshRenderer = GetComponent<MeshRenderer>();
 
-            if (propertyBlock == null)
-                propertyBlock = new MaterialPropertyBlock();
+            if (_propertyBlock == null)
+                _propertyBlock = new MaterialPropertyBlock();
 
-            if (outlineToggle == null)
-                outlineToggle = GetComponent<Sprite3DOutlineToggle>();
+            if (_outlineToggle == null)
+                _outlineToggle = GetComponent<Sprite3DOutlineToggle>();
 
-            if (outlineToggle == null)
-                outlineToggle = gameObject.AddComponent<Sprite3DOutlineToggle>();
+            if (_outlineToggle == null)
+                _outlineToggle = gameObject.AddComponent<Sprite3DOutlineToggle>();
 
-            isInitialized = true;
+            _isInitialized = true;
         }
 
         // ---------------------------------------------------------
@@ -239,18 +252,18 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
         [ContextMenu("Rebuild Sprite Mesh")]
         public void RebuildMesh()
         {
-            if (isUpdating)
+            if (_isUpdating)
                 return;
 
             InitializeComponents();
 
-            isUpdating = true;
+            _isUpdating = true;
 
             try
             {
                 ClearGeneratedMesh();
 
-                if (sourceSprite == null)
+                if (_sourceSprite == null)
                 {
                     Debug.LogWarning(
                         "[Sprite3DMeshInstance] No source Sprite assigned.",
@@ -260,7 +273,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                     return;
                 }
 
-                Texture spriteTexture = sourceSprite.texture;
+                Texture spriteTexture = _sourceSprite.texture;
 
                 if (spriteTexture == null)
                 {
@@ -274,16 +287,16 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
                 float pixelsPerUnit = Mathf.Max(
                     0.0001f,
-                    sourceSprite.pixelsPerUnit
+                    _sourceSprite.pixelsPerUnit
                 );
 
-                Rect spriteRect = sourceSprite.rect;
+                Rect spriteRect = _sourceSprite.rect;
 
                 float width =
-                    spriteRect.width / pixelsPerUnit * spriteScale;
+                    spriteRect.width / pixelsPerUnit * _spriteScale;
 
                 float height =
-                    spriteRect.height / pixelsPerUnit * spriteScale;
+                    spriteRect.height / pixelsPerUnit * _spriteScale;
 
                 float halfWidth = width * 0.5f;
 
@@ -295,7 +308,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
                 try
                 {
-                    textureRect = sourceSprite.textureRect;
+                    textureRect = _sourceSprite.textureRect;
                 }
                 catch (System.Exception exception)
                 {
@@ -319,20 +332,20 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                 // Vertex Generation
                 // -------------------------------------------------
 
-                vertices = new Vector3[VertexCount];
-                uvs = new Vector2[VertexCount];
+                _vertices = new Vector3[VertexCount];
+                _uvs = new Vector2[VertexCount];
 
                 // Bottom-center pivot.
 
-                vertices[0] = new Vector3(-halfWidth, 0f, 0f);
-                vertices[1] = new Vector3(-halfWidth, height, 0f);
-                vertices[2] = new Vector3(halfWidth, height, 0f);
-                vertices[3] = new Vector3(halfWidth, 0f, 0f);
+                _vertices[0] = new Vector3(-halfWidth, 0f, 0f);
+                _vertices[1] = new Vector3(-halfWidth, height, 0f);
+                _vertices[2] = new Vector3(halfWidth, height, 0f);
+                _vertices[3] = new Vector3(halfWidth, 0f, 0f);
 
-                uvs[0] = new Vector2(u0, v0);
-                uvs[1] = new Vector2(u0, v1);
-                uvs[2] = new Vector2(u1, v1);
-                uvs[3] = new Vector2(u1, v0);
+                _uvs[0] = new Vector2(u0, v0);
+                _uvs[1] = new Vector2(u0, v1);
+                _uvs[2] = new Vector2(u1, v1);
+                _uvs[3] = new Vector2(u1, v0);
 
                 // -------------------------------------------------
                 // Triangle Generation
@@ -344,19 +357,19 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                     0, 2, 3
                 };
 
-                generatedMesh = new Mesh
+                _generatedMesh = new Mesh
                 {
-                    name = sourceSprite.name + "_Sprite3DMesh",
+                    name = _sourceSprite.name + "_Sprite3DMesh",
                     hideFlags = HideFlags.DontSave
                 };
 
-                generatedMesh.MarkDynamic();
+                _generatedMesh.MarkDynamic();
 
-                generatedMesh.vertices = vertices;
-                generatedMesh.uv = uvs;
-                generatedMesh.triangles = triangles;
+                _generatedMesh.vertices = _vertices;
+                _generatedMesh.uv = _uvs;
+                _generatedMesh.triangles = triangles;
 
-                generatedMesh.colors = new[]
+                _generatedMesh.colors = new[]
                 {
                     Color.white,
                     Color.white,
@@ -364,20 +377,20 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                     Color.white
                 };
 
-                meshFilter.sharedMesh = generatedMesh;
+                _meshFilter.sharedMesh = _generatedMesh;
 
                 // -------------------------------------------------
                 // Material
                 // -------------------------------------------------
 
-                if (materialOverride != null)
-                    meshRenderer.sharedMaterial = materialOverride;
+                if (_materialOverride != null)
+                    _meshRenderer.sharedMaterial = _materialOverride;
 
-                meshRenderer.shadowCastingMode = castShadows
+                _meshRenderer.shadowCastingMode = _castShadows
                     ? ShadowCastingMode.On
                     : ShadowCastingMode.Off;
 
-                meshRenderer.receiveShadows = receiveShadows;
+                _meshRenderer.receiveShadows = _receiveShadows;
 
                 UpdateMaterialProperties(spriteTexture);
 
@@ -391,7 +404,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             }
             finally
             {
-                isUpdating = false;
+                _isUpdating = false;
             }
         }
 
@@ -404,7 +417,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             out Vector3 right,
             out Vector3 up)
         {
-            if (!billboardEnabled || cam == null)
+            if (!_billboardEnabled || cam == null)
             {
                 right = transform.right;
                 up = transform.up;
@@ -413,7 +426,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
             Transform cameraTransform = cam.transform;
 
-            if (useCameraRoll)
+            if (_useCameraRoll)
             {
                 right = cameraTransform.right;
                 up = cameraTransform.up;
@@ -422,7 +435,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
             Vector3 forward = cameraTransform.forward;
 
-            Vector3 referenceUp = useWorldUpWhenNoCameraRoll
+            Vector3 referenceUp = _useWorldUpWhenNoCameraRoll
                 ? Vector3.up
                 : transform.up;
 
@@ -445,40 +458,40 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             Vector3 up,
             float time)
         {
-            if (generatedMesh == null || vertices == null)
+            if (_generatedMesh == null || _vertices == null)
                 return;
 
-            float pulse = breathingEnabled
+            float pulse = _breathingEnabled
                 ? Mathf.Sin(
-                    time * breathingSpeed + breathingPhase
-                  ) * breathingIntensity
+                    time * _breathingSpeed + _breathingPhase
+                  ) * _breathingIntensity
                 : 0f;
 
             float widthScale = Mathf.Max(
                 0.01f,
-                1f + pulse * breathingDirection.x
+                1f + pulse * _breathingDirection.x
             );
 
             float heightScale = Mathf.Max(
                 0.01f,
-                1f + pulse * breathingDirection.y
+                1f + pulse * _breathingDirection.y
             );
 
             float pixelsPerUnit = Mathf.Max(
                 0.0001f,
-                sourceSprite.pixelsPerUnit
+                _sourceSprite.pixelsPerUnit
             );
 
             float halfWidth =
-                sourceSprite.rect.width /
+                _sourceSprite.rect.width /
                 pixelsPerUnit *
-                spriteScale *
+                _spriteScale *
                 0.5f;
 
             float height =
-                sourceSprite.rect.height /
+                _sourceSprite.rect.height /
                 pixelsPerUnit *
-                spriteScale;
+                _spriteScale;
 
             halfWidth *= widthScale;
             height *= heightScale;
@@ -488,12 +501,12 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             Vector3 left = -right * halfWidth;
             Vector3 rightBase = right * halfWidth;
 
-            vertices[0] = left;
-            vertices[1] = left + up * height;
-            vertices[2] = rightBase + up * height;
-            vertices[3] = rightBase;
+            _vertices[0] = left;
+            _vertices[1] = left + up * height;
+            _vertices[2] = rightBase + up * height;
+            _vertices[3] = rightBase;
 
-            generatedMesh.SetVertices(vertices);
+            _generatedMesh.SetVertices(_vertices);
 
             UpdateMeshBounds();
         }
@@ -504,23 +517,23 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
         private void UpdateMeshBounds()
         {
-            if (generatedMesh == null || vertices == null)
+            if (_generatedMesh == null || _vertices == null)
                 return;
 
             Bounds bounds = new Bounds(
-                vertices[0],
+                _vertices[0],
                 Vector3.zero
             );
 
-            for (int i = 1; i < vertices.Length; i++)
-                bounds.Encapsulate(vertices[i]);
+            for (int i = 1; i < _vertices.Length; i++)
+                bounds.Encapsulate(_vertices[i]);
 
-            bounds.Expand(boundsPadding * 2f);
+            bounds.Expand(_boundsPadding * 2f);
 
-            generatedMesh.bounds = bounds;
+            _generatedMesh.bounds = bounds;
 
-            if (meshRenderer != null)
-                meshRenderer.localBounds = bounds;
+            if (_meshRenderer != null)
+                _meshRenderer.localBounds = bounds;
         }
 
         // ---------------------------------------------------------
@@ -529,28 +542,28 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
         private void UpdateMaterialProperties(Texture spriteTexture)
         {
-            if (meshRenderer == null)
+            if (_meshRenderer == null)
                 return;
 
-            meshRenderer.GetPropertyBlock(propertyBlock);
+            _meshRenderer.GetPropertyBlock(_propertyBlock);
 
-            propertyBlock.SetTexture(
+            _propertyBlock.SetTexture(
                 _mainTexId,
                 spriteTexture
             );
 
-            propertyBlock.SetColor(
+            _propertyBlock.SetColor(
                 _colorId,
-                spriteColor
+                _spriteColor
             );
 
             // Breathing is handled by CPU mesh deformation.
-            propertyBlock.SetFloat(
+            _propertyBlock.SetFloat(
                 _breathingEnabledId,
                 0f
             );
 
-            meshRenderer.SetPropertyBlock(propertyBlock);
+            _meshRenderer.SetPropertyBlock(_propertyBlock);
         }
 
         // ---------------------------------------------------------
@@ -559,10 +572,10 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
         private void UpdateOutlineSettings()
         {
-            if (outlineToggle == null)
-                outlineToggle = GetComponent<Sprite3DOutlineToggle>();
+            if (_outlineToggle == null)
+                _outlineToggle = GetComponent<Sprite3DOutlineToggle>();
 
-            if (outlineToggle == null)
+            if (_outlineToggle == null)
             {
                 Debug.LogError(
                     "[Sprite3DMeshInstance] Sprite3DOutlineToggle is missing.",
@@ -572,24 +585,24 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                 return;
             }
 
-            outlineToggle.SetAffectOtherOutlines(
-                affectOtherOutlines
+            _outlineToggle.SetAffectOtherOutlines(
+                _affectOtherOutlines
             );
 
-            outlineToggle.SetOutlineEnabled(
-                outlineEnabled
+            _outlineToggle.SetOutlineEnabled(
+                _outlineEnabled
             );
         }
 
         public void SetOutlineEnabled(bool on)
         {
-            outlineEnabled = on;
+            _outlineEnabled = on;
 
-            if (outlineToggle == null)
-                outlineToggle = GetComponent<Sprite3DOutlineToggle>();
+            if (_outlineToggle == null)
+                _outlineToggle = GetComponent<Sprite3DOutlineToggle>();
 
-            if (outlineToggle != null)
-                outlineToggle.SetOutlineEnabled(on);
+            if (_outlineToggle != null)
+                _outlineToggle.SetOutlineEnabled(on);
         }
 
         public void EnableOutline()
@@ -604,13 +617,13 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
         public void SetAffectOtherOutlines(bool on)
         {
-            affectOtherOutlines = on;
+            _affectOtherOutlines = on;
 
-            if (outlineToggle == null)
-                outlineToggle = GetComponent<Sprite3DOutlineToggle>();
+            if (_outlineToggle == null)
+                _outlineToggle = GetComponent<Sprite3DOutlineToggle>();
 
-            if (outlineToggle != null)
-                outlineToggle.SetAffectOtherOutlines(on);
+            if (_outlineToggle != null)
+                _outlineToggle.SetAffectOtherOutlines(on);
         }
 
         // ---------------------------------------------------------
@@ -619,36 +632,36 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
         public void SetSprite(Sprite sprite)
         {
-            sourceSprite = sprite;
+            _sourceSprite = sprite;
             RebuildMesh();
         }
 
         public void SetSpriteColor(Color color)
         {
-            spriteColor = color;
+            _spriteColor = color;
 
-            if (sourceSprite != null)
-                UpdateMaterialProperties(sourceSprite.texture);
+            if (_sourceSprite != null)
+                UpdateMaterialProperties(_sourceSprite.texture);
         }
 
         public void SetBreathingEnabled(bool on)
         {
-            breathingEnabled = on;
+            _breathingEnabled = on;
         }
 
         public void SetBillboardEnabled(bool on)
         {
-            billboardEnabled = on;
+            _billboardEnabled = on;
         }
 
         public void SetTargetCamera(Camera camera)
         {
-            targetCamera = camera;
+            _targetCamera = camera;
         }
 
         public void SetBreathingPhase(float phase)
         {
-            breathingPhase = phase;
+            _breathingPhase = phase;
         }
 
         // ---------------------------------------------------------
@@ -658,26 +671,26 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
         [ContextMenu("Clear Generated Mesh")]
         public void ClearGeneratedMesh()
         {
-            if (meshFilter == null)
-                meshFilter = GetComponent<MeshFilter>();
+            if (_meshFilter == null)
+                _meshFilter = GetComponent<MeshFilter>();
 
-            if (generatedMesh != null)
+            if (_generatedMesh != null)
             {
-                if (meshFilter != null &&
-                    meshFilter.sharedMesh == generatedMesh)
+                if (_meshFilter != null &&
+                    _meshFilter.sharedMesh == _generatedMesh)
                 {
-                    meshFilter.sharedMesh = null;
+                    _meshFilter.sharedMesh = null;
                 }
 
                 if (Application.isPlaying)
-                    Destroy(generatedMesh);
+                    Destroy(_generatedMesh);
                 else
-                    DestroyImmediate(generatedMesh);
+                    DestroyImmediate(_generatedMesh);
             }
 
-            generatedMesh = null;
-            vertices = null;
-            uvs = null;
+            _generatedMesh = null;
+            _vertices = null;
+            _uvs = null;
         }
     }
 }

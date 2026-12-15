@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace SynthOfRage.Scripts.Gameplay.Unit.CombatContainer
 {
@@ -12,145 +13,155 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.CombatContainer
     [DisallowMultipleComponent]
     public sealed class CombatSpawner : MonoBehaviour
     {
+        [FormerlySerializedAs("enemyPrefabs")]
         [Header("Spawn Sequence")]
-        [SerializeField] private List<GameObject> enemyPrefabs = new();
-        [SerializeField, Min(0f)] private float spawnInterval = 1f;
-        [SerializeField] private Transform spawnPoint;
+        [SerializeField] private List<GameObject> _enemyPrefabs = new();
+        [FormerlySerializedAs("spawnInterval")] [SerializeField, Min(0f)] private float _spawnInterval = 1f;
+        [FormerlySerializedAs("spawnPoint")] [SerializeField] private Transform _spawnPoint;
+        [FormerlySerializedAs("spawnedEnemiesParent")]
         [Tooltip("Optional parent for spawned enemies. If empty, DynamicInstances is searched.")]
-        [SerializeField] private Transform spawnedEnemiesParent;
+        [SerializeField] private Transform _spawnedEnemiesParent;
 
-        private readonly List<GameObject> livingEnemies = new();
-        private int nextEnemyIndex;
-        private float spawnTimer;
-        private bool waveActive;
+        private readonly List<GameObject> _livingEnemies = new();
+        private int _nextEnemyIndex;
+        private float _spawnTimer;
+        private bool _waveActive;
 
-        public bool IsActive => waveActive;
+        public bool IsActive => _waveActive;
         public bool IsCompleted =>
-            waveActive &&
-            nextEnemyIndex >= (enemyPrefabs != null ? enemyPrefabs.Count : 0) &&
-            livingEnemies.Count == 0;
+            _waveActive &&
+            _nextEnemyIndex >= (_enemyPrefabs != null ? _enemyPrefabs.Count : 0) &&
+            _livingEnemies.Count == 0;
 
-        public int SpawnedCount => nextEnemyIndex;
-        public int TotalCount => enemyPrefabs != null ? enemyPrefabs.Count : 0;
-        public int LivingCount => livingEnemies.Count;
+        public int SpawnedCount => _nextEnemyIndex;
+        public int TotalCount => _enemyPrefabs != null ? _enemyPrefabs.Count : 0;
+        public int LivingCount => _livingEnemies.Count;
 
         private void Awake()
         {
-            if (spawnPoint == null)
-                spawnPoint = transform;
+            if (_spawnPoint == null)
+                _spawnPoint = transform;
 
-            if (spawnedEnemiesParent == null)
+            if (_spawnedEnemiesParent == null)
             {
                 GameObject dynamicContainer = GameObject.FindGameObjectWithTag("DynamicInstances");
                 if (dynamicContainer != null)
-                    spawnedEnemiesParent = dynamicContainer.transform;
+                    _spawnedEnemiesParent = dynamicContainer.transform;
             }
         }
 
         private void FixedUpdate()
         {
-            if (!waveActive)
+            if (!_waveActive)
                 return;
 
             RefreshLivingEnemies();
 
-            if (nextEnemyIndex >= TotalCount)
+            if (_nextEnemyIndex >= TotalCount)
                 return;
 
-            spawnTimer -= Time.fixedDeltaTime;
-            if (spawnTimer <= 0f)
+            _spawnTimer -= Time.fixedDeltaTime;
+            if (_spawnTimer <= 0f)
                 SpawnNextEnemy();
         }
 
         public void BeginWave()
         {
             ResetRuntimeState();
-            waveActive = true;
+            _waveActive = true;
 
             // The first enemy is spawned on the next fixed tick.
-            spawnTimer = 0f;
+            _spawnTimer = 0f;
         }
 
         public void StopWave()
         {
-            waveActive = false;
+            _waveActive = false;
         }
 
         public void ResetSpawner()
         {
-            waveActive = false;
+            _waveActive = false;
             ResetRuntimeState();
         }
 
         private void ResetRuntimeState()
         {
-            nextEnemyIndex = 0;
-            spawnTimer = 0f;
-            livingEnemies.Clear();
+            _nextEnemyIndex = 0;
+            _spawnTimer = 0f;
+            _livingEnemies.Clear();
+        }
+
+        /// <summary>
+        /// Spawns one configured prefab on demand, using this spawner's spawn point,
+        /// rotation and parent. This one-shot spawn is independent from arena wave tracking.
+        /// </summary>
+        public GameObject SpawnEnemy(GameObject prefab)
+        {
+            if (prefab == null)
+                return null;
+
+            Transform point = _spawnPoint != null ? _spawnPoint : transform;
+            GameObject instance = Instantiate(prefab, point.position, point.rotation, _spawnedEnemiesParent);
+
+            return instance;
         }
 
         private void SpawnNextEnemy()
         {
-            if (enemyPrefabs == null || nextEnemyIndex >= enemyPrefabs.Count)
+            if (_enemyPrefabs == null || _nextEnemyIndex >= _enemyPrefabs.Count)
                 return;
 
-            GameObject prefab = enemyPrefabs[nextEnemyIndex++];
-            if (prefab != null)
-            {
-                Transform point = spawnPoint != null ? spawnPoint : transform;
-                GameObject instance = Instantiate(
-                    prefab,
-                    point.position,
-                    point.rotation,
-                    spawnedEnemiesParent);
+            GameObject prefab = _enemyPrefabs[_nextEnemyIndex++];
+            GameObject instance = SpawnEnemy(prefab);
+            if (instance != null)
+                _livingEnemies.Add(instance);
 
-                livingEnemies.Add(instance);
-            }
-
-            spawnTimer = spawnInterval;
+            _spawnTimer = _spawnInterval;
             RefreshLivingEnemies();
         }
 
         private void RefreshLivingEnemies()
         {
-            for (int i = livingEnemies.Count - 1; i >= 0; i--)
+            for (int i = _livingEnemies.Count - 1; i >= 0; i--)
             {
-                GameObject enemy = livingEnemies[i];
+                GameObject enemy = _livingEnemies[i];
                 if (enemy == null || !enemy.activeInHierarchy)
-                    livingEnemies.RemoveAt(i);
+                    _livingEnemies.RemoveAt(i);
             }
         }
 
+        [FormerlySerializedAs("showGizmos")]
         [Header("Debug Gizmos")]
-        [SerializeField] private bool showGizmos = true;
-        [SerializeField, Min(0.01f)] private float gizmoRadius = 0.3f;
-        [SerializeField, Min(0f)] private float forwardLength = 0.8f;
-        [SerializeField] private Color gizmoColor = new Color(1f, 0.55f, 0.12f, 1f);
+        [SerializeField] private bool _showGizmos = true;
+        [FormerlySerializedAs("gizmoRadius")] [SerializeField, Min(0.01f)] private float _gizmoRadius = 0.3f;
+        [FormerlySerializedAs("forwardLength")] [SerializeField, Min(0f)] private float _forwardLength = 0.8f;
+        [FormerlySerializedAs("gizmoColor")] [SerializeField] private Color _gizmoColor = new Color(1f, 0.55f, 0.12f, 1f);
 
         private void OnDrawGizmos()
         {
-            if (!showGizmos)
+            if (!_showGizmos)
                 return;
 
-            Transform point = spawnPoint != null ? spawnPoint : transform;
+            Transform point = _spawnPoint != null ? _spawnPoint : transform;
             Vector3 position = point.position;
             Vector3 forward = point.forward;
 
             Color previousColor = Gizmos.color;
             Matrix4x4 previousMatrix = Gizmos.matrix;
 
-            Gizmos.color = gizmoColor;
+            Gizmos.color = _gizmoColor;
             Gizmos.matrix = Matrix4x4.identity;
 
             // Spawn position.
-            Gizmos.DrawWireSphere(position, gizmoRadius);
-            Gizmos.DrawSphere(position, gizmoRadius * 0.18f);
+            Gizmos.DrawWireSphere(position, _gizmoRadius);
+            Gizmos.DrawSphere(position, _gizmoRadius * 0.18f);
 
             // Spawn orientation.
-            Vector3 tip = position + forward * forwardLength;
+            Vector3 tip = position + forward * _forwardLength;
             Gizmos.DrawLine(position, tip);
 
-            float arrowSize = gizmoRadius * 0.55f;
+            float arrowSize = _gizmoRadius * 0.55f;
             Vector3 back = -forward * arrowSize;
             Vector3 side = point.right * arrowSize * 0.65f;
             Gizmos.DrawLine(tip, tip + back + side);
@@ -160,16 +171,16 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.CombatContainer
             Gizmos.matrix = previousMatrix;
 
 #if UNITY_EDITOR
-            UnityEditor.Handles.color = gizmoColor;
+            UnityEditor.Handles.color = _gizmoColor;
             string label = $"Spawner ({TotalCount} enemies)";
-            UnityEditor.Handles.Label(position + Vector3.up * (gizmoRadius + 0.12f), label);
+            UnityEditor.Handles.Label(position + Vector3.up * (_gizmoRadius + 0.12f), label);
             UnityEditor.Handles.color = previousColor;
 #endif
         }
 
         private void OnDisable()
         {
-            waveActive = false;
+            _waveActive = false;
         }
     }
 }

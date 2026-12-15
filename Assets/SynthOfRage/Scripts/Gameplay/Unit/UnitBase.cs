@@ -72,6 +72,14 @@ namespace SynthOfRage.Scripts.Gameplay.Unit
         public abstract BaseState CreateState(StateSO data, FSM fsm);
 
         /// <summary>
+        /// Runs once after the active FSM state has completed its FixedUpdate work.
+        /// Units can use this for shared physics processing that must not depend on state.
+        /// </summary>
+        public virtual void OnPostFixedUpdate()
+        {
+        }
+
+        /// <summary>
         /// Whether this unit supports combo grace: chain inputs stay accepted for a few frames
         /// (<see cref="Common.Data.ComboTable.GraceFrames"/>) after a chainable state completed naturally, while the
         /// FSM sits in its default state (see <see cref="FSM.TryGraceChain"/>). Off by default — players opt in.

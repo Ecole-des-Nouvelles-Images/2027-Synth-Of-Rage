@@ -5,6 +5,7 @@ using _Old.BPM_System;
 using _Old.Gameplay.Common.Modules;
 using _Old.Gameplay.Unit.Player;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace _Dev.Christopher.Scripts
 {
@@ -20,8 +21,9 @@ namespace _Dev.Christopher.Scripts
         // private static readonly int _hurt = Animator.StringToHash("Hurt");
         // private static readonly int _death = Animator.StringToHash("Death");
 
+        [FormerlySerializedAs("playerCore")]
         [Header("References")]
-        [SerializeField] private PlayerCore playerCore;
+        [SerializeField] private PlayerCore _playerCore;
         public Animator MyAnimator;
 
         // ============================================================
@@ -281,8 +283,8 @@ namespace _Dev.Christopher.Scripts
             _characterController = GetComponent<CharacterController>();
             _healthModule = GetComponent<HealthModule>();
 
-            if (!playerCore)
-                playerCore = GetComponent<PlayerCore>();
+            if (!_playerCore)
+                _playerCore = GetComponent<PlayerCore>();
 
             if (!MyAnimator)
                 MyAnimator = GetComponentInChildren<Animator>(true);
@@ -292,7 +294,7 @@ namespace _Dev.Christopher.Scripts
 
         private void OnEnable()
         {
-            if (!MyAnimator || !playerCore)
+            if (!MyAnimator || !_playerCore)
             {
                 Debug.LogError("[AcCharacterHandler] Animator or PlayerCore reference is missing.", this);
                 return;
@@ -330,8 +332,8 @@ namespace _Dev.Christopher.Scripts
             _currentAttackIsHeavy = false;
             _currentAttackWasRhythmSnapped = false;
 
-            playerCore.OnPlayerAtkL += AtkLComboManager;
-            playerCore.OnPlayerAtkH += AtkHManager;
+            _playerCore.OnPlayerAtkL += AtkLComboManager;
+            _playerCore.OnPlayerAtkH += AtkHManager;
 
             _ownedHurtboxes.Clear();
             GetComponentsInChildren(true, _ownedHurtboxes);
@@ -346,10 +348,10 @@ namespace _Dev.Christopher.Scripts
 
         private void OnDisable()
         {
-            if (playerCore)
+            if (_playerCore)
             {
-                playerCore.OnPlayerAtkL -= AtkLComboManager;
-                playerCore.OnPlayerAtkH -= AtkHManager;
+                _playerCore.OnPlayerAtkL -= AtkLComboManager;
+                _playerCore.OnPlayerAtkH -= AtkHManager;
             }
 
             if (_healthModule)

@@ -3,6 +3,7 @@ using SynthOfRage.Scripts.Gameplay.Unit.Movement.Boundaries;
 using SynthOfRage.Scripts.Gameplay.Unit.Movement.Transitions;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace SynthOfRage.Scripts.Debug.MovementSpace
 {
@@ -12,35 +13,39 @@ namespace SynthOfRage.Scripts.Debug.MovementSpace
     [Serializable]
     public sealed class MovementSpaceDebugger
     {
+        [FormerlySerializedAs("showVisualBox")]
         [Header("Visual Box")]
-        [SerializeField] private bool showVisualBox = true;
-        [SerializeField] private Vector3 visualBoxSize = new Vector3(10f, 2f, 7f);
-        [SerializeField] private Vector3 visualBoxOffset = new Vector3(0f, 1f, 0f);
-        [SerializeField] private bool showBoxWire = true;
-        [SerializeField] private bool showBoxSolid;
+        [SerializeField] private bool _showVisualBox = true;
+        [FormerlySerializedAs("visualBoxSize")] [SerializeField] private Vector3 _visualBoxSize = new Vector3(10f, 2f, 7f);
+        [FormerlySerializedAs("visualBoxOffset")] [SerializeField] private Vector3 _visualBoxOffset = new Vector3(0f, 1f, 0f);
+        [FormerlySerializedAs("showBoxWire")] [SerializeField] private bool _showBoxWire = true;
+        [FormerlySerializedAs("showBoxSolid")] [SerializeField] private bool _showBoxSolid;
 
+        [FormerlySerializedAs("limitColor")]
         [Header("Visual Colors")]
-        [SerializeField] private Color limitColor = Color.red;
-        [SerializeField] private Color passableColor = Color.green;
-        [SerializeField] private Color boxColor = new Color(1f, 1f, 1f, 0.15f);
+        [SerializeField] private Color _limitColor = Color.red;
+        [FormerlySerializedAs("passableColor")] [SerializeField] private Color _passableColor = Color.green;
+        [FormerlySerializedAs("boxColor")] [SerializeField] private Color _boxColor = new Color(1f, 1f, 1f, 0.15f);
 
+        [FormerlySerializedAs("showLabels")]
         [Header("Visual")]
-        [SerializeField] private bool showLabels = true;
+        [SerializeField] private bool _showLabels = true;
 
+        [FormerlySerializedAs("showBlendDebug")]
         [Header("Blend Debug")]
-        [SerializeField] private bool showBlendDebug = true;
-        [SerializeField] private Color blendDebugColor = Color.yellow;
-        [SerializeField, Min(0.001f)] private float blendDebugPointRadius = 0.08f;
+        [SerializeField] private bool _showBlendDebug = true;
+        [FormerlySerializedAs("blendDebugColor")] [SerializeField] private Color _blendDebugColor = Color.yellow;
+        [FormerlySerializedAs("blendDebugPointRadius")] [SerializeField, Min(0.001f)] private float _blendDebugPointRadius = 0.08f;
 
         public void Draw(Gameplay.Unit.Movement.MovementSpace owner, bool includeBlendDebug = true)
         {
             if (owner == null)
                 return;
 
-            if (showVisualBox)
+            if (_showVisualBox)
                 DrawVisualBox(owner);
 
-            if (includeBlendDebug && showBlendDebug)
+            if (includeBlendDebug && _showBlendDebug)
                 DrawAllBlendDebug(owner);
         }
 
@@ -49,16 +54,16 @@ namespace SynthOfRage.Scripts.Debug.MovementSpace
             Matrix4x4 previousMatrix = Gizmos.matrix;
             Gizmos.matrix = owner.transform.localToWorldMatrix;
 
-            if (showBoxSolid)
+            if (_showBoxSolid)
             {
-                Gizmos.color = boxColor;
-                Gizmos.DrawCube(owner.CenterPos + visualBoxOffset, visualBoxSize);
+                Gizmos.color = _boxColor;
+                Gizmos.DrawCube(owner.CenterPos + _visualBoxOffset, _visualBoxSize);
             }
 
-            if (showBoxWire)
+            if (_showBoxWire)
             {
-                Gizmos.color = boxColor;
-                Gizmos.DrawWireCube(owner.CenterPos + visualBoxOffset, visualBoxSize);
+                Gizmos.color = _boxColor;
+                Gizmos.DrawWireCube(owner.CenterPos + _visualBoxOffset, _visualBoxSize);
             }
 
             Gizmos.matrix = previousMatrix;
@@ -87,10 +92,10 @@ namespace SynthOfRage.Scripts.Debug.MovementSpace
                            boundary == Gameplay.Unit.Movement.MovementSpace.Boundary.DepthMax;
 
             float halfHorizontal = isDepth
-                ? visualBoxSize.x * 0.5f
-                : visualBoxSize.z * 0.5f;
+                ? _visualBoxSize.x * 0.5f
+                : _visualBoxSize.z * 0.5f;
 
-            float halfVertical = visualBoxSize.y * 0.5f;
+            float halfVertical = _visualBoxSize.y * 0.5f;
             Vector3 horizontalAxis = isDepth ? owner.transform.right : owner.transform.forward;
             Vector3 verticalAxis = owner.transform.up;
             Vector3 worldCenter = owner.transform.TransformPoint(center);
@@ -100,14 +105,14 @@ namespace SynthOfRage.Scripts.Debug.MovementSpace
             Vector3 topLeft = worldCenter - horizontalAxis * halfHorizontal + verticalAxis * halfVertical;
             Vector3 topRight = worldCenter + horizontalAxis * halfHorizontal + verticalAxis * halfVertical;
 
-            Gizmos.color = side.IsLimit ? limitColor : passableColor;
+            Gizmos.color = side.IsLimit ? _limitColor : _passableColor;
             Gizmos.DrawLine(bottomLeft, bottomRight);
             Gizmos.DrawLine(bottomRight, topRight);
             Gizmos.DrawLine(topRight, topLeft);
             Gizmos.DrawLine(topLeft, bottomLeft);
 
 #if UNITY_EDITOR
-            if (showLabels)
+            if (_showLabels)
             {
                 string label = boundary + (side.IsLimit ? " [LIMIT]" : " [PASSABLE]");
                 Handles.Label(worldCenter, label);
@@ -123,7 +128,7 @@ namespace SynthOfRage.Scripts.Debug.MovementSpace
         public void DrawBlendConnection(Gameplay.Unit.Movement.MovementSpace owner, Gameplay.Unit.Movement.MovementSpace.Boundary boundary)
         {
 #if UNITY_EDITOR
-            if (owner == null || !showBlendDebug)
+            if (owner == null || !_showBlendDebug)
                 return;
 
             MovementSpaceConnection connection = owner.GetConnection(boundary);
@@ -140,12 +145,12 @@ namespace SynthOfRage.Scripts.Debug.MovementSpace
             Vector3 corner = points[1];
             Vector3 end = points[2];
 
-            Gizmos.color = blendDebugColor;
+            Gizmos.color = _blendDebugColor;
             Gizmos.DrawLine(start, corner);
             Gizmos.DrawLine(corner, end);
-            Gizmos.DrawSphere(start, blendDebugPointRadius);
-            Gizmos.DrawSphere(corner, blendDebugPointRadius * 1.5f);
-            Gizmos.DrawSphere(end, blendDebugPointRadius);
+            Gizmos.DrawSphere(start, _blendDebugPointRadius);
+            Gizmos.DrawSphere(corner, _blendDebugPointRadius * 1.5f);
+            Gizmos.DrawSphere(end, _blendDebugPointRadius);
 
             DrawDepthRails(owner, boundary, start, corner);
             DrawDepthRails(target, connection.TargetEntryBoundary, corner, end);
@@ -190,19 +195,19 @@ namespace SynthOfRage.Scripts.Debug.MovementSpace
             Vector3 startMax = pathStart + maxOffset;
             Vector3 endMax = pathEnd + maxOffset;
 
-            Gizmos.color = minSide.IsLimit ? limitColor : passableColor;
+            Gizmos.color = minSide.IsLimit ? _limitColor : _passableColor;
             Gizmos.DrawLine(startMin, endMin);
-            Gizmos.DrawSphere(startMin, blendDebugPointRadius * 0.75f);
-            Gizmos.DrawSphere(endMin, blendDebugPointRadius * 0.75f);
+            Gizmos.DrawSphere(startMin, _blendDebugPointRadius * 0.75f);
+            Gizmos.DrawSphere(endMin, _blendDebugPointRadius * 0.75f);
 
-            Gizmos.color = maxSide.IsLimit ? limitColor : passableColor;
+            Gizmos.color = maxSide.IsLimit ? _limitColor : _passableColor;
             Gizmos.DrawLine(startMax, endMax);
-            Gizmos.DrawSphere(startMax, blendDebugPointRadius * 0.75f);
-            Gizmos.DrawSphere(endMax, blendDebugPointRadius * 0.75f);
+            Gizmos.DrawSphere(startMax, _blendDebugPointRadius * 0.75f);
+            Gizmos.DrawSphere(endMax, _blendDebugPointRadius * 0.75f);
 
             // Cross-sections make the exact allowed depth interval visible at
             // both ends of this leg, especially where the two legs meet.
-            Gizmos.color = blendDebugColor;
+            Gizmos.color = _blendDebugColor;
             Gizmos.DrawLine(startMin, startMax);
             Gizmos.DrawLine(endMin, endMax);
         }

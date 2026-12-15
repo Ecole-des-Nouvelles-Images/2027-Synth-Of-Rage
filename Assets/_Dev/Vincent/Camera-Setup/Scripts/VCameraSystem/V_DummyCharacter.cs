@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 
 namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
@@ -7,42 +8,46 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
     [RequireComponent(typeof(CharacterController))]
     public class VDummyCharacter : MonoBehaviour
     {
+        [FormerlySerializedAs("moveSpeed")]
         [Header("Movement")]
-        [SerializeField] private float moveSpeed = 5f;
+        [SerializeField] private float _moveSpeed = 5f;
 
+        [FormerlySerializedAs("minZ")]
         [Header("Movement Limits")]
-        [SerializeField] private float minZ = -3.5f;
-        [SerializeField] private float maxZ = 3.5f;
+        [SerializeField] private float _minZ = -3.5f;
+        [FormerlySerializedAs("maxZ")] [SerializeField] private float _maxZ = 3.5f;
 
+        [FormerlySerializedAs("jumpHeight")]
         [Header("Jump")]
-        [SerializeField] private float jumpHeight = 2f;
-        [SerializeField] private float gravity = -20f;
+        [SerializeField] private float _jumpHeight = 2f;
+        [FormerlySerializedAs("gravity")] [SerializeField] private float _gravity = -20f;
 
+        [FormerlySerializedAs("horizontalAction")]
         [Header("Input Actions")]
-        [SerializeField] private InputActionReference horizontalAction;
-        [SerializeField] private InputActionReference verticalAction;
-        [SerializeField] private InputActionReference jumpAction;
+        [SerializeField] private InputActionReference _horizontalAction;
+        [FormerlySerializedAs("verticalAction")] [SerializeField] private InputActionReference _verticalAction;
+        [FormerlySerializedAs("jumpAction")] [SerializeField] private InputActionReference _jumpAction;
 
-        private CharacterController controller;
-        private Vector3 velocity;
+        private CharacterController _controller;
+        private Vector3 _velocity;
 
         private void Awake()
         {
-            controller = GetComponent<CharacterController>();
+            _controller = GetComponent<CharacterController>();
         }
 
         private void OnEnable()
         {
-            horizontalAction.action.Enable();
-            verticalAction.action.Enable();
-            jumpAction.action.Enable();
+            _horizontalAction.action.Enable();
+            _verticalAction.action.Enable();
+            _jumpAction.action.Enable();
         }
 
         private void OnDisable()
         {
-            horizontalAction.action.Disable();
-            verticalAction.action.Disable();
-            jumpAction.action.Disable();
+            _horizontalAction.action.Disable();
+            _verticalAction.action.Disable();
+            _jumpAction.action.Disable();
         }
 
         private void Update()
@@ -54,8 +59,8 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
         
         private void Move()
         {
-            float horizontal = horizontalAction.action.ReadValue<float>();
-            float vertical = verticalAction.action.ReadValue<float>();
+            float horizontal = _horizontalAction.action.ReadValue<float>();
+            float vertical = _verticalAction.action.ReadValue<float>();
 
             GetComponent<SpriteRenderer>().flipX = horizontal switch
             {
@@ -68,38 +73,38 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
             // Évite d'aller plus vite en diagonale
             movement = Vector3.ClampMagnitude(movement, 1f);
 
-            movement *= moveSpeed * Time.deltaTime;
+            movement *= _moveSpeed * Time.deltaTime;
 
             // Calcule la position finale souhaitée
             Vector3 targetPosition = transform.position + movement;
 
             // Clamp la position finale sur Z
-            targetPosition.z = Mathf.Clamp(targetPosition.z, minZ, maxZ);
+            targetPosition.z = Mathf.Clamp(targetPosition.z, _minZ, _maxZ);
 
             // Recalcule le mouvement réel autorisé
             movement = targetPosition - transform.position;
 
-            controller.Move(movement);
+            _controller.Move(movement);
         }
         
         private void Jump()
         {
-            if (jumpAction.action.WasPressedThisFrame() && controller.isGrounded)
+            if (_jumpAction.action.WasPressedThisFrame() && _controller.isGrounded)
             {
-                velocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
+                _velocity.y = Mathf.Sqrt(_jumpHeight * -2f * _gravity);
             }
         }
 
         private void ApplyGravity()
         {
-            if (controller.isGrounded && velocity.y < 0f)
+            if (_controller.isGrounded && _velocity.y < 0f)
             {
-                velocity.y = -2f;
+                _velocity.y = -2f;
             }
 
-            velocity.y += gravity * Time.deltaTime;
+            _velocity.y += _gravity * Time.deltaTime;
 
-            controller.Move(velocity * Time.deltaTime);
+            _controller.Move(_velocity * Time.deltaTime);
         }
     }
 }

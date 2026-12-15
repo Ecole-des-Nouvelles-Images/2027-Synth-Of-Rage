@@ -5,7 +5,7 @@ namespace _Dev.Christopher.Scripts.SystemTest.CombatStateMachine
 {
     public class CombatStateAttack : CombatState
     {
-        private float timerSim;
+        private float _timerSim;
 
         public CombatStateAttack(FsmCombat fsmCombat, Avatar avatar) : base(fsmCombat, avatar)
         {
@@ -16,14 +16,14 @@ namespace _Dev.Christopher.Scripts.SystemTest.CombatStateMachine
         public override void OnStart()
         {
             Debug.Log("AttackState");
-            timerSim = 2f;
+            _timerSim = 2f;
         }
 
         public override void OnUpdate()
         {
-            if (timerSim > 0)
+            if (_timerSim > 0)
             {
-                timerSim -= Time.deltaTime;
+                _timerSim -= Time.deltaTime;
             }
             else
             {

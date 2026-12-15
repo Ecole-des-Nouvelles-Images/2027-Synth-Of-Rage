@@ -17,11 +17,11 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
     {
         private static readonly int _animatorActiveState = Animator.StringToHash("Move");
         
-        private readonly Avatar avatar;
-        private readonly CharacterController controller;
-        private readonly SpriteRenderer spriteRenderer;
+        private readonly Avatar _avatar;
+        private readonly CharacterController _controller;
+        private readonly SpriteRenderer _spriteRenderer;
 
-        private Vector2 moveInput;
+        private Vector2 _moveInput;
 
         public AvatarStateMove(
             FSM context,
@@ -29,9 +29,9 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
             CharacterController controller,
             SpriteRenderer spriteRenderer) : base(context)
         {
-            this.avatar = avatar;
-            this.controller = controller;
-            this.spriteRenderer = spriteRenderer;
+            this._avatar = avatar;
+            this._controller = controller;
+            this._spriteRenderer = spriteRenderer;
         }
 
         /// <summary>
@@ -40,15 +40,15 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
         /// </summary>
         public void SetMoveInput(Vector2 value)
         {
-            moveInput = Vector2.ClampMagnitude(value, 1f);
+            _moveInput = Vector2.ClampMagnitude(value, 1f);
 
             // Keep the last horizontal facing direction when input returns to zero.
-            if (spriteRenderer != null)
+            if (_spriteRenderer != null)
             {
-                if (moveInput.x < -0.01f)
-                    spriteRenderer.flipX = true;
-                else if (moveInput.x > 0.01f)
-                    spriteRenderer.flipX = false;
+                if (_moveInput.x < -0.01f)
+                    _spriteRenderer.flipX = true;
+                else if (_moveInput.x > 0.01f)
+                    _spriteRenderer.flipX = false;
             }
         }
 
@@ -63,7 +63,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
         {
             base.UpdateState();
 
-            if (avatar == null || controller == null || !controller.enabled)
+            if (_avatar == null || _controller == null || !_controller.enabled)
                 return;
 
             float deltaTime = Time.fixedDeltaTime;
@@ -73,54 +73,56 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player.States
             MoveStateSO data = StateData as MoveStateSO;
             float moveSpeed = data != null ? data.MoveSpeed : 5f;
             Vector3 direction =
-                avatar.transform.right * moveInput.x +
-                avatar.transform.forward * moveInput.y;
+                _avatar.transform.right * _moveInput.x +
+                _avatar.transform.forward * _moveInput.y;
 
             if (direction.sqrMagnitude > 1f)
                 direction.Normalize();
 
-            avatar.VerticalVelocity = SimPhysics.ApplyGravity(
-                avatar.VerticalVelocity,
-                controller.isGrounded,
+            _avatar.VerticalVelocity = SimPhysics.ApplyGravity(
+                _avatar.VerticalVelocity,
+                _controller.isGrounded,
                 deltaTime);
 
             Vector3 displacement =
-                (direction * moveSpeed + Vector3.up * avatar.VerticalVelocity) * deltaTime;
+                (direction * moveSpeed + Vector3.up * _avatar.VerticalVelocity) * deltaTime;
 
-            Vector3 previousPosition = avatar.transform.position;
-            controller.Move(displacement);
+            Vector3 previousPosition = _avatar.transform.position;
+            _controller.Move(displacement);
 
-            Vector3 actualHorizontalDisplacement = avatar.transform.position - previousPosition;
+            Vector3 actualHorizontalDisplacement = _avatar.transform.position - previousPosition;
             actualHorizontalDisplacement.y = 0f;
-            avatar.HorizontalVelocity = actualHorizontalDisplacement / deltaTime;
+            _avatar.HorizontalVelocity = actualHorizontalDisplacement / deltaTime;
 
             ProcessMovementSpace();
         }
 
         private void ProcessMovementSpace()
         {
-            MovementSpace movementSpace = avatar.CurrentMovementSpace;
+            MovementSpace movementSpace = _avatar.CurrentMovementSpace;
             if (movementSpace == null)
                 return;
 
-            movementSpace.ProcessPlayer(avatar.gameObject);
+            movementSpace.ProcessPlayer(_avatar.gameObject);
 
             // ProcessPlayer can transfer ownership to the target MovementSpace.
-            movementSpace = avatar.CurrentMovementSpace;
+            movementSpace = _avatar.CurrentMovementSpace;
             if (movementSpace == null)
                 return;
 
             Vector3 constrainedPosition =
-                movementSpace.BoundaryConstraintCalculation(avatar.transform.position);
-            Vector3 correction = constrainedPosition - avatar.transform.position;
+                movementSpace.BoundaryConstraintCalculation(
+                    _avatar.transform.position,
+                    _avatar.gameObject);
+            Vector3 correction = constrainedPosition - _avatar.transform.position;
 
-            if (correction.sqrMagnitude > 0.000001f && controller.enabled)
-                controller.Move(correction);
+            if (correction.sqrMagnitude > 0.000001f && _controller.enabled)
+                _controller.Move(correction);
         }
 
         public override void ExitState()
         {
-            moveInput = Vector2.zero;
+            _moveInput = Vector2.zero;
         }
     }
 }

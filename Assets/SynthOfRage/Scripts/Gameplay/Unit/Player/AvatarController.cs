@@ -5,6 +5,7 @@ using SynthOfRage.Scripts.Gameplay.Common.InputCommands;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 
 namespace SynthOfRage.Scripts.Gameplay.Unit.Player
 {
@@ -49,7 +50,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
 
         #endregion
 
-        [SerializeField] private InputActionAsset inputActionAsset;
+        [FormerlySerializedAs("inputActionAsset")] [SerializeField] private InputActionAsset _inputActionAsset;
 
         [Header("Held input")]
         [Tooltip("Seconds the Move input is still considered held after release — bridges analog-stick dead-zone pass-through so the FSM doesn't dip into Idle mid-flick")]
@@ -107,7 +108,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
         {
             if (_move == null)
             {
-                Log.Error($"InputAction \"Move\" is not set. Please check the {inputActionAsset.name}.asset.");
+                Log.Error($"InputAction \"Move\" is not set. Please check the {_inputActionAsset.name}.asset.");
                 throw new NullReferenceException();
             }
 
@@ -128,11 +129,11 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
 
         private void RegisterInputActionFields()
         {
-            if (!inputActionAsset)
-                inputActionAsset = InputSystem.actions;
+            if (!_inputActionAsset)
+                _inputActionAsset = InputSystem.actions;
 
-            _gameplayMap = inputActionAsset.FindActionMap("Gameplay", true);
-            _uiMap = inputActionAsset.FindActionMap("UI", true);
+            _gameplayMap = _inputActionAsset.FindActionMap("Gameplay", true);
+            _uiMap = _inputActionAsset.FindActionMap("UI", true);
 
             _move = _gameplayMap.FindAction("Move", true);
             _jump = _gameplayMap.FindAction("Jump", true);

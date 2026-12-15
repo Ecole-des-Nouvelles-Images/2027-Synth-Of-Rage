@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace SynthOfRage.Scripts.Utilities.Render
 {
@@ -13,21 +14,23 @@ namespace SynthOfRage.Scripts.Utilities.Render
         private static readonly int _outlineOcclusionEnabledID =
             Shader.PropertyToID("_SpriteOutlineOcclusionEnabled");
 
+        [FormerlySerializedAs("useOutline")]
         [Header("Outline")]
         [SerializeField]
-        private bool useOutline = true;
+        private bool _useOutline = true;
 
-        [SerializeField]
-        private bool affectOtherOutlines = true;
+        [FormerlySerializedAs("affectOtherOutlines")] [SerializeField]
+        private bool _affectOtherOutlines = true;
 
+        [FormerlySerializedAs("targetRenderer")]
         [Header("Renderer")]
         [SerializeField]
-        private Renderer targetRenderer;
+        private Renderer _targetRenderer;
 
-        private MaterialPropertyBlock propertyBlock;
+        private MaterialPropertyBlock _propertyBlock;
 
-        public bool UseOutline => useOutline;
-        public bool AffectOtherOutlines => affectOtherOutlines;
+        public bool UseOutline => _useOutline;
+        public bool AffectOtherOutlines => _affectOtherOutlines;
 
         private void Awake()
         {
@@ -43,8 +46,8 @@ namespace SynthOfRage.Scripts.Utilities.Render
 
         private void OnValidate()
         {
-            if (targetRenderer == null)
-                targetRenderer = GetComponent<Renderer>();
+            if (_targetRenderer == null)
+                _targetRenderer = GetComponent<Renderer>();
 
             if (!Application.isPlaying)
             {
@@ -55,31 +58,31 @@ namespace SynthOfRage.Scripts.Utilities.Render
 
         private void Reset()
         {
-            targetRenderer = GetComponent<Renderer>();
+            _targetRenderer = GetComponent<Renderer>();
         }
 
         private void Initialize()
         {
-            if (targetRenderer == null)
-                targetRenderer = GetComponent<Renderer>();
+            if (_targetRenderer == null)
+                _targetRenderer = GetComponent<Renderer>();
 
-            if (propertyBlock == null)
-                propertyBlock = new MaterialPropertyBlock();
+            if (_propertyBlock == null)
+                _propertyBlock = new MaterialPropertyBlock();
         }
 
         public void SetOutlineEnabled(bool isEnabled)
         {
-            useOutline = isEnabled;
+            _useOutline = isEnabled;
             RefreshOutline();
         }
 
         public void EnableOutline() => SetOutlineEnabled(true);
         public void DisableOutline() => SetOutlineEnabled(false);
-        public void ToggleOutline() => SetOutlineEnabled(!useOutline);
+        public void ToggleOutline() => SetOutlineEnabled(!_useOutline);
 
         public void SetAffectOtherOutlines(bool isEnabled)
         {
-            affectOtherOutlines = isEnabled;
+            _affectOtherOutlines = isEnabled;
             RefreshOutline();
         }
 
@@ -90,29 +93,29 @@ namespace SynthOfRage.Scripts.Utilities.Render
             SetAffectOtherOutlines(false);
 
         public void ToggleOtherOutlinesOcclusion() =>
-            SetAffectOtherOutlines(!affectOtherOutlines);
+            SetAffectOtherOutlines(!_affectOtherOutlines);
 
         public void RefreshOutline()
         {
-            if (targetRenderer == null)
+            if (_targetRenderer == null)
                 return;
 
             Initialize();
 
             // Preserve existing properties set by other systems.
-            targetRenderer.GetPropertyBlock(propertyBlock);
+            _targetRenderer.GetPropertyBlock(_propertyBlock);
 
-            propertyBlock.SetFloat(
+            _propertyBlock.SetFloat(
                 _outlineEnabledID,
-                useOutline ? 1f : 0f
+                _useOutline ? 1f : 0f
             );
 
-            propertyBlock.SetFloat(
+            _propertyBlock.SetFloat(
                 _outlineOcclusionEnabledID,
-                affectOtherOutlines ? 1f : 0f
+                _affectOtherOutlines ? 1f : 0f
             );
 
-            targetRenderer.SetPropertyBlock(propertyBlock);
+            _targetRenderer.SetPropertyBlock(_propertyBlock);
         }
     }
 }

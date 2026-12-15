@@ -7,7 +7,7 @@ namespace _Dev.Christopher.Scripts.SystemTest
     public class FrameCounter : SingletonMonoBehaviour<FrameCounter>
     {
         public Action OnFrameTick;
-        
+
         private float _accumulator;
         // private int _frameCounter = 0;
 
@@ -15,7 +15,7 @@ namespace _Dev.Christopher.Scripts.SystemTest
         {
             OnFrameTick+=FrameCounterDebug;
         }
-        
+
         private void OnDisable()
         {
             OnFrameTick-=FrameCounterDebug;
@@ -31,8 +31,8 @@ namespace _Dev.Christopher.Scripts.SystemTest
             }
         }
 
-        private void FrameCounterDebug()
-        {
-        }
+        // private void FrameCounterDebug()
+        // {
+        // }
     }
 }

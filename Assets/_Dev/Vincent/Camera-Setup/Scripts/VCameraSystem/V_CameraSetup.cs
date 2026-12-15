@@ -1,66 +1,72 @@
 using System.Collections.Generic;
 using Unity.Cinemachine;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
 {
     public class VCameraSetup : MonoBehaviour
     {
+        [FormerlySerializedAs("autoScrollCamera")]
         [Header("Cameras")]
-        [SerializeField] private CinemachineCamera autoScrollCamera;
-        [SerializeField] private CinemachineCamera combatCamera;
+        [SerializeField] private CinemachineCamera _autoScrollCamera;
+        [FormerlySerializedAs("combatCamera")] [SerializeField] private CinemachineCamera _combatCamera;
 
+        [FormerlySerializedAs("autoScrollDolly")]
         [Header("Auto Scroll")]
-        [SerializeField] private CinemachineSplineDolly autoScrollDolly;
-        [SerializeField] private float autoScrollGlobalSpeed;
+        [SerializeField] private CinemachineSplineDolly _autoScrollDolly;
+        [FormerlySerializedAs("autoScrollGlobalSpeed")] [SerializeField] private float _autoScrollGlobalSpeed;
 
+        [FormerlySerializedAs("combatDolly")]
         [Header("Combat Dolly")]
-        [SerializeField] private CinemachineSplineDolly combatDolly;
+        [SerializeField] private CinemachineSplineDolly _combatDolly;
 
+        [FormerlySerializedAs("combatEnabled")]
         [Header("Combat Steps")]
-        [SerializeField] private bool combatEnabled;
-        [SerializeField] private List<int> combatKnots = new List<int> { 1, 5, 8 };
-        [SerializeField] private float combatTolerance = 0.01f;
+        [SerializeField] private bool _combatEnabled;
+        [FormerlySerializedAs("combatKnots")] [SerializeField] private List<int> _combatKnots = new List<int> { 1, 5, 8 };
+        [FormerlySerializedAs("combatTolerance")] [SerializeField] private float _combatTolerance = 0.01f;
 
+        [FormerlySerializedAs("combatDecelerationDistance")]
         [Header("Combat Deceleration")]
-        [SerializeField] private float combatDecelerationDistance = 0.25f;
+        [SerializeField] private float _combatDecelerationDistance = 0.25f;
 
-        private bool combatMode;
-        private int currentCombatStep;
+        private bool _combatMode;
+        private int _currentCombatStep;
 
-        private SplineAutoDolly.FixedSpeed autoScrollFixedSpeed;
-        private SplineAutoDolly.FixedSpeed combatFixedSpeed;
+        private SplineAutoDolly.FixedSpeed _autoScrollFixedSpeed;
+        private SplineAutoDolly.FixedSpeed _combatFixedSpeed;
 
         private void Start()
         {
-            autoScrollFixedSpeed =
-                autoScrollDolly.AutomaticDolly.Method as SplineAutoDolly.FixedSpeed;
+            _autoScrollFixedSpeed =
+                _autoScrollDolly.AutomaticDolly.Method as SplineAutoDolly.FixedSpeed;
 
-            combatFixedSpeed =
-                combatDolly.AutomaticDolly.Method as SplineAutoDolly.FixedSpeed;
+            _combatFixedSpeed =
+                _combatDolly.AutomaticDolly.Method as SplineAutoDolly.FixedSpeed;
 
-            if (autoScrollFixedSpeed == null)
+            if (_autoScrollFixedSpeed == null)
             {
                 Debug.LogError("Auto Scroll Dolly n'utilise pas Fixed Speed.");
                 return;
             }
 
-            if (combatFixedSpeed == null)
+            if (_combatFixedSpeed == null)
             {
                 Debug.LogError("Combat Dolly n'utilise pas Fixed Speed.");
                 return;
             }
 
-            autoScrollFixedSpeed.Speed = autoScrollGlobalSpeed;
-            combatFixedSpeed.Speed = autoScrollGlobalSpeed;
+            _autoScrollFixedSpeed.Speed = _autoScrollGlobalSpeed;
+            _combatFixedSpeed.Speed = _autoScrollGlobalSpeed;
 
             // Les deux Dolly commencent au même endroit.
-            combatDolly.CameraPosition = autoScrollDolly.CameraPosition;
+            _combatDolly.CameraPosition = _autoScrollDolly.CameraPosition;
 
             // Les deux caméras restent actives.
-            autoScrollCamera.gameObject.SetActive(true);
-            combatCamera.gameObject.SetActive(true);
+            _autoScrollCamera.gameObject.SetActive(true);
+            _combatCamera.gameObject.SetActive(true);
 
             // Seule AutoScroll est prioritaire au départ.
             ApplyCameraState();
@@ -70,19 +76,19 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
         {
             // Le Combat Dolly suit toujours le Dolly principal
             // lorsqu'aucun combat n'est en cours.
-            if (!combatMode)
+            if (!_combatMode)
             {
                 SynchronizeCombatDolly();
             }
 
             // Le joueur termine manuellement le combat.
-            if (!combatEnabled && combatMode)
+            if (!_combatEnabled && _combatMode)
             {
                 EndCombat();
             }
 
             // Recherche du prochain point de combat.
-            if (!combatMode && currentCombatStep < combatKnots.Count)
+            if (!_combatMode && _currentCombatStep < _combatKnots.Count)
             {
                 CheckCombatKnot();
             }
@@ -90,14 +96,14 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
         private void SynchronizeCombatDolly()
         {
-            combatDolly.CameraPosition = autoScrollDolly.CameraPosition;
+            _combatDolly.CameraPosition = _autoScrollDolly.CameraPosition;
         }
 
         private void CheckCombatKnot()
         {
-            int targetKnot = combatKnots[currentCombatStep];
+            int targetKnot = _combatKnots[_currentCombatStep];
 
-            float currentPosition = autoScrollDolly.CameraPosition;
+            float currentPosition = _autoScrollDolly.CameraPosition;
 
             // Distance restante sur la spline avant le Knot.
             float distanceToKnot = targetKnot - currentPosition;
@@ -106,32 +112,32 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
             // DECELERATION
             // ---------------------------------------------------------
 
-            if (distanceToKnot <= combatDecelerationDistance)
+            if (distanceToKnot <= _combatDecelerationDistance)
             {
                 // 1 = vitesse normale
                 // 0 = arrêt
                 float speedMultiplier =
                     Mathf.Clamp01(
-                        distanceToKnot / combatDecelerationDistance
+                        distanceToKnot / _combatDecelerationDistance
                     );
 
                 // Décélération linéaire sur la spline.
-                autoScrollFixedSpeed.Speed =
-                    autoScrollGlobalSpeed * speedMultiplier;
+                _autoScrollFixedSpeed.Speed =
+                    _autoScrollGlobalSpeed * speedMultiplier;
             }
             else
             {
                 // En dehors de la zone de décélération :
                 // vitesse normale.
-                autoScrollFixedSpeed.Speed =
-                    autoScrollGlobalSpeed;
+                _autoScrollFixedSpeed.Speed =
+                    _autoScrollGlobalSpeed;
             }
 
             // ---------------------------------------------------------
             // DECLENCHEMENT DU COMBAT
             // ---------------------------------------------------------
 
-            if (currentPosition >= targetKnot - combatTolerance)
+            if (currentPosition >= targetKnot - _combatTolerance)
             {
                 StartCombat(targetKnot);
             }
@@ -139,70 +145,70 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
         private void StartCombat(int targetKnot)
         {
-            combatMode = true;
+            _combatMode = true;
 
             // Active automatiquement le bool.
-            combatEnabled = true;
+            _combatEnabled = true;
 
             // Place les deux Dolly exactement sur le Knot.
-            autoScrollDolly.CameraPosition = targetKnot;
-            combatDolly.CameraPosition = targetKnot;
+            _autoScrollDolly.CameraPosition = targetKnot;
+            _combatDolly.CameraPosition = targetKnot;
 
             // Garde Automatic Dolly actif,
             // mais arrête les deux Dolly.
-            autoScrollDolly.AutomaticDolly.Enabled = true;
-            combatDolly.AutomaticDolly.Enabled = true;
+            _autoScrollDolly.AutomaticDolly.Enabled = true;
+            _combatDolly.AutomaticDolly.Enabled = true;
 
-            autoScrollFixedSpeed.Speed = 0f;
-            combatFixedSpeed.Speed = 0f;
+            _autoScrollFixedSpeed.Speed = 0f;
+            _combatFixedSpeed.Speed = 0f;
 
             // Passe sur la caméra Combat.
-            autoScrollCamera.Priority.Value = 0;
-            combatCamera.Priority.Value = 10;
+            _autoScrollCamera.Priority.Value = 0;
+            _combatCamera.Priority.Value = 10;
 
-            combatCamera.Prioritize();
+            _combatCamera.Prioritize();
         }
 
         private void EndCombat()
         {
-            combatMode = false;
+            _combatMode = false;
 
             // Passe au prochain combat.
-            currentCombatStep++;
+            _currentCombatStep++;
 
             // Synchronise les deux Dolly.
-            combatDolly.CameraPosition = autoScrollDolly.CameraPosition;
+            _combatDolly.CameraPosition = _autoScrollDolly.CameraPosition;
 
             // Restaure la vitesse normale.
-            autoScrollFixedSpeed.Speed = autoScrollGlobalSpeed;
-            combatFixedSpeed.Speed = autoScrollGlobalSpeed;
+            _autoScrollFixedSpeed.Speed = _autoScrollGlobalSpeed;
+            _combatFixedSpeed.Speed = _autoScrollGlobalSpeed;
 
             // S'assure que l'Automatic Dolly est bien actif.
-            autoScrollDolly.AutomaticDolly.Enabled = true;
-            combatDolly.AutomaticDolly.Enabled = true;
+            _autoScrollDolly.AutomaticDolly.Enabled = true;
+            _combatDolly.AutomaticDolly.Enabled = true;
 
             // Retour à Auto Scroll.
-            autoScrollCamera.Priority.Value = 10;
-            combatCamera.Priority.Value = 0;
+            _autoScrollCamera.Priority.Value = 10;
+            _combatCamera.Priority.Value = 0;
 
-            autoScrollCamera.Prioritize();
+            _autoScrollCamera.Prioritize();
         }
 
         private void ApplyCameraState()
         {
-            if (combatMode)
+            if (_combatMode)
             {
-                autoScrollCamera.Priority.Value = 0;
-                combatCamera.Priority.Value = 10;
+                _autoScrollCamera.Priority.Value = 0;
+                _combatCamera.Priority.Value = 10;
 
-                combatCamera.Prioritize();
+                _combatCamera.Prioritize();
             }
             else
             {
-                autoScrollCamera.Priority.Value = 10;
-                combatCamera.Priority.Value = 0;
+                _autoScrollCamera.Priority.Value = 10;
+                _combatCamera.Priority.Value = 0;
 
-                autoScrollCamera.Prioritize();
+                _autoScrollCamera.Prioritize();
             }
         }
     }
