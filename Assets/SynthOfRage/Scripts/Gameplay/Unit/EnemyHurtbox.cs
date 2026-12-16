@@ -1,5 +1,5 @@
-using _Old.Gameplay.Common.Modules;
 using SynthOfRage.Scripts.Debug;
+using SynthOfRage.Scripts.Gameplay.Common.Modules;
 using SynthOfRage.Scripts.Gameplay.Interfaces;
 using UnityEngine;
 

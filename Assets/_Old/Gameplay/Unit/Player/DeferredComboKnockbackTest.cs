@@ -1,6 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
-using _Old.BPM_System;
+using SynthOfRage.Scripts.Gameplay.OldBpm;
 using UnityEngine;
 using UnityEngine.AI;
 
