@@ -1,5 +1,5 @@
 using System.Collections;
-using _Old.Gameplay.Common.Modules;
+using SynthOfRage.Scripts.Gameplay.Common.Modules;
 using UnityEngine;
 
 namespace SynthOfRage.Scripts.Gameplay.Unit

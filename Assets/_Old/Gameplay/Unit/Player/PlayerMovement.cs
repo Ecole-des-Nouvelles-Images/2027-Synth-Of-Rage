@@ -1,6 +1,6 @@
-using _Old.BPM_System;
-using _Old.Gameplay.Common.Modules;
 using _Old.Gameplay.Unit.Player.Movement.Utils;
+using SynthOfRage.Scripts.Gameplay.Common.Modules;
+using SynthOfRage.Scripts.Gameplay.OldBpm;
 using UnityEngine;
 
 namespace _Old.Gameplay.Unit.Player

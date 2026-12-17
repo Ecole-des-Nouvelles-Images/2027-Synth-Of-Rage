@@ -1,6 +1,6 @@
 #if UNITY_EDITOR
 
-using _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem.CameraShakes;
+using SynthOfRage.Scripts.Gameplay.Camera.CameraShakes;
 using UnityEditor;
 
 namespace SynthOfRage.Scripts.Editor.CustomEditor

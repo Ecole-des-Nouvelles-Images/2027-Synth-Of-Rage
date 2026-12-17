@@ -1,5 +1,5 @@
 using System;
-using _Old.Gameplay.Core;
+using SynthOfRage.Scripts.Gameplay.Managers;
 using SynthOfRage.Scripts.Utilities;
 using UnityEngine;
 
@@ -63,7 +63,7 @@ namespace _Old.Gameplay
 
             if (group?.Spawners == null || group.Spawners.Length == 0)
             {
-                Debug.LogWarning("[SpawnerManager] Empty combat group.");
+                UnityEngine.Debug.LogWarning("[SpawnerManager] Empty combat group.");
                 return;
             }
 

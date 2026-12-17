@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using _Old;
-using _Old.BPM_System;
-using _Old.Gameplay.Common.Modules;
 using _Old.Gameplay.Unit.Player;
+using SynthOfRage.Scripts.Gameplay.Common.Modules;
 using SynthOfRage.Scripts.Gameplay.Interfaces;
+using SynthOfRage.Scripts.Gameplay.OldBpm;
 using UnityEngine;
 
 namespace _Dev.Christopher.Scripts
