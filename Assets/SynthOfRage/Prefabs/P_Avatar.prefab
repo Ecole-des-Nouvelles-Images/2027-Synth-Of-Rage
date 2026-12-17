@@ -330,7 +330,7 @@ MonoBehaviour:
     Command: 2
   - Data: {fileID: 11400000, guid: e748f88d5dfefdb4a8e4206b51c0a64d, type: 2}
     Command: 7
-  _maxHP: 0
+  _maxHP: 100
   AvatarHurtbox: {fileID: 1089552557360117124}
   _startingMovementSpace: {fileID: 0}
 --- !u!114 &9221220167944191655
