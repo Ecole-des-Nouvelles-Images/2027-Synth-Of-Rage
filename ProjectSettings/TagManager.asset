@@ -10,6 +10,7 @@ TagManager:
   - HitBox
   - RenderCam
   - Pickup
+  - PlayerRoot
   layers:
   - Default
   - TransparentFX

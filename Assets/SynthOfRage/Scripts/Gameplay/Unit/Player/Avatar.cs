@@ -465,7 +465,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
             _pendingExternalMovement = Vector3.zero;
 
             if (FSM && FSM.IsRunning && FSM.DefaultState != null)
-                FSM.ForceState(FSM.DefaultState);
+                FSM.ReturnToDefaultState();
         }
 
         #region External Movement
