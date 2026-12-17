@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem;
 using SynthOfRage.Scripts.Debug;
-using SynthOfRage.Scripts.Gameplay.Camera;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.Serialization;

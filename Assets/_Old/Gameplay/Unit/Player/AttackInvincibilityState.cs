@@ -1,4 +1,4 @@
-using SynthOfRage.Scripts.Gameplay.Common.Modules;
+using _Old.Gameplay.Common.Modules;
 using UnityEngine;
 
 namespace _Old.Gameplay.Unit.Player
