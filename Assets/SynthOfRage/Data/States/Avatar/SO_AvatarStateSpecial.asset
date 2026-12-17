@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e5ff15a9f3b445f98e4572d6fb36af6, type: 3}
+  m_Name: SO_AvatarStateSpecial
+  m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.Gameplay.SO.States.SpecialStateSO
+  DatalessState: 1
+  CanBeCancellable: 0
+  _cancelPriority: 10
+  StatePhases:
+    _sequence: []
