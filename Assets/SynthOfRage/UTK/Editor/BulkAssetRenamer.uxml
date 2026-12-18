@@ -1,0 +1,32 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<UXML xmlns:uie="UnityEditor.UIElements" xmlns="UnityEngine.UIElements">
+    <!-- Bulk rename window layout. BulkAssetRenamerWindow.CreateGUI loads this asset, clones it into the
+         window root and wires every element by its name. One-off styling stays inline here (a .uss is NOT
+         required for that); move repeated styles to a BulkAssetRenamer.uss if they grow.
+         Note: on 6000.7.0b2 HelpBox lives in the default UnityEngine.UIElements namespace (no uie: prefix). -->
+    <VisualElement name="container" style="padding: 8px; flex-grow: 1;">
+        <VisualElement name="mode-row" style="flex-direction: row;">
+            <Button name="assets-mode-button" text="Assets"/>
+            <Button name="scene-mode-button" text="Scene Objects"/>
+        </VisualElement>
+        <HelpBox name="help-box" message-type="Info" text="" style="margin-bottom: 10px; font-size: 15px;"/>
+        <VisualElement name="selection-row" style="flex-direction: row;">
+            <Label name="selection-label" text="" style="flex-grow: 1;"/>
+            <Button name="refresh-button" text="Refresh Selection"/>
+        </VisualElement>
+        <Toggle name="include-children-toggle" label="Include children of selection" value="true"
+                tooltip="Scene Objects mode only: also plan the rename of every descendant of the selected GameObjects."/>
+        <TextField name="prefix-field" label="Prefix" tooltip="Prepended to every name. '{n}' becomes the running number when numbering is on."/>
+        <TextField name="suffix-field" label="Suffix" tooltip="Appended to every name. '{n}' becomes the running number when numbering is on."/>
+        <TextField name="find-field" label="Find" tooltip="Text searched inside the current name. Leave empty to skip the replacement."/>
+        <TextField name="replace-field" label="Replace" tooltip="Replacement for Find. Leave empty to delete the found text."/>
+       <Toggle name="match-case-toggle" label="Match case" value="true" tooltip="Case-sensitive find/replace."/>
+        <Toggle name="use-regex-toggle" label="Use regex" value="false" tooltip="Treat Find as a regex pattern; Replace may use $ capture-group references (e.g. $1). Invalid patterns are flagged as errors in the preview."/>
+       <Toggle name="numbering-toggle" label="Replace {n} numbering" tooltip="Replace '{n}' in Prefix/Suffix by a running number."/>
+       <IntegerField name="numbering-start-field" label="Numbering start" value="1" tooltip="Number given to the first item of the plan."/>
+       <Button name="build-preview-button" text="Build Preview"/>
+        <ScrollView name="preview-list" mode="Vertical" style="flex-grow: 1; flex-shrink: 1;"/>
+        <Label name="status-label" text=""/>
+        <Button name="apply-button" text="Apply Rename"/>
+    </VisualElement>
+</UXML>
