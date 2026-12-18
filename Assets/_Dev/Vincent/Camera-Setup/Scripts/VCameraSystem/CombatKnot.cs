@@ -22,10 +22,9 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
         [Tooltip("Movement Space utilisé pendant ce combat.")]
         [SerializeField] private Transform _movementSpace;
 
-        [FormerlySerializedAs("nextMovementSpace")]
         [Header("Next Movement Space")]
         [Tooltip("Movement Space utilisé après la fin de ce combat.")]
-        [SerializeField] private MovementSpace _nextMovementSpace;
+        private MovementSpace _nextMovementSpace;
 
         [FormerlySerializedAs("cameraPresetSo")]
         [Header("Camera")]

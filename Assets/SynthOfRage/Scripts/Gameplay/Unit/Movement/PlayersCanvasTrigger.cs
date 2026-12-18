@@ -1,7 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
-using _Old.Gameplay;
+using SynthOfRage.Scripts.Gameplay.Managers;
 using UnityEngine;
+using UnityEngine.Serialization;
 using Avatar = SynthOfRage.Scripts.Gameplay.Unit.Player.Avatar;
 
 namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
@@ -23,87 +24,90 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
             FirstPlayerEnters
         }
 
-        [Header("References")]
-        [SerializeField] private PlayerManager playerManager;
-        [SerializeField] private Collider triggerVolume;
-        [SerializeField] private Canvas targetCanvas;
-        [SerializeField] private CanvasGroup canvasGroup;
+        [Header("References")] private PlayerManager _playerManager;
+        [FormerlySerializedAs("triggerVolume")] [SerializeField] private Collider _triggerVolume;
+        [FormerlySerializedAs("targetCanvas")] [SerializeField] private Canvas _targetCanvas;
+        [FormerlySerializedAs("canvasGroup")] [SerializeField] private CanvasGroup _canvasGroup;
 
+        [FormerlySerializedAs("detectionMode")]
         [Header("Detection")]
-        [SerializeField] private DetectionMode detectionMode = DetectionMode.FirstPlayerEnters;
-        [SerializeField, Min(0.02f)] private float detectionRefreshInterval = 0.05f;
-        [SerializeField, Min(0f)] private float boundsTolerance = 0.02f;
+        [SerializeField] private DetectionMode _detectionMode = DetectionMode.FirstPlayerEnters;
+        [FormerlySerializedAs("detectionRefreshInterval")] [SerializeField, Min(0.02f)] private float _detectionRefreshInterval = 0.05f;
+        [FormerlySerializedAs("boundsTolerance")] [SerializeField, Min(0f)] private float _boundsTolerance = 0.02f;
 
+        [FormerlySerializedAs("fadeInDuration")]
         [Header("Fade In")]
-        [SerializeField, Min(0f)] private float fadeInDuration = 0.5f;
+        [SerializeField, Min(0f)] private float _fadeInDuration = 0.5f;
 
+        [FormerlySerializedAs("hideCanvasOnAwake")]
         [Header("Behaviour")]
-        [SerializeField] private bool hideCanvasOnAwake = true;
-        [SerializeField] private bool triggerOnce = true;
+        [SerializeField] private bool _hideCanvasOnAwake = true;
+        [FormerlySerializedAs("triggerOnce")] [SerializeField] private bool _triggerOnce = true;
 
+        [FormerlySerializedAs("showDebugLogs")]
         [Header("Debug")]
-        [SerializeField] private bool showDebugLogs = true;
+        [SerializeField] private bool _showDebugLogs = true;
 
-        private readonly List<Avatar> activePlayers = new();
-        private readonly HashSet<Avatar> uniquePlayers = new();
+        private readonly List<Avatar> _activePlayers = new();
+        private readonly HashSet<Avatar> _uniquePlayers = new();
 
-        private float nextDetectionTime;
-        private bool hasTriggered;
-        private bool isFading;
-        private Coroutine fadeCoroutine;
+        private float _nextDetectionTime;
+        private bool _hasTriggered;
+        private bool _isFading;
+        private Coroutine _fadeCoroutine;
 
         private void Awake()
         {
-            if (triggerVolume == null)
-                triggerVolume = GetComponent<Collider>();
+            if (!_triggerVolume)
+                _triggerVolume = GetComponent<Collider>();
 
-            if (triggerVolume != null)
-                triggerVolume.isTrigger = true;
+            if (_triggerVolume)
+                _triggerVolume.isTrigger = true;
 
-            if (targetCanvas != null)
+            if (_targetCanvas)
             {
-                if (canvasGroup == null)
-                    canvasGroup = targetCanvas.GetComponent<CanvasGroup>();
+                if (!_canvasGroup)
+                    _canvasGroup = _targetCanvas.GetComponent<CanvasGroup>();
 
-                if (canvasGroup == null)
-                    canvasGroup = targetCanvas.gameObject.AddComponent<CanvasGroup>();
+                if (!_canvasGroup)
+                    _canvasGroup = _targetCanvas.gameObject.AddComponent<CanvasGroup>();
 
-                if (hideCanvasOnAwake)
+                if (_hideCanvasOnAwake)
                 {
-                    canvasGroup.alpha = 0f;
-                    canvasGroup.interactable = false;
-                    canvasGroup.blocksRaycasts = false;
-                    targetCanvas.gameObject.SetActive(false);
+                    _canvasGroup.alpha = 0f;
+                    _canvasGroup.interactable = false;
+                    _canvasGroup.blocksRaycasts = false;
+                    _targetCanvas.gameObject.SetActive(false);
                 }
             }
 
-            if (triggerVolume == null)
+            if (!_triggerVolume)
                 UnityEngine.Debug.LogError($"[{nameof(PlayersCanvasTrigger)}] {name}: no Collider found.", this);
 
-            if (targetCanvas == null)
+            if (!_targetCanvas)
                 UnityEngine.Debug.LogError($"[{nameof(PlayersCanvasTrigger)}] {name}: no Canvas assigned.", this);
         }
 
         private void OnEnable()
         {
-            nextDetectionTime = 0f;
+            _nextDetectionTime = 0f;
         }
 
         private void Update()
         {
-            if (hasTriggered && triggerOnce)
+            if (_hasTriggered && _triggerOnce)
                 return;
 
-            if (Time.unscaledTime < nextDetectionTime)
+            if (Time.unscaledTime < _nextDetectionTime)
                 return;
 
-            nextDetectionTime = Time.unscaledTime + detectionRefreshInterval;
+            _nextDetectionTime = Time.unscaledTime + _detectionRefreshInterval;
             RefreshPlayers();
 
-            if (activePlayers.Count == 0)
+            if (_activePlayers.Count == 0)
                 return;
 
-            bool conditionMet = detectionMode == DetectionMode.FirstPlayerEnters
+            bool conditionMet = _detectionMode == DetectionMode.FirstPlayerEnters
                 ? IsAnyPlayerInside()
                 : AreAllPlayersInside();
 
@@ -115,14 +119,14 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
 
         private void RefreshPlayers()
         {
-            activePlayers.Clear();
-            uniquePlayers.Clear();
+            _activePlayers.Clear();
+            _uniquePlayers.Clear();
 
-            if (playerManager)
-                playerManager.GetActivePlayers(activePlayers);
+            if (_playerManager)
+                _playerManager.GetActivePlayers(_activePlayers);
 
             // Fallback while PlayerManager is not assigned or has not registered players yet.
-            if (activePlayers.Count == 0)
+            if (_activePlayers.Count == 0)
             {
                 Avatar[] sceneAvatars = FindObjectsByType<Avatar>();
                 for (int i = 0; i < sceneAvatars.Length; i++)
@@ -130,26 +134,26 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
                     Avatar avatar = sceneAvatars[i];
                     if (avatar && avatar.isActiveAndEnabled && avatar.gameObject.activeInHierarchy)
                     {
-                        activePlayers.Add(avatar);
+                        _activePlayers.Add(avatar);
                     }
                 }
             }
 
-            for (int i = activePlayers.Count - 1; i >= 0; i--)
+            for (int i = _activePlayers.Count - 1; i >= 0; i--)
             {
-                Avatar avatar = activePlayers[i];
-                if (avatar == null || !avatar.isActiveAndEnabled || !avatar.gameObject.activeInHierarchy || !uniquePlayers.Add(avatar))
+                Avatar avatar = _activePlayers[i];
+                if (!avatar || !avatar.isActiveAndEnabled || !avatar.gameObject.activeInHierarchy || !_uniquePlayers.Add(avatar))
                 {
-                    activePlayers.RemoveAt(i);
+                    _activePlayers.RemoveAt(i);
                 }
             }
         }
 
         private bool IsAnyPlayerInside()
         {
-            for (int i = 0; i < activePlayers.Count; i++)
+            for (int i = 0; i < _activePlayers.Count; i++)
             {
-                if (IsPlayerInside(activePlayers[i]))
+                if (IsPlayerInside(_activePlayers[i]))
                     return true;
             }
 
@@ -158,12 +162,12 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
 
         private bool AreAllPlayersInside()
         {
-            if (activePlayers.Count == 0)
+            if (_activePlayers.Count == 0)
                 return false;
 
-            for (int i = 0; i < activePlayers.Count; i++)
+            for (int i = 0; i < _activePlayers.Count; i++)
             {
-                if (!IsPlayerInside(activePlayers[i]))
+                if (!IsPlayerInside(_activePlayers[i]))
                     return false;
             }
 
@@ -172,22 +176,22 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
 
         private bool IsPlayerInside(Avatar avatar)
         {
-            if (avatar == null ||
-                triggerVolume == null ||
-                !triggerVolume.enabled ||
-                !triggerVolume.gameObject.activeInHierarchy)
+            if (!avatar ||
+                !_triggerVolume ||
+                !_triggerVolume.enabled ||
+                !_triggerVolume.gameObject.activeInHierarchy)
             {
                 return false;
             }
 
             CharacterController characterController = avatar.GetComponent<CharacterController>();
-            if (characterController != null &&
+            if (characterController &&
                 characterController.enabled &&
                 characterController.gameObject.activeInHierarchy)
             {
                 Bounds playerBounds = characterController.bounds;
-                playerBounds.Expand(boundsTolerance * 2f);
-                return triggerVolume.bounds.Intersects(playerBounds);
+                playerBounds.Expand(_boundsTolerance * 2f);
+                return _triggerVolume.bounds.Intersects(playerBounds);
             }
 
             // Fallback for Avatars without a root CharacterController.
@@ -195,7 +199,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
             for (int i = 0; i < colliders.Length; i++)
             {
                 Collider playerCollider = colliders[i];
-                if (playerCollider == null ||
+                if (!playerCollider ||
                     !playerCollider.enabled ||
                     !playerCollider.gameObject.activeInHierarchy ||
                     playerCollider.isTrigger)
@@ -204,8 +208,8 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
                 }
 
                 Bounds playerBounds = playerCollider.bounds;
-                playerBounds.Expand(boundsTolerance * 2f);
-                if (triggerVolume.bounds.Intersects(playerBounds))
+                playerBounds.Expand(_boundsTolerance * 2f);
+                if (_triggerVolume.bounds.Intersects(playerBounds))
                     return true;
             }
 
@@ -214,95 +218,95 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
 
         private void ShowCanvas()
         {
-            if (targetCanvas == null)
+            if (!_targetCanvas)
             {
                 UnityEngine.Debug.LogError($"[{nameof(PlayersCanvasTrigger)}] {name}: cannot display Canvas because no Canvas is assigned.", this);
                 return;
             }
 
-            if (isFading || (canvasGroup != null && canvasGroup.alpha >= 1f))
+            if (_isFading || (_canvasGroup && _canvasGroup.alpha >= 1f))
                 return;
 
-            targetCanvas.gameObject.SetActive(true);
-            targetCanvas.enabled = true;
+            _targetCanvas.gameObject.SetActive(true);
+            _targetCanvas.enabled = true;
 
-            if (canvasGroup == null)
+            if (!_canvasGroup)
             {
-                canvasGroup = targetCanvas.GetComponent<CanvasGroup>();
-                if (canvasGroup == null)
-                    canvasGroup = targetCanvas.gameObject.AddComponent<CanvasGroup>();
+                _canvasGroup = _targetCanvas.GetComponent<CanvasGroup>();
+                if (!_canvasGroup)
+                    _canvasGroup = _targetCanvas.gameObject.AddComponent<CanvasGroup>();
             }
 
-            hasTriggered = true;
+            _hasTriggered = true;
 
-            if (fadeCoroutine != null)
-                StopCoroutine(fadeCoroutine);
+            if (_fadeCoroutine != null)
+                StopCoroutine(_fadeCoroutine);
 
-            fadeCoroutine = StartCoroutine(FadeCanvasIn());
+            _fadeCoroutine = StartCoroutine(FadeCanvasIn());
 
-            if (showDebugLogs)
+            if (_showDebugLogs)
             {
                 UnityEngine.Debug.Log(
-                    $"[{nameof(PlayersCanvasTrigger)}] Canvas fade-in started: {targetCanvas.name}. " +
-                    $"Duration: {fadeInDuration:0.##}s. Detection mode: {detectionMode}.",
+                    $"[{nameof(PlayersCanvasTrigger)}] Canvas fade-in started: {_targetCanvas.name}. " +
+                    $"Duration: {_fadeInDuration:0.##}s. Detection mode: {_detectionMode}.",
                     this);
             }
         }
 
         private IEnumerator FadeCanvasIn()
         {
-            isFading = true;
+            _isFading = true;
 
-            canvasGroup.alpha = 0f;
-            canvasGroup.interactable = false;
-            canvasGroup.blocksRaycasts = false;
+            _canvasGroup.alpha = 0f;
+            _canvasGroup.interactable = false;
+            _canvasGroup.blocksRaycasts = false;
 
-            if (fadeInDuration <= 0f)
+            if (_fadeInDuration <= 0f)
             {
-                canvasGroup.alpha = 1f;
+                _canvasGroup.alpha = 1f;
             }
             else
             {
                 float elapsed = 0f;
-                while (elapsed < fadeInDuration)
+                while (elapsed < _fadeInDuration)
                 {
                     elapsed += Time.unscaledDeltaTime;
-                    canvasGroup.alpha = Mathf.Clamp01(elapsed / fadeInDuration);
+                    _canvasGroup.alpha = Mathf.Clamp01(elapsed / _fadeInDuration);
                     yield return null;
                 }
 
-                canvasGroup.alpha = 1f;
+                _canvasGroup.alpha = 1f;
             }
 
-            canvasGroup.interactable = true;
-            canvasGroup.blocksRaycasts = true;
+            _canvasGroup.interactable = true;
+            _canvasGroup.blocksRaycasts = true;
 
-            isFading = false;
-            fadeCoroutine = null;
+            _isFading = false;
+            _fadeCoroutine = null;
         }
 
         private void OnDisable()
         {
-            if (fadeCoroutine != null)
+            if (_fadeCoroutine != null)
             {
-                StopCoroutine(fadeCoroutine);
-                fadeCoroutine = null;
+                StopCoroutine(_fadeCoroutine);
+                _fadeCoroutine = null;
             }
 
-            isFading = false;
+            _isFading = false;
         }
 
         private void OnValidate()
         {
-            detectionRefreshInterval = Mathf.Max(0.02f, detectionRefreshInterval);
-            boundsTolerance = Mathf.Max(0f, boundsTolerance);
-            fadeInDuration = Mathf.Max(0f, fadeInDuration);
+            _detectionRefreshInterval = Mathf.Max(0.02f, _detectionRefreshInterval);
+            _boundsTolerance = Mathf.Max(0f, _boundsTolerance);
+            _fadeInDuration = Mathf.Max(0f, _fadeInDuration);
         }
 
         private void OnDrawGizmosSelected()
         {
-            Collider volume = triggerVolume != null ? triggerVolume : GetComponent<Collider>();
-            if (volume == null)
+            Collider volume = _triggerVolume ? _triggerVolume : GetComponent<Collider>();
+            if (!volume)
                 return;
 
             Gizmos.color = new Color(0.1f, 0.8f, 1f, 0.8f);

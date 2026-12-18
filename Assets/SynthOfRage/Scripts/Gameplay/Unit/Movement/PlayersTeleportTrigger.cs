@@ -1,7 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem;
-using _Old.Gameplay;
+using SynthOfRage.Scripts.Gameplay.Managers;
 using UnityEngine;
 using UnityEngine.Serialization;
 using Avatar = SynthOfRage.Scripts.Gameplay.Unit.Player.Avatar;
@@ -27,9 +27,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
             FirstPlayerEnters
         }
 
-        [FormerlySerializedAs("playerManager")]
-        [Header("References")]
-        [SerializeField] private PlayerManager _playerManager;
+        [Header("References")] private PlayerManager _playerManager;
         [FormerlySerializedAs("triggerVolume")] [SerializeField] private Collider _triggerVolume;
         [FormerlySerializedAs("screenFade")] [SerializeField] private CanvasGroup _screenFade;
         [FormerlySerializedAs("cameraSetup")] [SerializeField] private VCameraSetupFollow _cameraSetup;
@@ -218,7 +216,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
             // PlayerManager remains the preferred source, but it is not required
             // for trigger detection. A missing or not-yet-populated manager used
             // to make the trigger silently ignore every player.
-            if (_playerManager != null)
+            if (_playerManager)
                 _playerManager.GetActivePlayers(_activePlayers);
 
             // Fallback: discover active Avatars directly in the scene. This also

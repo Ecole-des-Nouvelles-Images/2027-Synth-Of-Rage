@@ -2,10 +2,7 @@
 
 using System;
 using System.Collections.Generic;
-using SynthOfRage.Scripts.Gameplay.Common.Modules;
 using Unity.Scripting.LifecycleManagement;
-using Object = UnityEngine.Object;
-using Avatar = SynthOfRage.Scripts.Gameplay.Unit.Player.Avatar;
 
 namespace SynthOfRage.Scripts.Debug
 {
@@ -41,44 +38,46 @@ namespace SynthOfRage.Scripts.Debug
         /// </summary>
         [AutoStaticsCleanup]
         private static readonly List<PropertySetter> _propertySetterRegistry = new() {
-            new PropertySetter(
-                "Avatar",
-                "HP",
-                valueStr =>
-                {
-                    Avatar avatar = Object.FindAnyObjectByType<Avatar>();
-                    if (!avatar) {
-                        UnityEngine.Debug.Log($"[DebugUtils] set-property {{Avatar HP}}: can't find object Avatar in the scene");
-                        return;
-                    }
-                    if (!int.TryParse(valueStr, out int newHP)) {
-                        UnityEngine.Debug.Log($"[DebugUtils] set-property {{Avatar HP}}: can't parse value '{valueStr}'");
-                        return;
-                    }
-
-                    avatar.GetComponent<HealthModule>().Set(newHP, false);
-                    UnityEngine.Debug.Log($"[DebugUtils] set-property {{Avatar HP}} → {newHP}");
-                }
-            ),
-            new PropertySetter(
-                "Avatar",
-                "MaxHP",
-                valueStr =>
-                {
-                    Avatar avatar = Object.FindAnyObjectByType<Avatar>();
-                    if (!avatar) {
-                        UnityEngine.Debug.Log($"[DebugUtils] set-property {{Avatar MaxHP}}: can't find object Avatar in the scene");
-                        return;
-                    }
-                    if (!int.TryParse(valueStr, out int newMaxHP)) {
-                        UnityEngine.Debug.Log($"[DebugUtils] set-property {{Avatar MaxHP}}: can't parse value '{valueStr}'");
-                        return;
-                    }
-
-                    avatar.GetComponent<HealthModule>().Set(newMaxHP, true, true);
-                    UnityEngine.Debug.Log($"[DebugUtils] set-property {{Avatar MaxHP}} → {newMaxHP}");
-                }
-            ),
+            /* TODO: Fix the debug command with the latest HP system */
+            // new PropertySetter(
+            //     "Avatar",
+            //     "HP",
+            //     valueStr =>
+            //     {
+            //         Avatar avatar = Object.FindAnyObjectByType<Avatar>();
+            //         if (!avatar) {
+            //             UnityEngine.Debug.Log($"[DebugUtils] set-property {{Avatar HP}}: can't find object Avatar in the scene");
+            //             return;
+            //         }
+            //         if (!int.TryParse(valueStr, out int newHP)) {
+            //             UnityEngine.Debug.Log($"[DebugUtils] set-property {{Avatar HP}}: can't parse value '{valueStr}'");
+            //             return;
+            //         }
+            //
+            //         avatar.GetComponent<HealthModule>().Set(newHP, false);
+            //         UnityEngine.Debug.Log($"[DebugUtils] set-property {{Avatar HP}} → {newHP}");
+            //     }
+            // ),
+            /* TODO: Fix the debug command with the latest HP system */
+            // new PropertySetter(
+            //     "Avatar",
+            //     "MaxHP",
+            //     valueStr =>
+            //     {
+            //         Avatar avatar = Object.FindAnyObjectByType<Avatar>();
+            //         if (!avatar) {
+            //             UnityEngine.Debug.Log($"[DebugUtils] set-property {{Avatar MaxHP}}: can't find object Avatar in the scene");
+            //             return;
+            //         }
+            //         if (!int.TryParse(valueStr, out int newMaxHP)) {
+            //             UnityEngine.Debug.Log($"[DebugUtils] set-property {{Avatar MaxHP}}: can't parse value '{valueStr}'");
+            //             return;
+            //         }
+            //
+            //         avatar.GetComponent<HealthModule>().Set(newMaxHP, true, true);
+            //         UnityEngine.Debug.Log($"[DebugUtils] set-property {{Avatar MaxHP}} → {newMaxHP}");
+            //     }
+            // ),
         };
 
         /// <summary>

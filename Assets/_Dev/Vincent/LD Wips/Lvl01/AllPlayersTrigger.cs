@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using _Old.Gameplay;
 using SynthOfRage.Scripts.Gameplay.Unit.Movement;
 using SynthOfRage.Scripts.Utilities.Render;
 using UnityEngine;
@@ -34,9 +33,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             FirstPlayerEnters
         }
 
-        [FormerlySerializedAs("playerManager")]
-        [Header("References")]
-        [SerializeField] private PlayerManager _playerManager;
+        [Header("References")] private PlayerManager _playerManager;
         [FormerlySerializedAs("triggerVolume")] [SerializeField] private Collider _triggerVolume;
 
         [FormerlySerializedAs("detectionMode")]
