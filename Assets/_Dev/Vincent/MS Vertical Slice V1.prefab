@@ -3609,7 +3609,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5964837953906110127}
   m_Layer: 0
-  m_Name: GameObject
+  m_Name: MS Vertical Slice V1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
