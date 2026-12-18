@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 1772129734616285601}
   - component: {fileID: 3636604037706104269}
   - component: {fileID: 8537780765365691961}
+  - component: {fileID: -7509616708659867352}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: Untagged
@@ -193,6 +194,20 @@ MonoBehaviour:
     FrequencyGain: 1
     Duration: 1
     m_NoiseOffsets: {x: 0, y: 0, z: 0}
+--- !u!114 &-7509616708659867352
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2752422148073347678}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86c6556701af9e04380698b89f691b6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FMODUnity::FMODUnity.StudioListener
+  nonRigidbodyVelocity: 0
+  attenuationObject: {fileID: 0}
 --- !u!1 &3227948666672956783
 GameObject:
   m_ObjectHideFlags: 0
@@ -3328,77 +3343,66 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 20e67c466014f2b459659e3f32e66b57, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_Dev.Vincent.Camera_Setup.Scripts.VCameraSetup_Follow
-  autoScrollCamera: {fileID: 5147609645319040780}
-  autoScrollRotationRoot: {fileID: 3126925358573702893}
-  combatCamera: {fileID: 4932846233581211615}
-  autoScrollDolly: {fileID: 8146094518815498612}
-  gameplaySplineContainer: {fileID: 1410585924098110111}
-  gameplayProjectionSamples: 2000
-  gameplayProjectionSearchWindow: 3
-  blendProjectionSearchWindow: 12
-  gameplayProjectionWarningDistance: 5
-  projectionContinuityWeight: 0.2
-  debugGameplaySpline: 0
-  playerManager: {fileID: 0}
-  initialMovementSpace: {fileID: 0}
-  playerLeashEnabled: 1
-  maximumPlayerSpacing: 10
-  playerLeashSmoothTime: 0.08
-  playerLeashMaxCorrectionSpeed: 30
-  debugPlayerLeash: 0
-  protectCameraDuringPlayer1Respawn: 1
-  player1FallDetectionHeight: -10
-  player1RespawnRecoveryDelay: 0.5
-  player1RespawnDetectionDistance: 5
-  player1RespawnRecoverySmoothTime: 1
-  debugPlayer1Respawn: 0
-  constrainAllPlayersToCamera: 1
-  cameraBoundaryOffsetLeft: 0.1
-  cameraBoundaryOffsetRight: 0.1
-  cameraBoundaryOffsetBottom: 0.1
-  cameraBoundaryOffsetTop: 0.1
-  cameraConstraintSmoothTime: 0.05
-  cameraConstraintMaxCorrectionSpeed: 40
-  debugCameraConstraint: 1
-  drawCameraConstraintGizmos: 1
-  drawCameraConstraintGizmosAlways: 1
-  debugBoundsReferenceDepth: 10
-  debugBoundsVisualScale: 1
-  drawBoundsAtEachPlayerDepth: 1
-  drawDebugBoundsMarkers: 1
-  drawDebugBoundsLabels: 1
-  followSmoothTime: 0.25
-  blendFollowSmoothTime: 0.25
-  blendTargetMaxSpeed: 3
-  framingCorrectionEnabled: 1
-  framingTargetOffset: {x: 0, y: 1, z: 0}
-  desiredViewportX: 0.5
-  horizontalDeadZoneHalfWidth: 0.18
-  maxHorizontalCorrectionAngle: 4
-  horizontalCorrectionSmoothTime: 0.18
-  framingMultiplierDuringBlend: 0
-  outputCamera: {fileID: 6657012510632301283}
-  groupFramingEnabled: 1
-  groupFramingMargin: 1.2
-  minGroupFieldOfView: 45
-  maxGroupFieldOfView: 75
-  groupFovSmoothTime: 0.25
-  combatEnabled: 0
-  combatKnots:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  combatTolerance: 0.01
-  useCombatStem: 1
-  combatStemId: Drums_C
-  debugEnabled: 0
+  _autoScrollCamera: {fileID: 5147609645319040780}
+  _autoScrollRotationRoot: {fileID: 3126925358573702893}
+  _combatCamera: {fileID: 4932846233581211615}
+  _autoScrollDolly: {fileID: 8146094518815498612}
+  _gameplaySplineContainer: {fileID: 1410585924098110111}
+  _gameplayProjectionSamples: 2000
+  _gameplayProjectionSearchWindow: 3
+  _blendProjectionSearchWindow: 12
+  _gameplayProjectionWarningDistance: 5
+  _projectionContinuityWeight: 0.2
+  _debugGameplaySpline: 0
+  _avatars: []
+  _avatarRefreshInterval: 0.5
+  _initialMovementSpace: {fileID: 0}
+  _playerLeashEnabled: 1
+  _maximumPlayerSpacing: 10
+  _playerLeashSmoothTime: 0.08
+  _playerLeashMaxCorrectionSpeed: 30
+  _debugPlayerLeash: 0
+  _protectCameraDuringPlayer1Respawn: 1
+  _player1FallDetectionHeight: -10
+  _player1RespawnRecoveryDelay: 0.5
+  _player1RespawnDetectionDistance: 5
+  _player1RespawnRecoverySmoothTime: 1
+  _debugPlayer1Respawn: 0
+  _constrainAllPlayersToCamera: 1
+  _cameraBoundaryOffsetLeft: 0.1
+  _cameraBoundaryOffsetRight: 0.1
+  _cameraBoundaryOffsetBottom: 0.1
+  _cameraBoundaryOffsetTop: 0.1
+  _cameraConstraintSmoothTime: 0.05
+  _cameraConstraintMaxCorrectionSpeed: 40
+  _debugCameraConstraint: 1
+  _drawCameraConstraintGizmos: 1
+  _drawCameraConstraintGizmosAlways: 1
+  _debugBoundsReferenceDepth: 10
+  _debugBoundsVisualScale: 1
+  _drawBoundsAtEachPlayerDepth: 1
+  _drawDebugBoundsMarkers: 1
+  _drawDebugBoundsLabels: 1
+  _followSmoothTime: 0.25
+  _blendFollowSmoothTime: 0.25
+  _blendTargetMaxSpeed: 3
+  _framingCorrectionEnabled: 1
+  _framingTargetOffset: {x: 0, y: 1, z: 0}
+  _desiredViewportX: 0.5
+  _horizontalDeadZoneHalfWidth: 0.18
+  _maxHorizontalCorrectionAngle: 4
+  _horizontalCorrectionSmoothTime: 0.18
+  _framingMultiplierDuringBlend: 0
+  _outputCamera: {fileID: 6657012510632301283}
+  _groupFramingEnabled: 1
+  _groupFramingMargin: 1.2
+  _minGroupFieldOfView: 45
+  _maxGroupFieldOfView: 75
+  _groupFovSmoothTime: 0.25
+  _combatManager: {fileID: 0}
+  _useCombatStem: 1
+  _combatStemId: Drums_C
+  _debugEnabled: 0
 --- !u!114 &7719000864597553667
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3464,5 +3468,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a2aa975f813ca9f498b7d3686680407f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.CameraSystem.CameraShakeManager
-  impulseSource: {fileID: 7719000864597553667}
-  debugEnabled: 0
+  _impulseSource: {fileID: 7719000864597553667}
+  _debugEnabled: 0

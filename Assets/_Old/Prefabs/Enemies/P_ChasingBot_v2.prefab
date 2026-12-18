@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 4353614825614424940}
   - component: {fileID: 1857714326487899576}
   - component: {fileID: 3681911036486495885}
+  - component: {fileID: 6341553141922969658}
   m_Layer: 7
   m_Name: HurtCollider
   m_TagString: Untagged
@@ -125,6 +126,37 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 126
   m_CollisionDetection: 2
+--- !u!114 &6341553141922969658
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7589879528162080959}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a6610d2e704f1648819acc8d7460285, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FMODUnity::FMODUnity.StudioEventEmitter
+  CollisionTag: Player
+  EventReference:
+    Guid:
+      Data1: -438522215
+      Data2: 1207522976
+      Data3: -1937704023
+      Data4: 939475924
+    Path: event:/Combat/Hit_Success
+  Event: 
+  EventPlayTrigger: 3
+  EventStopTrigger: 4
+  AllowFadeout: 1
+  TriggerOnce: 0
+  Preload: 0
+  NonRigidbodyVelocity: 0
+  Params: []
+  OverrideAttenuation: 0
+  OverrideMinDistance: 1
+  OverrideMaxDistance: 20
 --- !u!1 &7848842198103019176
 GameObject:
   m_ObjectHideFlags: 0
@@ -431,9 +463,6 @@ MonoBehaviour:
   _attackDurationBeats: 1
   _attackCooldownBeats: 1
   _fallbackBPM: 87
-  _enableHitConfirmCombo: 1
-  _comboEveryBeats: 1.5
-  _requireComboRange: 1
   _syncAttackAnimationSpeed: 1
   _attackSpeedParameter: AttackSpeed
   _attackClipFrames: 60
@@ -441,7 +470,6 @@ MonoBehaviour:
   _attackColor: {r: 1, g: 0.5518868, b: 0.5518868, a: 1}
   _hitStartFrame: 10
   _hitEndFrame01: 25
-  _hitEndFrame02: 30
   _spriteRenderer: {fileID: 8592611151959225744}
   _animator: {fileID: 2182655559030908427}
   _rotationRoot: {fileID: 8773182339248956847}
