@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="AudioFile" id="{1cd248f7-986c-423d-ab1e-e5b08ea62dc9}">
+		<property name="assetPath">
+			<value>TestStems/SFX_M_SoR_TestSong_FightDrums.wav</value>
+		</property>
+		<property name="isStreaming">
+			<value>true</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>44.0999985</value>
+		</property>
+		<property name="channelCount">
+			<value>2</value>
+		</property>
+		<property name="length">
+			<value>16.151360544217688</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{f4c81803-5177-4549-bcda-62bb3c400fc5}</destination>
+		</relationship>
+	</object>
+</objects>
