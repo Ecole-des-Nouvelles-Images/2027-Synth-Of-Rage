@@ -5,8 +5,9 @@ using Unity.Scripting.LifecycleManagement;
 
 using SynthOfRage.Scripts.Debug.FSMMonitor;
 using SynthOfRage.Scripts.Debug.Performance;
+using SynthOfRage.Scripts.Gameplay.Unit.Player;
 using SynthOfRage.Scripts.Utilities;
-using AvatarController = _Old.Gameplay.Unit.Player.AvatarController;
+
 
 namespace SynthOfRage.Scripts.Debug.Console
 {

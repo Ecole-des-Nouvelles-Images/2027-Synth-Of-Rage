@@ -2,10 +2,10 @@
 
 using System;
 using System.Collections.Generic;
+using SynthOfRage.Scripts.Gameplay.Common.Modules;
 using Unity.Scripting.LifecycleManagement;
-
-using Avatar = _Old.Gameplay.Unit.Player.Avatar;
 using Object = UnityEngine.Object;
+using Avatar = SynthOfRage.Scripts.Gameplay.Unit.Player.Avatar;
 
 namespace SynthOfRage.Scripts.Debug
 {
@@ -56,7 +56,7 @@ namespace SynthOfRage.Scripts.Debug
                         return;
                     }
 
-                    avatar.HealthModule.Set(newHP, false);
+                    avatar.GetComponent<HealthModule>().Set(newHP, false);
                     UnityEngine.Debug.Log($"[DebugUtils] set-property {{Avatar HP}} → {newHP}");
                 }
             ),
@@ -75,7 +75,7 @@ namespace SynthOfRage.Scripts.Debug
                         return;
                     }
 
-                    avatar.HealthModule.Set(newMaxHP, true, true);
+                    avatar.GetComponent<HealthModule>().Set(newMaxHP, true, true);
                     UnityEngine.Debug.Log($"[DebugUtils] set-property {{Avatar MaxHP}} → {newMaxHP}");
                 }
             ),
