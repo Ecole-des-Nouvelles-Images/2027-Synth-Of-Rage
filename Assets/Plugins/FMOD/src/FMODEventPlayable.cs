@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Playables;
 using UnityEngine.Timeline;
@@ -9,11 +10,11 @@ using UnityEngine.Serialization;
 
 namespace FMODUnity
 {
-    [System.Serializable]
-    public class FMODEventPlayable : PlayableAsset, ITimelineClipAsset
+    [Serializable]
+    public partial class FMODEventPlayable : PlayableAsset, ITimelineClipAsset
     {
         [FormerlySerializedAs("template")]
-        public FMODEventPlayableBehavior Template = new FMODEventPlayableBehavior();
+        public FMODEventPlayableBehavior Template = new();
 
         [FormerlySerializedAs("eventLength")]
         public float EventLength; //In seconds.
@@ -37,7 +38,8 @@ namespace FMODUnity
         [NonSerialized]
         public bool CachedParameters = false;
 
-        public static event System.EventHandler<EventArgs> OnCreatePlayable;
+        [AutoStaticsCleanup]
+        public static event EventHandler<EventArgs> OnCreatePlayable;
 
         private FMODEventPlayableBehavior behavior;
 
@@ -110,7 +112,7 @@ namespace FMODUnity
             else
             {
                 // Handled by the editor auditioning system.
-                EventArgs args = new EventArgs();
+                EventArgs args = new();
                 OnCreatePlayable.Invoke(this, args);
             }
 
@@ -177,7 +179,7 @@ namespace FMODUnity
     }
 
     [Serializable]
-    public class FMODEventPlayableBehavior : PlayableBehaviour
+    public partial class FMODEventPlayableBehavior : PlayableBehaviour
     {
         public FMODEventPlayableBehavior()
         {
@@ -189,9 +191,9 @@ namespace FMODUnity
             public FMOD.Studio.EventInstance eventInstance { get; set; }
         }
 
-        public static event System.EventHandler<EventArgs> Enter;
-        public static event System.EventHandler<EventArgs> Exit;
-        public static event System.EventHandler<EventArgs> GraphStop;
+        [AutoStaticsCleanup] public static event EventHandler<EventArgs> Enter;
+        [AutoStaticsCleanup] public static event EventHandler<EventArgs> Exit;
+        [AutoStaticsCleanup] public static event EventHandler<EventArgs> GraphStop;
 
         [FormerlySerializedAs("eventReference")]
         public EventReference EventReference;
@@ -204,7 +206,7 @@ namespace FMODUnity
         public ParamRef[] Parameters = new ParamRef[0];
 
         [FormerlySerializedAs("parameterLinks")]
-        public List<ParameterAutomationLink> ParameterLinks = new List<ParameterAutomationLink>();
+        public List<ParameterAutomationLink> ParameterLinks = new();
 
         [NonSerialized]
         public GameObject TrackTargetObject;
@@ -279,7 +281,7 @@ namespace FMODUnity
                 else
                 {
                     // Handled by the editor auditioning system.
-                    EventArgs args = new EventArgs();
+                    EventArgs args = new();
                     Enter.Invoke(this, args);
                     eventInstance = args.eventInstance;
                 }
@@ -307,7 +309,7 @@ namespace FMODUnity
                 else
                 {
                     // Handled by the editor auditioning system.
-                    EventArgs args = new EventArgs();
+                    EventArgs args = new();
                     args.eventInstance = eventInstance;
                     Exit.Invoke(this, args);
                 }
@@ -365,7 +367,7 @@ namespace FMODUnity
             else
             {
                 // Handled by the editor auditioning system.
-                EventArgs args = new EventArgs();
+                EventArgs args = new();
                 args.eventInstance = eventInstance;
                 GraphStop.Invoke(this, args);
             }

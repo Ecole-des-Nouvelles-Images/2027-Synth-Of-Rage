@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="Workspace" id="{392ba51c-482c-47e7-b054-ce8fee8660b6}">
+		<property name="builtBanksOutputDirectory">
+			<value>../Assets/SynthOfRage/Audio/Banks</value>
+		</property>
+		<property name="builtBanksMirrorBrowserFolderHierarchy">
+			<value>true</value>
+		</property>
+		<relationship name="masterEventFolder">
+			<destination>{e6adb1d6-74f1-41a5-8514-adafaefac998}</destination>
+		</relationship>
+		<relationship name="masterTagFolder">
+			<destination>{86032f62-50c6-4653-b588-9eef8bb740d8}</destination>
+		</relationship>
+		<relationship name="masterEffectPresetFolder">
+			<destination>{8ac7d213-0053-4681-a92f-ce48fec6b82c}</destination>
+		</relationship>
+		<relationship name="masterParameterPresetFolder">
+			<destination>{fb5986ab-d143-4054-8d77-af98133adb14}</destination>
+		</relationship>
+		<relationship name="masterBankFolder">
+			<destination>{6b46b0cc-27d0-49bf-b9c4-e032e899768d}</destination>
+		</relationship>
+		<relationship name="masterSandboxFolder">
+			<destination>{820c16ed-9864-4dd2-81a9-6feb613e842f}</destination>
+		</relationship>
+		<relationship name="masterAssetFolder">
+			<destination>{f4c81803-5177-4549-bcda-62bb3c400fc5}</destination>
+		</relationship>
+		<relationship name="mixer">
+			<destination>{47edb7d1-74fb-46b3-85fa-9cd886de3f34}</destination>
+		</relationship>
+		<relationship name="profilerSessionFolder">
+			<destination>{52231ed8-bcc6-4294-b14c-c3a97643517d}</destination>
+		</relationship>
+		<relationship name="platforms">
+			<destination>{ce9cd680-a85d-4152-935f-16fe77c7c906}</destination>
+		</relationship>
+	</object>
+</objects>

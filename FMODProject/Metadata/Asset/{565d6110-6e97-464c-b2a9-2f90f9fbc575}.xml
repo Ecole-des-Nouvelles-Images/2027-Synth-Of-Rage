@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="EncodableAsset" id="{565d6110-6e97-464c-b2a9-2f90f9fbc575}">
+		<property name="assetPath">
+			<value>_Common/Clips/</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{f4c81803-5177-4549-bcda-62bb3c400fc5}</destination>
+		</relationship>
+	</object>
+</objects>

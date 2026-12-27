@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="EncodableAsset" id="{81c6763e-b42b-4fcc-a6b4-fbeeac4de349}">
+		<property name="assetPath">
+			<value>_Common/SFX/</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{f4c81803-5177-4549-bcda-62bb3c400fc5}</destination>
+		</relationship>
+	</object>
+</objects>
