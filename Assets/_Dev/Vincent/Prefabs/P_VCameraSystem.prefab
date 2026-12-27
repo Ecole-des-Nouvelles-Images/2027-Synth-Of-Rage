@@ -10,7 +10,6 @@ GameObject:
   m_Component:
   - component: {fileID: 8693539345458049387}
   - component: {fileID: 6657012510632301283}
-  - component: {fileID: 8961655592646518606}
   - component: {fileID: 1772129734616285601}
   - component: {fileID: 3636604037706104269}
   - component: {fileID: 8537780765365691961}
@@ -88,14 +87,6 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!81 &8961655592646518606
-AudioListener:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2752422148073347678}
-  m_Enabled: 1
 --- !u!114 &1772129734616285601
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -602,8 +593,6 @@ MonoBehaviour:
   _maxGroupFieldOfView: 75
   _groupFovSmoothTime: 0.25
   _combatManager: {fileID: 0}
-  _useCombatStem: 1
-  _combatStemId: Drums_C
   _debugEnabled: 0
 --- !u!114 &7719000864597553667
 MonoBehaviour:
