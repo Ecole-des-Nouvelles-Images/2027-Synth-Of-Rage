@@ -2,7 +2,7 @@
 <objects serializationModel="Studio.02.03.00">
 	<object class="Workspace" id="{392ba51c-482c-47e7-b054-ce8fee8660b6}">
 		<property name="builtBanksOutputDirectory">
-			<value>../Assets/SynthOfRage/Audio/Banks</value>
+			<value>Build</value>
 		</property>
 		<property name="builtBanksMirrorBrowserFolderHierarchy">
 			<value>true</value>
@@ -35,7 +35,7 @@
 			<destination>{52231ed8-bcc6-4294-b14c-c3a97643517d}</destination>
 		</relationship>
 		<relationship name="platforms">
-			<destination>{ce9cd680-a85d-4152-935f-16fe77c7c906}</destination>
+			<destination>{91f12091-e924-48b9-8f47-a818fd3d7914}</destination>
 		</relationship>
 	</object>
 </objects>

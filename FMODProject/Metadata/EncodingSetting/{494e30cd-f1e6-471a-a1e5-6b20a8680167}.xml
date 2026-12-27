@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <objects serializationModel="Studio.02.03.00">
-	<object class="EncodingSetting" id="{e9e0d487-2842-46bb-a6eb-4648826f14ac}">
+	<object class="EncodingSetting" id="{494e30cd-f1e6-471a-a1e5-6b20a8680167}">
 		<property name="encodingFormat">
 			<value>3</value>
 		</property>
@@ -8,10 +8,10 @@
 			<value>37</value>
 		</property>
 		<relationship name="platform">
-			<destination>{ce9cd680-a85d-4152-935f-16fe77c7c906}</destination>
+			<destination>{91f12091-e924-48b9-8f47-a818fd3d7914}</destination>
 		</relationship>
 		<relationship name="encodable">
-			<destination>{ce9cd680-a85d-4152-935f-16fe77c7c906}</destination>
+			<destination>{91f12091-e924-48b9-8f47-a818fd3d7914}</destination>
 		</relationship>
 	</object>
 </objects>

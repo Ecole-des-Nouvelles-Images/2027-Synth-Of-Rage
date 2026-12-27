@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <objects serializationModel="Studio.02.03.00">
-	<object class="Platform" id="{ce9cd680-a85d-4152-935f-16fe77c7c906}">
+	<object class="Platform" id="{91f12091-e924-48b9-8f47-a818fd3d7914}">
 		<property name="hardwareType">
 			<value>0</value>
 		</property>
 		<property name="name">
-			<value>Windows</value>
+			<value>Desktop</value>
 		</property>
 		<property name="subDirectory">
-			<value>Windows</value>
+			<value>Desktop</value>
 		</property>
 		<property name="speakerFormat">
 			<value>5</value>
