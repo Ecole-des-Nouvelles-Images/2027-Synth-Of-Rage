@@ -164,7 +164,7 @@ namespace SynthOfRage.Scripts.Editor.CustomEditor
                 CombatSpawner spawner =
                     spawnersProperty.GetArrayElementAtIndex(i).objectReferenceValue as CombatSpawner;
 
-                if (spawner == null)
+                if (!spawner)
                     continue;
 
                 int total = spawner.TotalCount;

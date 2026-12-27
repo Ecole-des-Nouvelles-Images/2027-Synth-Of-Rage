@@ -120,7 +120,7 @@ namespace SynthOfRage.Scripts.Debug.MovementSpace
 
         private void FixedUpdate()
         {
-            if (_characterController == null || !_characterController.enabled)
+            if (!_characterController || !_characterController.enabled)
                 return;
 
             float deltaTime = Time.fixedDeltaTime;

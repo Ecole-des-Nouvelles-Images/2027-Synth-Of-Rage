@@ -65,7 +65,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.CombatContainer
             if (!Application.isPlaying || !_initialized)
                 return;
 
-            if (_activeCombatContainer != null)
+            if (_activeCombatContainer)
             {
                 CombatContainer.FightState state = _activeCombatContainer.State;
 
@@ -101,7 +101,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.CombatContainer
             {
                 CombatContainer container = _combatContainers[i];
 
-                if (container == null ||
+                if (!container ||
                     _processedCombatKnotIndices.Contains(container.KnotIndex))
                     continue;
 
@@ -179,7 +179,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.CombatContainer
             {
                 CombatContainer container = _combatContainers[i];
 
-                if (container == null)
+                if (!container)
                     continue;
 
                 if (container.KnotIndex < 0 ||

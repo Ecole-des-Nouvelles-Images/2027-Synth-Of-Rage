@@ -217,7 +217,7 @@ namespace SynthOfRage.Scripts.FX
 
         private void FixedUpdate()
         {
-            if (!_initialized || _realtimeLight == null)
+            if (!_initialized || !_realtimeLight)
                 Initialize();
 
             if (_coneMesh)

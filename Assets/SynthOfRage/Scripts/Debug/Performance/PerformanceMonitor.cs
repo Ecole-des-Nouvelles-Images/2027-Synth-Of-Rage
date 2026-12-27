@@ -46,7 +46,7 @@ namespace SynthOfRage.Scripts.Debug.Performance
 
             DebugUI.SetPanelVisible(DebugUI.PerfPanel, _isVisible);
 
-            Log.Debug($"monitor is now {(_isVisible ? "ENABLED" : "DISABLED")}.", true);
+            Log.Debug($"monitor is now {(_isVisible ? "ENABLED" : "DISABLED")}.", important: true);
         }
 
         private void ResetMeasurements()

@@ -24,34 +24,37 @@ namespace SynthOfRage.Scripts.Debug
         /// inject the responsible class and calling method name before the actual log message.
         /// </summary>
         /// <param name="message">The desired log message to display.</param>
+        /// <param name="context"><b>(optional)</b> The object associated with this log, forwarded to the underlying <see cref="Debug.Log(object, UnityEngine.Object)"/> call.<br/>
+        /// Clicking the message in the Console pings this object in the Hierarchy. Pass <c>this</c> from a <see cref="UnityEngine.Object"/>-derived caller,<br/>
+        /// or leave <c>null</c> for plain C# callers.</param>
         /// <param name="important"><b>(optional)</b> Should the message have a stronger emphasis. Apply a slightly different format if <c>true</c>.</param>
         /// <param name="member"><b>(optional)</b> The method name of the parent function calling the log.<br/>
         /// The <c>[CallerMemberName]</c> attribute allows the compiler to pick up and inject the caller name automatically.</param>
         [MethodImpl(MethodImplOptions.NoInlining)]
-        public static void Info(string message, bool important = false, [CallerMemberName] string member = "")
+        public static void Info(string message, UnityEngine.Object context = null, bool important = false, [CallerMemberName] string member = "")
         {
-            Emit(ELogLevel.Info, message, important, member);
+            Emit(ELogLevel.Info, message, context, important, member);
         }
 
         /// <inheritdoc cref="Info"/>
         [MethodImpl(MethodImplOptions.NoInlining)]
-        public static void Warn(string message, bool important = false, [CallerMemberName] string member = "")
+        public static void Warn(string message, UnityEngine.Object context = null, bool important = false, [CallerMemberName] string member = "")
         {
-            Emit(ELogLevel.Warning, message, important, member);
+            Emit(ELogLevel.Warning, message, context, important, member);
         }
 
         /// <inheritdoc cref="Info"/>
         [MethodImpl(MethodImplOptions.NoInlining)]
-        public static void Error(string message, bool important = false, [CallerMemberName] string member = "")
+        public static void Error(string message, UnityEngine.Object context = null, bool important = false, [CallerMemberName] string member = "")
         {
-            Emit(ELogLevel.Error, message, important, member);
+            Emit(ELogLevel.Error, message, context, important, member);
         }
 
         /// <inheritdoc cref="Info"/>
         [MethodImpl(MethodImplOptions.NoInlining)]
-        public static void Debug(string message, bool important = false, [CallerMemberName] string member = "")
+        public static void Debug(string message, UnityEngine.Object context = null, bool important = false, [CallerMemberName] string member = "")
         {
-            Emit(ELogLevel.Debug, message, important, member);
+            Emit(ELogLevel.Debug, message, context, important, member);
         }
 
         /// <summary>
@@ -59,14 +62,17 @@ namespace SynthOfRage.Scripts.Debug
         /// and heavy functions.
         /// </summary>
         /// <param name="message">The message to log.</param>
+        /// <param name="context"><b>(optional)</b> The object associated with this log, forwarded to the underlying <see cref="Debug.Log(object, UnityEngine.Object)"/> call.<br/>
+        /// Clicking the message in the Console pings this object in the Hierarchy. Pass <c>this</c> from a <see cref="UnityEngine.Object"/>-derived caller,<br/>
+        /// or leave <c>null</c> for plain C# callers.</param>
         /// <param name="level">The gravity of the error.</param>
         /// <param name="important"><b>(optional)</b> Should the message have a stronger emphasis. Apply a slightly different format if <c>true</c>.</param>
         /// <param name="member"><b>(optional)</b> The method name of the parent function calling the log.<br/>
         /// The <c>[CallerMemberName]</c> attribute allows the compiler to pick up and inject the caller name automatically.</param>
         /// <typeparam name="T">The parent class that calls the log</typeparam>
-        public static void Static<T>(string message, ELogLevel level = ELogLevel.Info, bool important = false, [CallerMemberName] string member = "")
+        public static void Static<T>(string message, UnityEngine.Object context = null, ELogLevel level = ELogLevel.Info, bool important = false, [CallerMemberName] string member = "")
         {
-            Emit(level, message, important, member, typeof(T).Name);
+            Emit(level, message, context, important, member, typeof(T).Name);
         }
 
         /// <summary>
@@ -75,11 +81,12 @@ namespace SynthOfRage.Scripts.Debug
         /// </summary>
         /// <param name="level">The gravity of the error.</param>
         /// <param name="message">The message to log.</param>
+        /// <param name="context">The object associated with this log, forwarded to the underlying <see cref="Debug.Log(object, UnityEngine.Object)"/> call. May be <c>null</c>.</param>
         /// <param name="important">Should the message be treated as important and displayed with emphasis.</param>
         /// <param name="member">The caller name, often injected by <see cref="CallerMemberNameAttribute">[CallerMemberName]</see> attribute</param>
         /// <param name="className"><b>(optional)</b> If not provided, the method generate a <see cref="StackTrace"/> do determine it.</param>
         [MethodImpl(MethodImplOptions.NoInlining)]
-        private static void Emit(ELogLevel level, string message, bool important, string member, string className = null)
+        private static void Emit(ELogLevel level, string message, UnityEngine.Object context, bool important, string member, string className = null)
         {
             if (className == null)
             {
@@ -95,13 +102,13 @@ namespace SynthOfRage.Scripts.Debug
             switch (level)
             {
                 case ELogLevel.Warning:
-                    UnityEngine.Debug.LogWarning(formatted);
+                    UnityEngine.Debug.LogWarning(formatted, context);
                     break;
                 case ELogLevel.Error:
-                    UnityEngine.Debug.LogError(formatted);
+                    UnityEngine.Debug.LogError(formatted, context);
                     break;
                 default:
-                    UnityEngine.Debug.Log(formatted);
+                    UnityEngine.Debug.Log(formatted, context);
                     break;
             }
         }

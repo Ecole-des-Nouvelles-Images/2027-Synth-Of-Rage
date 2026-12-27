@@ -31,7 +31,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
 
             foreach (CharacterController controller in _riders)
             {
-                if (controller == null) continue;
+                if (!controller) continue;
                 _pendingDeltas[controller] = delta;
             }
         }

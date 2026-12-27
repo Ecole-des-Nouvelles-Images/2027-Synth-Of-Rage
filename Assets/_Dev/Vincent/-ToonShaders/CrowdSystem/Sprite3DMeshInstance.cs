@@ -190,10 +190,10 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
         private void LateUpdate()
         {
-            if (!_isInitialized || _generatedMesh == null || _isUpdating)
+            if (!_isInitialized || !_generatedMesh || _isUpdating)
                 return;
 
-            Camera cam = _targetCamera != null
+            Camera cam = _targetCamera
                 ? _targetCamera
                 : Camera.main;
 

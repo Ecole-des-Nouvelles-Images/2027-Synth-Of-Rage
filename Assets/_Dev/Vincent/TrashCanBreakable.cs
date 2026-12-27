@@ -3,76 +3,85 @@ using SynthOfRage.Scripts.Gameplay.Interfaces;
 using SynthOfRage.Scripts.Gameplay.Unit;
 using SynthOfRage.Scripts.Gameplay.Unit.CombatContainer;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace _Dev.Vincent
 {
     [DisallowMultipleComponent]
     public sealed class TrashCanBreakable : MonoBehaviour, IDamageable
     {
+        [FormerlySerializedAs("fragments")]
         [Header("Fragments")]
-        [SerializeField] private Rigidbody[] fragments;
+        [SerializeField] private Rigidbody[] _fragments;
 
+        [FormerlySerializedAs("fragmentShrinkDelay")]
         [Header("Fragment Cleanup")]
-        [SerializeField, Min(0f)] private float fragmentShrinkDelay = 0.5f;
-        [SerializeField, Min(0.01f)] private float fragmentShrinkDuration = 0.4f;
+        [SerializeField, Min(0f)] private float _fragmentShrinkDelay = 0.5f;
+        [FormerlySerializedAs("fragmentShrinkDuration")] [SerializeField, Min(0.01f)] private float _fragmentShrinkDuration = 0.4f;
 
+        [FormerlySerializedAs("explosionForce")]
         [Header("Physics")]
-        [SerializeField, Min(0f)] private float explosionForce = 5f;
-        [SerializeField, Min(0f)] private float upwardForce = 2f;
-        [SerializeField, Min(0f)] private float randomTorque = 3f;
+        [SerializeField, Min(0f)] private float _explosionForce = 5f;
+        [FormerlySerializedAs("upwardForce")] [SerializeField, Min(0f)] private float _upwardForce = 2f;
+        [FormerlySerializedAs("randomTorque")] [SerializeField, Min(0f)] private float _randomTorque = 3f;
 
+        [FormerlySerializedAs("physicalCollider")]
         [Header("Collision")]
         [Tooltip("Physical collider that blocks the player while the trash can is intact. It is disabled when the trash can breaks.")]
-        [SerializeField] private Collider physicalCollider;
-        [SerializeField] private CollisionDetectionMode collisionMode =
+        [SerializeField] private Collider _physicalCollider;
+        [FormerlySerializedAs("collisionMode")] [SerializeField] private CollisionDetectionMode _collisionMode =
             CollisionDetectionMode.ContinuousDynamic;
 
+        [FormerlySerializedAs("hitsToBreak")]
         [Header("Durability")]
-        [SerializeField, Min(1)] private int hitsToBreak = 3;
-        [SerializeField, Min(0.01f)] private float shakeDuration = 0.12f;
-        [SerializeField, Min(0f)] private float shakeMagnitude = 0.035f;
+        [SerializeField, Min(1)] private int _hitsToBreak = 3;
+        [FormerlySerializedAs("shakeDuration")] [SerializeField, Min(0.01f)] private float _shakeDuration = 0.12f;
+        [FormerlySerializedAs("shakeMagnitude")] [SerializeField, Min(0f)] private float _shakeMagnitude = 0.035f;
+        [FormerlySerializedAs("shakeTarget")]
         [Tooltip("Prefer assigning the visual mesh root so the trigger and physics root stay still.")]
-        [SerializeField] private Transform shakeTarget;
+        [SerializeField] private Transform _shakeTarget;
 
+        [FormerlySerializedAs("enemySpawner")]
         [Header("Enemy Spawn")]
-        [SerializeField] private CombatSpawner enemySpawner;
-        [SerializeField] private GameObject enemyPrefab;
+        [SerializeField] private CombatSpawner _enemySpawner;
+        [FormerlySerializedAs("enemyPrefab")] [SerializeField] private GameObject _enemyPrefab;
 
+        [FormerlySerializedAs("healthPickupSpawner")]
         [Header("Health Pickup")]
-        [SerializeField] private HealthPickupSpawner healthPickupSpawner;
+        [SerializeField] private HealthPickupSpawner _healthPickupSpawner;
 
-        private bool broken;
-        private int currentHits;
-        private int pendingDamage;
-        private int pendingHitCount;
-        private Vector3 pendingHitPosition;
-        private float shakeTimer;
-        private Vector3 shakeOrigin;
-        private Transform activeShakeTarget;
+        private bool _broken;
+        private int _currentHits;
+        private int _pendingDamage;
+        private int _pendingHitCount;
+        private Vector3 _pendingHitPosition;
+        private float _shakeTimer;
+        private Vector3 _shakeOrigin;
+        private Transform _activeShakeTarget;
 
-        private Vector3[] fragmentInitialScales;
-        private float fragmentCleanupTimer;
+        private Vector3[] _fragmentInitialScales;
+        private float _fragmentCleanupTimer;
 
         private void Awake()
         {
-            activeShakeTarget = shakeTarget != null ? shakeTarget : transform;
-            shakeOrigin = activeShakeTarget.localPosition;
+            _activeShakeTarget = _shakeTarget != null ? _shakeTarget : transform;
+            _shakeOrigin = _activeShakeTarget.localPosition;
 
-            fragmentInitialScales = new Vector3[fragments != null ? fragments.Length : 0];
+            _fragmentInitialScales = new Vector3[_fragments != null ? _fragments.Length : 0];
 
-            for (int i = 0; i < fragmentInitialScales.Length; i++)
+            for (int i = 0; i < _fragmentInitialScales.Length; i++)
             {
-                if (fragments != null)
+                if (_fragments != null)
                 {
-                    Rigidbody rb = fragments[i];
-                    if (rb == null) continue;
+                    Rigidbody rb = _fragments[i];
+                    if (!rb) continue;
 
-                    fragmentInitialScales[i] = rb.transform.localScale;
+                    _fragmentInitialScales[i] = rb.transform.localScale;
 
                     rb.isKinematic = true;
                     rb.useGravity = false;
                     rb.detectCollisions = false;
-                    rb.collisionDetectionMode = collisionMode;
+                    rb.collisionDetectionMode = _collisionMode;
                 }
             }
         }
@@ -83,84 +92,84 @@ namespace _Dev.Vincent
         /// </summary>
         public void Hit(int amount)
         {
-            if (broken || amount <= 0)
+            if (_broken || amount <= 0)
                 return;
 
-            pendingDamage += amount;
-            pendingHitCount++;
-            pendingHitPosition = transform.position - transform.forward;
+            _pendingDamage += amount;
+            _pendingHitCount++;
+            _pendingHitPosition = transform.position - transform.forward;
         }
 
         private void FixedUpdate()
         {
-            if (pendingDamage > 0 && !broken)
+            if (_pendingDamage > 0 && !_broken)
             {
-                currentHits += pendingDamage;
-                pendingDamage = 0;
+                _currentHits += _pendingDamage;
+                _pendingDamage = 0;
 
-                if (pendingHitCount > 0)
+                if (_pendingHitCount > 0)
                     StartShake();
 
-                pendingHitCount = 0;
+                _pendingHitCount = 0;
 
-                if (currentHits >= Mathf.Max(1, hitsToBreak))
-                    Break(pendingHitPosition);
+                if (_currentHits >= Mathf.Max(1, _hitsToBreak))
+                    Break(_pendingHitPosition);
             }
 
             UpdateShake();
 
-            if (broken)
+            if (_broken)
                 UpdateFragmentCleanup();
         }
 
         private void StartShake()
         {
-            if (activeShakeTarget == null || shakeMagnitude <= 0f || shakeDuration <= 0f)
+            if (_activeShakeTarget == null || _shakeMagnitude <= 0f || _shakeDuration <= 0f)
                 return;
 
-            shakeTimer = shakeDuration;
+            _shakeTimer = _shakeDuration;
         }
 
         private void UpdateShake()
         {
-            if (activeShakeTarget == null)
+            if (_activeShakeTarget == null)
                 return;
 
-            if (shakeTimer <= 0f)
+            if (_shakeTimer <= 0f)
             {
-                activeShakeTarget.localPosition = shakeOrigin;
+                _activeShakeTarget.localPosition = _shakeOrigin;
                 return;
             }
 
-            shakeTimer = Mathf.Max(0f, shakeTimer - Time.fixedDeltaTime);
-            float progress = shakeDuration > 0f ? shakeTimer / shakeDuration : 0f;
-            Vector3 offset = Random.insideUnitSphere * (shakeMagnitude * progress);
-            activeShakeTarget.localPosition = shakeOrigin + offset;
+            _shakeTimer = Mathf.Max(0f, _shakeTimer - Time.fixedDeltaTime);
+            float progress = _shakeDuration > 0f ? _shakeTimer / _shakeDuration : 0f;
+            Vector3 offset = Random.insideUnitSphere * (_shakeMagnitude * progress);
+            _activeShakeTarget.localPosition = _shakeOrigin + offset;
 
-            if (shakeTimer <= 0f)
-                activeShakeTarget.localPosition = shakeOrigin;
+            if (_shakeTimer <= 0f)
+                _activeShakeTarget.localPosition = _shakeOrigin;
         }
 
         private void Break(Vector3 hitPosition)
         {
-            broken = true;
-            pendingDamage = 0;
-            pendingHitCount = 0;
-            fragmentCleanupTimer = 0f;
+            _broken = true;
+            _pendingDamage = 0;
+            _pendingHitCount = 0;
+            _fragmentCleanupTimer = 0f;
 
             // Remove the solid collision so the player can pass through the destroyed prop.
-            if (physicalCollider != null)
-                physicalCollider.enabled = false;
+            if (_physicalCollider != null)
+                _physicalCollider.enabled = false;
 
-            if (activeShakeTarget != null)
-                activeShakeTarget.localPosition = shakeOrigin;
+            if (_activeShakeTarget != null)
+                _activeShakeTarget.localPosition = _shakeOrigin;
 
             Vector3 explosionDirection = (transform.position - hitPosition).normalized;
 
-            for (int i = 0; i < fragments.Length; i++)
+            for (int i = 0; i < _fragments.Length; i++)
             {
-                Rigidbody rb = fragments[i];
-                if (rb == null) continue;
+                Rigidbody rb = _fragments[i];
+                if (!rb) continue;
 
                 // Activation physique
                 rb.isKinematic = false;
@@ -168,30 +177,30 @@ namespace _Dev.Vincent
                 rb.detectCollisions = true;
 
                 // Collision réelle
-                rb.collisionDetectionMode = collisionMode;
+                rb.collisionDetectionMode = _collisionMode;
                 rb.interpolation = RigidbodyInterpolation.Interpolate;
 
                 // Propulsion
                 Vector3 direction =
-                    (explosionDirection + Vector3.up * upwardForce).normalized;
+                    (explosionDirection + Vector3.up * _upwardForce).normalized;
 
                 rb.AddForce(
-                    direction * explosionForce,
+                    direction * _explosionForce,
                     ForceMode.Impulse
                 );
 
                 rb.AddTorque(
-                    Random.insideUnitSphere * randomTorque,
+                    Random.insideUnitSphere * _randomTorque,
                     ForceMode.Impulse
                 );
             }
 
-            if (enemySpawner != null && enemyPrefab != null)
-                enemySpawner.SpawnEnemy(enemyPrefab);
+            if (_enemySpawner != null && _enemyPrefab != null)
+                _enemySpawner.SpawnEnemy(_enemyPrefab);
 
             // Spawn independently of the fragment cleanup.
-            if (healthPickupSpawner != null)
-                healthPickupSpawner.SpawnPickup();
+            if (_healthPickupSpawner != null)
+                _healthPickupSpawner.SpawnPickup();
             else
                 Log.Warn(
                     $"[{nameof(TrashCanBreakable)}] No HealthPickupSpawner assigned on {name}.",
@@ -200,20 +209,20 @@ namespace _Dev.Vincent
 
         private void UpdateFragmentCleanup()
         {
-            fragmentCleanupTimer += Time.fixedDeltaTime;
+            _fragmentCleanupTimer += Time.fixedDeltaTime;
 
-            if (fragmentCleanupTimer < fragmentShrinkDelay)
+            if (_fragmentCleanupTimer < _fragmentShrinkDelay)
                 return;
 
             float shrinkProgress = Mathf.Clamp01(
-                (fragmentCleanupTimer - fragmentShrinkDelay) /
-                fragmentShrinkDuration
+                (_fragmentCleanupTimer - _fragmentShrinkDelay) /
+                _fragmentShrinkDuration
             );
 
-            for (int i = 0; i < fragments.Length; i++)
+            for (int i = 0; i < _fragments.Length; i++)
             {
-                Rigidbody rb = fragments[i];
-                if (rb == null) continue;
+                Rigidbody rb = _fragments[i];
+                if (!rb) continue;
 
                 // Stop physics while the fragment is being removed.
                 if (shrinkProgress <= 0f)
@@ -223,7 +232,7 @@ namespace _Dev.Vincent
                 }
 
                 rb.transform.localScale = Vector3.Lerp(
-                    fragmentInitialScales[i],
+                    _fragmentInitialScales[i],
                     Vector3.zero,
                     shrinkProgress
                 );
@@ -238,25 +247,25 @@ namespace _Dev.Vincent
 
         private void OnDisable()
         {
-            pendingDamage = 0;
-            pendingHitCount = 0;
-            shakeTimer = 0f;
+            _pendingDamage = 0;
+            _pendingHitCount = 0;
+            _shakeTimer = 0f;
 
-            if (activeShakeTarget != null)
-                activeShakeTarget.localPosition = shakeOrigin;
+            if (_activeShakeTarget != null)
+                _activeShakeTarget.localPosition = _shakeOrigin;
         }
 
 #if UNITY_EDITOR
         private void OnValidate()
         {
-            hitsToBreak = Mathf.Max(1, hitsToBreak);
-            shakeDuration = Mathf.Max(0.01f, shakeDuration);
-            shakeMagnitude = Mathf.Max(0f, shakeMagnitude);
-            explosionForce = Mathf.Max(0f, explosionForce);
-            upwardForce = Mathf.Max(0f, upwardForce);
-            randomTorque = Mathf.Max(0f, randomTorque);
-            fragmentShrinkDelay = Mathf.Max(0f, fragmentShrinkDelay);
-            fragmentShrinkDuration = Mathf.Max(0.01f, fragmentShrinkDuration);
+            _hitsToBreak = Mathf.Max(1, _hitsToBreak);
+            _shakeDuration = Mathf.Max(0.01f, _shakeDuration);
+            _shakeMagnitude = Mathf.Max(0f, _shakeMagnitude);
+            _explosionForce = Mathf.Max(0f, _explosionForce);
+            _upwardForce = Mathf.Max(0f, _upwardForce);
+            _randomTorque = Mathf.Max(0f, _randomTorque);
+            _fragmentShrinkDelay = Mathf.Max(0f, _fragmentShrinkDelay);
+            _fragmentShrinkDuration = Mathf.Max(0.01f, _fragmentShrinkDuration);
         }
 #endif
     }

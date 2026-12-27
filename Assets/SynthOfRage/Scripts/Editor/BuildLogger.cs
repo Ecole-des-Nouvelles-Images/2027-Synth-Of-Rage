@@ -82,7 +82,7 @@ namespace SynthOfRage.Scripts.Editor
 
             File.WriteAllText(path, sb.ToString());
 
-            EditorApplication.delayCall += () => Log.Debug($"Build log written to {path}", true);
+            EditorApplication.delayCall += () => Log.Debug($"Build log written to {path}", important: true);
         }
 
         /// <summary>
@@ -136,7 +136,7 @@ namespace SynthOfRage.Scripts.Editor
             string path = GetLatestLogPath();
             if (path == null)
             {
-                Log.Debug("No build log found in " + LogDirectoryFull, true);
+                Log.Debug("No build log found in " + LogDirectoryFull, important: true);
                 return;
             }
             Application.OpenURL("file:///" + path.Replace('\\', '/'));
@@ -151,11 +151,11 @@ namespace SynthOfRage.Scripts.Editor
             string path = GetLatestLogPath();
             if (path == null)
             {
-                Log.Debug("No build log found in " + LogDirectoryFull, true);
+                Log.Debug("No build log found in " + LogDirectoryFull, important: true);
                 return;
             }
             EditorGUIUtility.systemCopyBuffer = path;
-            Log.Debug($"Copied to clipboard: {path}", true);
+            Log.Debug($"Copied to clipboard: {path}", important: true);
         }
 
         private static string[] GetLogFiles() =>
@@ -185,7 +185,7 @@ namespace SynthOfRage.Scripts.Editor
         {
             foreach (string log in logs)
                 File.Delete(log);
-            Log.Debug($"Deleted {logs.Length} build log(s) from {LogDirectoryFull}", true);
+            Log.Debug($"Deleted {logs.Length} build log(s) from {LogDirectoryFull}", important: true);
         }
 
         private static string NextLogFilePath()

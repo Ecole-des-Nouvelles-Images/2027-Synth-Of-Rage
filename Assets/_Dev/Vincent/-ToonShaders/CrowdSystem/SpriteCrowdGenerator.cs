@@ -457,7 +457,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             {
                 CrowdChunk chunk = _chunks[i];
 
-                if (chunk == null || chunk.Renderer == null)
+                if (chunk == null || !chunk.Renderer)
                     continue;
 
                 if (!chunk.Renderer.enabled)
@@ -611,7 +611,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             {
                 CrowdChunk chunk = _chunks[i];
 
-                if (chunk == null || chunk.Renderer == null)
+                if (chunk == null || !chunk.Renderer)
                     continue;
 
                 chunk.Renderer.GetPropertyBlock(_propertyBlock);
@@ -798,13 +798,13 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             {
                 CrowdChunk chunk = _chunks[i];
 
-                if (chunk == null || chunk.Renderer == null)
+                if (chunk == null || !chunk.Renderer)
                     continue;
 
                 Sprite3DOutlineToggle toggle =
                     chunk.Renderer.GetComponent<Sprite3DOutlineToggle>();
 
-                if (toggle == null)
+                if (!toggle)
                     continue;
 
                 TryConfigureOutline(toggle, on, _crowdAffectOtherOutlines);
@@ -822,13 +822,13 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             {
                 CrowdChunk chunk = _chunks[i];
 
-                if (chunk == null || chunk.Renderer == null)
+                if (chunk == null || !chunk.Renderer)
                     continue;
 
                 Sprite3DOutlineToggle toggle =
                     chunk.Renderer.GetComponent<Sprite3DOutlineToggle>();
 
-                if (toggle == null)
+                if (!toggle)
                     continue;
 
                 TryConfigureOutline(toggle, _crowdOutlineEnabled, on);
@@ -1707,7 +1707,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             {
                 CrowdChunk chunk = _chunks[i];
 
-                if (chunk != null && chunk.Mesh != null)
+                if (chunk != null && chunk.Mesh)
                     DestroyGeneratedObject(chunk.Mesh);
             }
 

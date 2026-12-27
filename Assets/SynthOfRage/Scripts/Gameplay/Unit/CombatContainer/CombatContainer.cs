@@ -207,7 +207,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.CombatContainer
                 for (int i = 0; i < wave.Spawners.Count; i++)
                 {
                     CombatSpawner spawner = wave.Spawners[i];
-                    if (spawner != null)
+                    if (spawner)
                         spawner.BeginWave();
                 }
             }
@@ -224,7 +224,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.CombatContainer
             for (int i = 0; i < wave.Spawners.Count; i++)
             {
                 CombatSpawner spawner = wave.Spawners[i];
-                if (spawner == null || !spawner.IsCompleted)
+                if (!spawner || !spawner.IsCompleted)
                     return false;
             }
 
@@ -323,7 +323,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.CombatContainer
 
             for (int i = 0; i < objects.Count; i++)
             {
-                if (objects[i] != null)
+                if (objects[i])
                     objects[i].SetActive(active);
             }
         }

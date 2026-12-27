@@ -1,6 +1,6 @@
 using System.Collections.Generic;
-using _Old.Gameplay.Unit.Player.Movement.Utils;
 using SynthOfRage.Scripts.Gameplay.SO.Camera;
+using SynthOfRage.Scripts.Gameplay.Unit.Movement;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -84,7 +84,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
             if (objects == null) return;
 
             for (int i = 0; i < objects.Count; i++)
-                if (objects[i] != null)
+                if (objects[i])
                     objects[i].SetActive(active);
         }
 

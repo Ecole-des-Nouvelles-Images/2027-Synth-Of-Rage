@@ -167,7 +167,7 @@ namespace SynthOfRage.Scripts.Editor.Tools.BulkRename
                 {
                     string candidate = directory + item.NewFileName;
                     if (!string.Equals(candidate, path, StringComparison.OrdinalIgnoreCase)
-                        && AssetDatabase.LoadAssetAtPath<Object>(candidate) != null)
+                        && AssetDatabase.LoadAssetAtPath<Object>(candidate))
                     {
                         item.Error = $"An asset already exists at '{candidate}'.";
                     }
@@ -270,13 +270,13 @@ namespace SynthOfRage.Scripts.Editor.Tools.BulkRename
 
             if (result.Success)
             {
-                Log.Info($"Bulk rename: {result.RenamedAssets} asset(s) renamed (files only — scene objects are not touched).", true);
+                Log.Info($"Bulk rename: {result.RenamedAssets} asset(s) renamed (files only — scene objects are not touched).", important: true);
             }
             else
             {
                 foreach (string error in result.Errors)
                     Log.Error($"Bulk rename error: {error}");
-                Log.Error($"Bulk rename finished with {result.Errors.Count} error(s): {result.RenamedAssets} asset(s) renamed.", true);
+                Log.Error($"Bulk rename finished with {result.Errors.Count} error(s): {result.RenamedAssets} asset(s) renamed.", important: true);
             }
 
             return result;
@@ -305,7 +305,7 @@ namespace SynthOfRage.Scripts.Editor.Tools.BulkRename
                         GameObject go = t.gameObject;
                         Object source = PrefabUtility.GetCorrespondingObjectFromOriginalSource(go);
 
-                        if (prefab != null && source is GameObject sourceGo && sourceGo == prefab)
+                        if (prefab && source is GameObject sourceGo && sourceGo == prefab)
                             matches.Add(GetHierarchyPath(go));
                         else if (go.name == oldBaseName)
                             matches.Add(GetHierarchyPath(go));
@@ -340,7 +340,7 @@ namespace SynthOfRage.Scripts.Editor.Tools.BulkRename
             for (int i = 0; i < objects.Count; i++)
             {
                 GameObject go = objects[i];
-                if (go == null)
+                if (!go)
                     continue;
                 string oldName = go.name;
                 string newName;
@@ -384,12 +384,12 @@ namespace SynthOfRage.Scripts.Editor.Tools.BulkRename
             // Second pass: collisions with an existing sibling, or several planned objects landing on the same name.
             foreach (SceneObjectPlanItem item in plan)
             {
-                if (item.HasError || item.Unchanged || item.Target == null)
+                if (item.HasError || item.Unchanged || !item.Target)
                     continue;
                 string key = item.ParentPath + item.NewName;
                 bool siblingExists;
                 Transform parent = item.Target.transform.parent;
-                if (parent != null)
+                if (parent)
                     siblingExists = parent.Cast<Transform>().Any(t => t.name == item.NewName && !plannedTargets.Contains(t.gameObject));
                 else
                     siblingExists = item.Target.scene.GetRootGameObjects().Any(r => r.name == item.NewName && !plannedTargets.Contains(r));
@@ -430,7 +430,7 @@ namespace SynthOfRage.Scripts.Editor.Tools.BulkRename
             foreach (SceneObjectPlanItem item in renameable)
             {
                 GameObject go = item.Target;
-                if (go == null)
+                if (!go)
                 {
                     result.Errors.Add($"{item.ParentPath}{item.OldName}: the GameObject no longer exists.");
                     continue;
@@ -456,12 +456,12 @@ namespace SynthOfRage.Scripts.Editor.Tools.BulkRename
 
             Undo.CollapseUndoOperations(group);
             if (result.Success)
-                Log.Info($"Bulk rename (scene objects): {result.RenamedGameObjects} GameObject(s) renamed. Affected scenes are marked dirty — save them with Ctrl+S.", true);
+                Log.Info($"Bulk rename (scene objects): {result.RenamedGameObjects} GameObject(s) renamed. Affected scenes are marked dirty — save them with Ctrl+S.", important: true);
             else
             {
                 foreach (string error in result.Errors)
                     Log.Error($"Bulk rename error: {error}");
-                Log.Error($"Bulk rename (scene objects) finished with {result.Errors.Count} error(s): {result.RenamedGameObjects} GameObject(s) renamed.", true);
+                Log.Error($"Bulk rename (scene objects) finished with {result.Errors.Count} error(s): {result.RenamedGameObjects} GameObject(s) renamed.", important: true);
             }
 
             return result;
@@ -472,7 +472,7 @@ namespace SynthOfRage.Scripts.Editor.Tools.BulkRename
         {
             var sb = new StringBuilder(go.name);
             Transform parent = go.transform.parent;
-            while (parent != null)
+            while (parent)
             {
                 sb.Insert(0, parent.name + "/");
                 parent = parent.parent;

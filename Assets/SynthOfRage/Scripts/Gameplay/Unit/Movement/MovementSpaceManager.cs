@@ -85,7 +85,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
             for (int i = 0; i < spaces.Length; i++)
             {
                 MovementSpace source = spaces[i];
-                if (source == null)
+                if (!source)
                     continue;
 
                 source.Debugger?.Draw(source, false);
@@ -125,7 +125,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
             for (int i = 0; i < players.Count; i++)
             {
                 GameObject player = players[i];
-                if (player == null)
+                if (!player)
                     continue;
 
                 Vector3 localPosition = source.WorldToLocalPointCached(player.transform.position);

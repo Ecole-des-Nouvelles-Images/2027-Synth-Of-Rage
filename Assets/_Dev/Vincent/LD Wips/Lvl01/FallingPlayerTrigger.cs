@@ -1,6 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
-using _Old.Gameplay.Common.Modules;
+using SynthOfRage.Scripts.Gameplay.Common.Modules;
 using UnityEngine;
 using UnityEngine.Serialization;
 using Avatar = SynthOfRage.Scripts.Gameplay.Unit.Player.Avatar;
@@ -143,14 +143,16 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
 
         private IEnumerator ProcessFallingPlayer(Avatar avatar)
         {
-            if (avatar == null)
+            if (avatar && !avatar)
                 yield break;
+
+            UnityEngine.Assertions.Assert.IsNotNull(avatar);
 
             _playersBeingProcessed.Add(avatar);
 
             HealthModule health = avatar.GetComponent<HealthModule>();
 
-            if (health == null)
+            if (!health)
                 health = avatar.GetComponentInChildren<HealthModule>(true);
 
             SpriteRenderer[] renderers = avatar.GetComponentsInChildren<SpriteRenderer>(true);
@@ -165,7 +167,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             };
 
             for (int i = 0; i < renderers.Length; i++)
-                state.RendererWasEnabled[i] = renderers[i] != null && renderers[i].enabled;
+                state.RendererWasEnabled[i] = renderers[i] && renderers[i].enabled;
 
             _activePlayers[avatar] = state;
 
@@ -174,19 +176,19 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             avatar.CancelMovementImmediately();
 
             // Apply damage before granting this trigger's temporary invulnerability.
-            if (health != null && _damage > 0)
+            if (health && _damage > 0)
             {
                 int appliedDamage = health.TakeDamage(_damage);
 
                 if (_showDebugLogs)
                     Debug.Log($"[{nameof(FallingPlayerTrigger)}] {avatar.name}: dégâts appliqués = {appliedDamage}.", this);
             }
-            else if (health == null && _damage > 0 && _showDebugLogs)
+            else if (!health && _damage > 0 && _showDebugLogs)
             {
                 Debug.LogWarning($"[{nameof(FallingPlayerTrigger)}] {avatar.name}: HealthModule introuvable, dégâts ignorés.", avatar);
             }
 
-            if (health != null && !health.IsAttackInvincible)
+            if (health && !health.IsAttackInvincible)
             {
                 health.EnableAttackInvincibility();
                 state.EnabledInvincibilityByTrigger = true;
@@ -219,7 +221,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
 
                     for (int i = 0; i < renderers.Length; i++)
                     {
-                        if (renderers[i] != null)
+                        if (renderers[i])
                             renderers[i].enabled = visible && state.RendererWasEnabled[i];
                     }
                 }
@@ -228,7 +230,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             }
 
             // Restore locomotion only after the final flicker has ended.
-            if (avatar != null)
+            if (avatar)
                 avatar.SetMovementLocked(false);
 
             RestorePlayerState(state);
@@ -238,10 +240,10 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             Physics.SyncTransforms();
             yield return new WaitForFixedUpdate();
 
-            if (avatar != null && _allowRetriggerAfterExit && !HasOtherColliderInside(avatar, null))
+            if (avatar && _allowRetriggerAfterExit && !HasOtherColliderInside(avatar, null))
                 _playersInside.Remove(avatar);
 
-            if (_showDebugLogs && avatar != null)
+            if (_showDebugLogs && avatar)
                 Debug.Log($"[{nameof(FallingPlayerTrigger)}] {avatar.name}: respawn terminé.", this);
         }
 
@@ -254,7 +256,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             {
                 for (int i = 0; i < state.Renderers.Length; i++)
                 {
-                    if (state.Renderers[i] != null)
+                    if (state.Renderers[i])
                         state.Renderers[i].enabled = state.RendererWasEnabled[i];
                 }
             }
@@ -277,7 +279,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             {
                 Collider candidate = colliders[i];
 
-                if (candidate == null ||
+                if (!candidate ||
                     candidate == exitingCollider ||
                     !candidate.enabled ||
                     !candidate.gameObject.activeInHierarchy)

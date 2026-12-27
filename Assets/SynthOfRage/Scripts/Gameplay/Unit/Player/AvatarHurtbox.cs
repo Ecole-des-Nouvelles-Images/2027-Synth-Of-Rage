@@ -18,7 +18,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
 
             Transform current = other.transform;
 
-            while (current != null)
+            while (current)
             {
                 if (current.CompareTag("Enemy"))
                 {

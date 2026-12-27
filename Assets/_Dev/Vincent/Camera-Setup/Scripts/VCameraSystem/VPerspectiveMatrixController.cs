@@ -63,7 +63,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
         private void LateUpdate()
         {
-            if (_targetCamera == null)
+            if (!_targetCamera)
                 _targetCamera = GetComponent<Camera>();
 
             ApplyProjection();

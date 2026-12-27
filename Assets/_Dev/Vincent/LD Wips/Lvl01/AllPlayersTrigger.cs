@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SynthOfRage.Scripts.Gameplay.Managers;
 using SynthOfRage.Scripts.Gameplay.Unit.Movement;
 using SynthOfRage.Scripts.Utilities.Render;
 using UnityEngine;
@@ -307,7 +308,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
                         !_carriedControllers.TryGetValue(
                             player,
                             out CharacterController controller) ||
-                        controller == null ||
+                        !controller ||
                         !controller.enabled)
                     {
                         invalidPlayers ??= new List<Avatar>();
@@ -450,7 +451,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             {
                 Avatar player = _activePlayers[i];
 
-                if (player == null ||
+                if (!player ||
                     !player.isActiveAndEnabled ||
                     !player.gameObject.activeInHierarchy)
                     continue;
@@ -485,7 +486,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
 
             foreach (Avatar player in _carriedPlayers)
             {
-                if (player == null || !_uniquePlayers.Contains(player))
+                if (!player || !_uniquePlayers.Contains(player))
                 {
                     stalePlayers ??= new List<Avatar>();
                     stalePlayers.Add(player);
@@ -550,7 +551,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             {
                 Collider playerCollider = playerColliders[i];
 
-                if (playerCollider == null ||
+                if (!playerCollider ||
                     !playerCollider.enabled ||
                     !playerCollider.gameObject.activeInHierarchy ||
                     playerCollider == _triggerVolume ||
@@ -784,7 +785,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             {
                 Avatar player = _activePlayers[i];
 
-                if (player == null ||
+                if (!player ||
                     !player.isActiveAndEnabled ||
                     !player.gameObject.activeInHierarchy)
                     continue;
@@ -867,7 +868,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
             {
                 Avatar player = _validPlayers[i];
 
-                if (player == null ||
+                if (!player ||
                     !player.isActiveAndEnabled ||
                     !player.gameObject.activeInHierarchy)
                     continue;
@@ -994,7 +995,7 @@ namespace _Dev.Vincent.LD_Wips.Lvl01
         {
             foreach (Avatar player in _carriedPlayers)
             {
-                if (player != null)
+                if (player)
                     _releasedUntilExit.Add(player);
             }
 

@@ -156,7 +156,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
                 return "NULL";
 
             string path = target.name;
-            while (target.parent != null)
+            while (target.parent)
             {
                 target = target.parent;
                 path = target.name + "/" + path;
@@ -487,7 +487,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Movement
 
             Gizmos.color = Color.yellow;
             for (int i = 0; i < _destinationPoints.Length; i++)
-                if (_destinationPoints[i] != null)
+                if (_destinationPoints[i])
                     Gizmos.DrawWireSphere(_destinationPoints[i].position, 0.15f);
         }
     }

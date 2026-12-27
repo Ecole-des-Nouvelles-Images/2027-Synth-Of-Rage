@@ -1,8 +1,8 @@
 using System.Collections;
 
 using _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem.CameraShakes;
-using _Old.BPM_System;
 using System.Collections.Generic;
+using SynthOfRage.Scripts.Debug;
 using SynthOfRage.Scripts.Gameplay.SO.Camera;
 using SynthOfRage.Scripts.Gameplay.Unit.CombatContainer;
 using SynthOfRage.Scripts.Gameplay.Unit.Movement;
@@ -14,7 +14,6 @@ using UnityEngine.Serialization;
 using UnityEngine.Splines;
 
 using Avatar = SynthOfRage.Scripts.Gameplay.Unit.Player.Avatar;
-using UnityDebug = UnityEngine.Debug;
 
 #if UNITY_EDITOR
 using UnityEditor;
@@ -201,8 +200,8 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
         [FormerlySerializedAs("useCombatStem")]
         [Header("Audio - Combat Stem")]
-        [SerializeField] private bool _useCombatStem = true;
-        [FormerlySerializedAs("combatStemId")] [SerializeField] private string _combatStemId = "Drums_C";
+        // [SerializeField] private bool _useCombatStem = true;
+        // [FormerlySerializedAs("combatStemId")] [SerializeField] private string _combatStemId = "Drums_C";
 
         [FormerlySerializedAs("debugEnabled")]
         [Header("Debug")]
@@ -345,7 +344,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
             if (_cameraSplineContainer == null)
             {
-                UnityDebug.LogError(
+                Log.Error(
                     $"[{nameof(VCameraSetupFollow)}] Aucun CameraSpline Container assigné.",
                     this
                 );
@@ -354,7 +353,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
             if (_gameplaySplineContainer == null)
             {
-                UnityDebug.LogError(
+                Log.Error(
                     $"[{nameof(VCameraSetupFollow)}] GameplaySpline non assignée.",
                     this
                 );
@@ -401,7 +400,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
             if (_combatManager != null)
                 _combatManager.Initialize(this, _autoScrollDolly, _cameraSplineContainer);
             else
-                UnityDebug.LogError(
+                Log.Error(
                     $"[{nameof(VCameraSetupFollow)}] Aucun CombatManager assigné.",
                     this
                 );
@@ -416,7 +415,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
         private void OnDisable()
         {
-            SetCombatStem(false);
+            SetCombatStem();
 
             _currentCombatContainer = null;
         }
@@ -628,7 +627,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
                 if (_debugPlayerLeash && _debugEnabled)
                 {
-                    UnityDebug.Log(
+                    Log.Debug(
                         $"[{nameof(VCameraSetupFollow)}] COLLECTIVE LEASH | " +
                         $"Player={movement.name} | " +
                         $"GroupCenter={groupCenter} | " +
@@ -651,7 +650,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
             {
                 _debugUpdateCounter = 0;
 
-                UnityDebug.Log(
+                Log.Debug(
                     $"[{nameof(VCameraSetupFollow)}] " +
                     $"CS={_currentSplinePosition:F3} | " +
                     $"GS={_currentGameplaySplinePosition:F3} | " +
@@ -841,7 +840,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
                     if (_debugPlayer1Respawn)
                     {
-                        UnityDebug.Log(
+                        Log.Debug(
                             $"[{nameof(VCameraSetupFollow)}] " +
                             $"Player 1 respawn détecté. " +
                             $"Attente de {_player1RespawnRecoveryDelay:F2}s.",
@@ -882,7 +881,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
             if (_debugPlayer1Respawn)
             {
-                UnityDebug.LogWarning(
+                Log.Warn(
                     $"[{nameof(VCameraSetupFollow)}] " +
                     "Caméra verrouillée : Player 1 est tombé dans le vide. " +
                     $"Position={fallPosition}",
@@ -912,7 +911,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
             if (_debugPlayer1Respawn)
             {
-                UnityDebug.Log(
+                Log.Debug(
                     $"[{nameof(VCameraSetupFollow)}] " +
                     "Reprise progressive du suivi après le respawn de Player 1.",
                     player1
@@ -1104,7 +1103,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
             if (_debugEnabled)
             {
-                UnityDebug.Log(
+                Log.Debug(
                     $"[{nameof(VCameraSetupFollow)}] Blend Rail | " +
                     $"Start={_cachedBlendStartSplinePosition:F3} | " +
                     $"End={_cachedBlendEndSplinePosition:F3} | " +
@@ -1277,7 +1276,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
             if (_debugGameplaySpline)
             {
-                UnityDebug.Log(
+                Log.Debug(
                     $"[{nameof(VCameraSetupFollow)}] " +
                     $"GameplaySpline cache construit | " +
                     $"Samples={_gameplayProjectionSampleCount} | " +
@@ -1411,7 +1410,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
                 if (_debugGameplaySpline &&
                     projectionDistance > _gameplayProjectionWarningDistance)
                 {
-                    UnityDebug.LogWarning(
+                    Log.Warn(
                         $"[{nameof(VCameraSetupFollow)}] " +
                         $"Joueur éloigné de la GameplaySpline. " +
                         $"Player={movement.name} | " +
@@ -1434,7 +1433,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
             if (_debugGameplaySpline)
             {
-                UnityDebug.Log(
+                Log.Debug(
                     $"[{nameof(VCameraSetupFollow)}] " +
                     $"Hard focus={leadingPlayer.name} | " +
                     $"GS Knot={leadingKnot:F3} | " +
@@ -1501,7 +1500,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
             {
                 if (_debugGameplaySpline)
                 {
-                    UnityDebug.LogWarning(
+                    Log.Warn(
                         $"[{nameof(VCameraSetupFollow)}] " +
                         "Blend endpoint introuvable dans la fenêtre locale. " +
                         $"GS={centerKnot:F3} | WorldEnd={worldPosition}",
@@ -1515,7 +1514,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
             if (_debugGameplaySpline &&
                 projectionDistance > _gameplayProjectionWarningDistance)
             {
-                UnityDebug.LogWarning(
+                Log.Warn(
                     $"[{nameof(VCameraSetupFollow)}] " +
                     $"Blend endpoint éloigné de la GameplaySpline. " +
                     $"Distance={projectionDistance:F2} | GS Knot={gameplayKnot:F3}",
@@ -1787,7 +1786,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
             if (_debugEnabled)
             {
-                UnityDebug.Log(
+                Log.Debug(
                     $"[{nameof(VCameraSetupFollow)}] Camera follow state reset after player teleport. " +
                     $"SplinePosition={destinationSplinePosition:F3}.",
                     this
@@ -1811,7 +1810,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
             {
                 _splineCorrespondenceValid = false;
 
-                UnityDebug.LogError(
+                Log.Error(
                     $"[{nameof(VCameraSetupFollow)}] " +
                     "Correspondance GS / CS impossible : " +
                     "les Splines doivent avoir exactement le même nombre de Knots. " +
@@ -1824,7 +1823,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
             _splineCorrespondenceValid = true;
 
-            UnityDebug.Log(
+            Log.Info(
                 $"[{nameof(VCameraSetupFollow)}] " +
                 $"Correspondance GS / CS validée : {gameplayCount} Knots.",
                 this
@@ -2115,7 +2114,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
                 if (_debugCameraConstraint && _debugEnabled)
                 {
-                    UnityDebug.Log(
+                    Log.Debug(
                         $"[{nameof(VCameraSetupFollow)}] SCREEN WALL | " +
                         $"Player={movement.name} | " +
                         $"Index={i} | " +
@@ -2161,7 +2160,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
             for (int i = 0; i < cameras.Length; i++)
             {
-                if (cameras[i] != null &&
+                if (cameras[i] &&
                     cameras[i].enabled &&
                     cameras[i].gameObject.activeInHierarchy)
                     return cameras[i];
@@ -2242,7 +2241,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
             {
                 Avatar movement = _cachedAvatars[i];
 
-                if (movement == null)
+                if (!movement)
                     continue;
 
                 Vector3 targetPosition =
@@ -2540,7 +2539,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
             _currentCombatContainer = container;
 
             _combatMode = true;
-            SetCombatStem(true);
+            SetCombatStem();
 
             _currentSplinePosition = container.KnotIndex;
             _targetSplinePosition = _currentSplinePosition;
@@ -2559,7 +2558,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
             if (_debugEnabled)
             {
-                UnityDebug.Log(
+                Log.Debug(
                     $"[{nameof(VCameraSetupFollow)}] " +
                     $"Présentation du combat : {container.name}.",
                     container
@@ -2582,7 +2581,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
             if (!completedContainer)
                 completedContainer = _currentCombatContainer;
 
-            SetCombatStem(false);
+            SetCombatStem();
 
             MovementSpace nextMovementSpace = completedContainer &&
                                                completedContainer.NextMovementSpace
@@ -2595,7 +2594,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
             }
             else
             {
-                UnityDebug.LogWarning(
+                Log.Warn(
                     $"[{nameof(VCameraSetupFollow)}] " +
                     "Aucun Movement Space disponible à la sortie du combat.",
                     this
@@ -2631,7 +2630,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
                 if (_debugEnabled)
                 {
-                    UnityDebug.Log(
+                    Log.Debug(
                         $"[{nameof(VCameraSetupFollow)}] " +
                         $"Combat terminé : {completedContainer.name}.",
                         completedContainer
@@ -2686,7 +2685,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
             CombatContainer completedContainer = _currentCombatContainer;
 
-            SetCombatStem(false);
+            SetCombatStem();
 
             MovementSpace nextMovementSpace = completedContainer &&
                                                completedContainer.NextMovementSpace
@@ -2699,7 +2698,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
             }
             else
             {
-                UnityDebug.LogWarning(
+                Log.Warn(
                     "Aucun Movement Space disponible à la sortie du combat.",
                     this
                 );
@@ -2734,7 +2733,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
                 if (_debugEnabled)
                 {
-                    UnityDebug.Log(
+                    Log.Debug(
                         $"[{nameof(VCameraSetupFollow)}] " +
                         $"Combat terminé : {completedContainer.name}.",
                         completedContainer
@@ -2778,7 +2777,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
             if (!CameraShakeManager.HasInstance)
             {
-                UnityDebug.LogError(
+                Log.Error(
                     $"[{nameof(VCameraSetupFollow)}] " +
                     $"Impossible de jouer '{presetSo.name}' : " +
                     "aucun CameraShakeManager actif.",
@@ -2792,7 +2791,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
             if (_debugEnabled)
             {
-                UnityDebug.Log(
+                Log.Debug(
                     $"[{nameof(VCameraSetupFollow)}] " +
                     $"Combat Shake joué : {presetSo.name} | " +
                     $"Delay={delay:F2}s",
@@ -2811,7 +2810,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
             if (_autoScrollCamera == null)
             {
-                UnityDebug.LogError(
+                Log.Error(
                     $"[{nameof(VCameraSetupFollow)}] Auto Scroll Camera non assignée.",
                     this
                 );
@@ -2820,7 +2819,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
             if (_combatCamera == null)
             {
-                UnityDebug.LogError(
+                Log.Error(
                     $"[{nameof(VCameraSetupFollow)}] Combat Camera non assignée.",
                     this
                 );
@@ -2829,7 +2828,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
             if (_autoScrollDolly == null)
             {
-                UnityDebug.LogError(
+                Log.Error(
                     $"[{nameof(VCameraSetupFollow)}] Auto Scroll Dolly non assigné.",
                     this
                 );
@@ -2838,7 +2837,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
             if (_gameplaySplineContainer == null)
             {
-                UnityDebug.LogError(
+                Log.Error(
                     $"[{nameof(VCameraSetupFollow)}] GameplaySpline non assignée.",
                     this
                 );
@@ -2849,7 +2848,7 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
 
             if (!HasValidAvatar())
             {
-                UnityDebug.LogWarning(
+                Log.Warn(
                     $"[{nameof(VCameraSetupFollow)}] Aucun Avatar actif trouvé dans la scène.",
                     this
                 );
@@ -2862,29 +2861,31 @@ namespace _Dev.Vincent.Camera_Setup.Scripts.VCameraSystem
         // COMBAT AUDIO STEM
         // =========================================================
 
-        private void SetCombatStem(bool on)
+        private void SetCombatStem()
         {
-            if (!_useCombatStem)
-                return;
+            // if (!_useCombatStem)
+            //     return;
 
-            RhythmManager rhythm = RhythmManager.Instance;
-
-            if (!rhythm ||
-                !rhythm.IsReady ||
-                rhythm.CurrentAudioMode != RhythmManager.AudioMode.StemSystem)
-                return;
-
-            rhythm.SetStem(_combatStemId, on);
-
-            if (_debugEnabled)
-            {
-                UnityDebug.Log(
-                    $"[{nameof(VCameraSetupFollow)}] " +
-                    $"Combat stem '{_combatStemId}' : " +
-                    $"{(on ? "ON" : "OFF")}.",
-                    this
-                );
-            }
+            // TODO: RhythmManager is obsolete - combat stem audio is disabled until a replacement
+            // audio manager is available. Disabled logic kept below for reference:
+            // RhythmManager rhythm = RhythmManager.Instance;
+            //
+            // if (!rhythm ||
+            //     !rhythm.IsReady ||
+            //     rhythm.CurrentAudioMode != RhythmManager.AudioMode.StemSystem)
+            //     return;
+            //
+            // rhythm.SetStem(_combatStemId, on);
+            //
+            // if (_debugEnabled)
+            // {
+            //     Log.Debug(
+            //         $"[{nameof(VCameraSetupFollow)}] " +
+            //         $"Combat stem '{_combatStemId}' : " +
+            //         $"{(on ? "ON" : "OFF")}.",
+            //         this
+            //     );
+            // }
         }
 
         // =========================================================

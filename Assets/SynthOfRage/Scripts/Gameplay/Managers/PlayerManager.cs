@@ -39,7 +39,7 @@ namespace SynthOfRage.Scripts.Gameplay.Managers
 
             foreach (Avatar player in _players)
             {
-                if (player == null)
+                if (!player)
                     continue;
 
                 if (!player.gameObject.activeInHierarchy || !player.enabled)
@@ -90,7 +90,7 @@ namespace SynthOfRage.Scripts.Gameplay.Managers
             {
                 Avatar player = _players[i];
 
-                if (player == null || !uniquePlayers.Add(player))
+                if (!player || !uniquePlayers.Add(player))
                     _players.RemoveAt(i);
             }
         }

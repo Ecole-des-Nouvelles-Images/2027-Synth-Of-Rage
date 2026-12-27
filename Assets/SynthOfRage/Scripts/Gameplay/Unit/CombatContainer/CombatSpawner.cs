@@ -126,7 +126,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.CombatContainer
             for (int i = _livingEnemies.Count - 1; i >= 0; i--)
             {
                 GameObject enemy = _livingEnemies[i];
-                if (enemy == null || !enemy.activeInHierarchy)
+                if (!enemy || !enemy.activeInHierarchy)
                     _livingEnemies.RemoveAt(i);
             }
         }

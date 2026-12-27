@@ -85,7 +85,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit
         {
             Transform current = target;
 
-            while (current != null)
+            while (current)
             {
                 if (current.CompareTag("Player"))
                     return true;
