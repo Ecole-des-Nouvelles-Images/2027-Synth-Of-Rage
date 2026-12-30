@@ -114,6 +114,9 @@ MonoBehaviour:
   m_SpatialFilter:
     m_OverrideState: 1
     m_Value: 0
+  m_DepthSampling:
+    m_OverrideState: 1
+    m_Value: 0
   m_TemporalFilter:
     m_OverrideState: 1
     m_Value: 0
@@ -271,16 +274,16 @@ MonoBehaviour:
   m_Name: OutlineVolume
   m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.Utilities.Render.OutlineVolume
   active: 1
-  overrideOutlineColor:
+  OverrideOutlineColor:
     m_OverrideState: 1
     m_Value: 0
-  outlineColor:
+  OutlineColor:
     m_OverrideState: 1
     m_Value: {r: 0, g: 0, b: 0, a: 1}
-  overrideAccentColor:
+  OverrideAccentColor:
     m_OverrideState: 1
     m_Value: 0
-  accentColor:
+  AccentColor:
     m_OverrideState: 1
     m_Value: {r: 1, g: 0.02, b: 0.38, a: 1}
 --- !u!114 &-1718878867851586323
@@ -296,16 +299,16 @@ MonoBehaviour:
   m_Name: SOROutlineVolume
   m_EditorClassIdentifier: Assembly-CSharp::_Dev.Vincent.ToonShaders.Rendering.SOROutlineVolume
   active: 1
-  overrideOutlineColor:
+  OverrideOutlineColor:
     m_OverrideState: 1
     m_Value: 0
-  outlineColor:
+  OutlineColor:
     m_OverrideState: 1
     m_Value: {r: 0, g: 0, b: 0, a: 1}
-  overrideAccentColor:
+  OverrideAccentColor:
     m_OverrideState: 1
     m_Value: 0
-  accentColor:
+  AccentColor:
     m_OverrideState: 1
     m_Value: {r: 1, g: 0.02, b: 0.38, a: 1}
 --- !u!114 &-1539754142393673161
@@ -577,6 +580,12 @@ MonoBehaviour:
   lightTransportWarmupSampleMultiplier:
     m_OverrideState: 1
     m_Value: 2
+  lightTransportPunctualLightCandidateCount:
+    m_OverrideState: 1
+    m_Value: 4
+  lightTransportRayTracingNormalBias:
+    m_OverrideState: 1
+    m_Value: 0
   patchFilteringTemporalSmoothing:
     m_OverrideState: 1
     m_Value: 0.8
@@ -613,6 +622,7 @@ MonoBehaviour:
   volumePatchWarpingEnabled:
     m_OverrideState: 1
     m_Value: 1
+  m_SerializedVersion: 1
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -218,11 +218,11 @@ GameObject:
   - component: {fileID: 9221220167944191655}
   - component: {fileID: 8294416427362041681}
   - component: {fileID: 4429248120275836434}
-  - component: {fileID: 2822545696272643889}
+  - component: {fileID: 2962584887495052192}
   m_Layer: 3
   m_Name: P_Avatar
   m_TagString: Player
-  m_Icon: {fileID: 2800000, guid: 040ea86abd0a74f24a7af842d70fc6db, type: 3}
+  m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
@@ -270,7 +270,7 @@ MonoBehaviour:
       m_Calls: []
   m_ActionEvents: []
   m_NeverAutoSwitchControlSchemes: 1
-  m_DefaultControlScheme: Gamepad (default)
+  m_DefaultControlScheme: PC (default)
   m_DefaultActionMap: Gameplay
   m_SplitScreenIndex: -1
   m_Camera: {fileID: 0}
@@ -392,7 +392,7 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
---- !u!114 &2822545696272643889
+--- !u!114 &2962584887495052192
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -401,10 +401,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 9001728167341755919}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 40fd461738a76604a910e674ea2aad2e, type: 3}
+  m_Script: {fileID: 11500000, guid: 11b3479a5246be64facea5d2296d0100, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::_Old.Gameplay.Common.Modules.HealthModule
-  _maxHP: 500
+  m_EditorClassIdentifier: Assembly-CSharp::SynthOfRage.Scripts.Gameplay.Common.Modules.HealthModule
+  _maxHP: 100
   _controller: {fileID: 8294416427362041681}
   _spriteRenderer: {fileID: 1477488236564171191}
   _healthBar: {fileID: 2975202469577771866}
@@ -506,7 +506,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4559970950907932405, guid: d03718ff65e6de040883b9e656b31ab3, type: 3}
       propertyPath: m_Name
-      value: P_PlayerHUD
+      value: PI_PlayerHUD
       objectReference: {fileID: 0}
     - target: {fileID: 5308843299217553493, guid: d03718ff65e6de040883b9e656b31ab3, type: 3}
       propertyPath: m_Value
@@ -514,7 +514,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5308843299217553493, guid: d03718ff65e6de040883b9e656b31ab3, type: 3}
       propertyPath: m_MaxValue
-      value: 500
+      value: 100
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

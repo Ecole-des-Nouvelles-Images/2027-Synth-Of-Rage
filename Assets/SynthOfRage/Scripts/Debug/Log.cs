@@ -16,6 +16,12 @@ namespace SynthOfRage.Scripts.Debug
     /// <summary>
     /// A custom logging class that interpret and format log messages before forwarding them to standard
     /// <see cref="Debug.Log(object)"/> calls.
+    /// <para>
+    /// All public variants are marked with <see cref="ConditionalAttribute"/> for <c>UNITY_EDITOR</c> and
+    /// <c>UNITY_INCLUDE_INSTRUMENTATION</c>: in builds compiled without those symbols, the compiler removes
+    /// every call site entirely (arguments included), so logging costs nothing at runtime and no
+    /// <c>#if</c> guards are needed around calls.
+    /// </para>
     /// </summary>
     public static class Log
     {
@@ -30,6 +36,7 @@ namespace SynthOfRage.Scripts.Debug
         /// <param name="important"><b>(optional)</b> Should the message have a stronger emphasis. Apply a slightly different format if <c>true</c>.</param>
         /// <param name="member"><b>(optional)</b> The method name of the parent function calling the log.<br/>
         /// The <c>[CallerMemberName]</c> attribute allows the compiler to pick up and inject the caller name automatically.</param>
+        [Conditional("UNITY_EDITOR"), Conditional("UNITY_INCLUDE_INSTRUMENTATION")]
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void Info(string message, UnityEngine.Object context = null, bool important = false, [CallerMemberName] string member = "")
         {
@@ -37,6 +44,7 @@ namespace SynthOfRage.Scripts.Debug
         }
 
         /// <inheritdoc cref="Info"/>
+        [Conditional("UNITY_EDITOR"), Conditional("UNITY_INCLUDE_INSTRUMENTATION")]
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void Warn(string message, UnityEngine.Object context = null, bool important = false, [CallerMemberName] string member = "")
         {
@@ -44,6 +52,7 @@ namespace SynthOfRage.Scripts.Debug
         }
 
         /// <inheritdoc cref="Info"/>
+        [Conditional("UNITY_EDITOR"), Conditional("UNITY_INCLUDE_INSTRUMENTATION")]
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void Error(string message, UnityEngine.Object context = null, bool important = false, [CallerMemberName] string member = "")
         {
@@ -51,6 +60,7 @@ namespace SynthOfRage.Scripts.Debug
         }
 
         /// <inheritdoc cref="Info"/>
+        [Conditional("UNITY_EDITOR"), Conditional("UNITY_INCLUDE_INSTRUMENTATION")]
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void Debug(string message, UnityEngine.Object context = null, bool important = false, [CallerMemberName] string member = "")
         {
@@ -70,6 +80,7 @@ namespace SynthOfRage.Scripts.Debug
         /// <param name="member"><b>(optional)</b> The method name of the parent function calling the log.<br/>
         /// The <c>[CallerMemberName]</c> attribute allows the compiler to pick up and inject the caller name automatically.</param>
         /// <typeparam name="T">The parent class that calls the log</typeparam>
+        [Conditional("UNITY_EDITOR"), Conditional("UNITY_INCLUDE_INSTRUMENTATION")]
         public static void Static<T>(string message, UnityEngine.Object context = null, ELogLevel level = ELogLevel.Info, bool important = false, [CallerMemberName] string member = "")
         {
             Emit(level, message, context, important, member, typeof(T).Name);

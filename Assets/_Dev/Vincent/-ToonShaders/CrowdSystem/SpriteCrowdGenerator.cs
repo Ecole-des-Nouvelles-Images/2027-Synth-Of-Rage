@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
-using SynthOfRage.Scripts.Debug;
 using SynthOfRage.Scripts.Utilities.Render;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -353,8 +351,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
         private void Awake()
         {
-            if (_propertyBlock == null)
-                _propertyBlock = new MaterialPropertyBlock();
+            _propertyBlock ??= new MaterialPropertyBlock();
 
             // Conserve ici le reste de ton Awake existant.
         }
@@ -473,20 +470,20 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
         private Camera ResolveCamera()
         {
-            if (_targetCamera != null)
+            if (_targetCamera)
             {
                 _cachedCamera = _targetCamera;
                 _lastResolvedCamera = _targetCamera;
                 return _targetCamera;
             }
 
-            if (_cachedCamera != null && _cachedCamera.isActiveAndEnabled)
+            if (_cachedCamera && _cachedCamera.isActiveAndEnabled)
                 return _cachedCamera;
 
-            if (_lastResolvedCamera != null && !_lastResolvedCamera.isActiveAndEnabled)
+            if (_lastResolvedCamera && !_lastResolvedCamera.isActiveAndEnabled)
                 _lastResolvedCamera = null;
 
-            if (_lastResolvedCamera == null)
+            if (!_lastResolvedCamera)
             {
                 _lastResolvedCamera = Camera.main;
                 _cachedCamera = _lastResolvedCamera;
@@ -500,7 +497,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             out Vector3 right,
             out Vector3 up)
         {
-            if (!_billboard || cam == null)
+            if (!_billboard || !cam)
             {
                 right = transform.right;
                 up = transform.up;
@@ -564,7 +561,7 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
         private void UpdateChunkVertices(CrowdChunk chunk, Vector3 right, Vector3 up)
         {
             if (chunk.Vertices == null ||
-                chunk.Mesh == null ||
+                !chunk.Mesh ||
                 chunk.Vertices.Length != chunk.Instances.Count * 4)
                 return;
 
@@ -923,14 +920,11 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
 
                 for (int i = 0; i < _instanceCount; i++)
                 {
-                    Vector3 localPosition;
-                    Vector3 worldNormal;
-
                     SampleSurface(
                         random,
                         normalMatrix,
-                        out localPosition,
-                        out worldNormal
+                        out Vector3 localPosition,
+                        out Vector3 worldNormal
                     );
 
                     int variantIndex = PickSpriteIndex(random);
@@ -1009,14 +1003,14 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
                 _billboardAxesInitialized = false;
                 _propertiesInitialized = false;
 
-                Log.Info(
-                    "Generation complete.\n" +
-                    "Instances: " + GetGeneratedInstanceCount() + "\n" +
-                    "Chunks: " + _chunks.Count + "\n" +
-                    "Chunk Size: " + safeChunkSize + "\n" +
-                    "Average instances/chunk: " +
-                    (_chunks.Count > 0 ? (GetGeneratedInstanceCount() / (float)_chunks.Count).ToString("F1", CultureInfo.InvariantCulture) : "0")
-                );
+                // Log.Debug(
+                //     "Generation complete.\n" +
+                //     "Instances: " + GetGeneratedInstanceCount() + "\n" +
+                //     "Chunks: " + _chunks.Count + "\n" +
+                //     "Chunk Size: " + safeChunkSize + "\n" +
+                //     "Average instances/chunk: " +
+                //     (_chunks.Count > 0 ? (GetGeneratedInstanceCount() / (float)_chunks.Count).ToString("F1", CultureInfo.InvariantCulture) : "0")
+                // );
             }
             catch (Exception exception)
             {
@@ -1052,9 +1046,11 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             }
             else
             {
-                GameObject rootObject = new GameObject(_generatedRootName);
-                rootObject.hideFlags = HideFlags.None;
-                rootObject.layer = gameObject.layer;
+                GameObject rootObject = new GameObject(_generatedRootName)
+                {
+                    hideFlags = HideFlags.None,
+                    layer = gameObject.layer
+                };
 
                 _generatedRoot = rootObject.transform;
                 _generatedRoot.SetParent(transform, false);
@@ -1118,9 +1114,11 @@ namespace _Dev.Vincent._ToonShaders.CrowdSystem
             {
                 stage = "Creating GameObject";
 
-                go = new GameObject(chunkName);
-                go.layer = gameObject.layer;
-                go.hideFlags = HideFlags.None;
+                go = new GameObject(chunkName)
+                {
+                    layer = gameObject.layer,
+                    hideFlags = HideFlags.None
+                };
 
                 stage = "Parenting chunk";
 

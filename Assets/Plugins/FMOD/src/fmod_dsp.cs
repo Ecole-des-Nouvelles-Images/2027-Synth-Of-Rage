@@ -31,7 +31,7 @@ namespace FMOD
 
         public int numchannels
         {
-            get 
+            get
             {
                 if (buffernumchannels != IntPtr.Zero && numbuffers != 0)
                     return Marshal.ReadInt32(buffernumchannels);
@@ -276,14 +276,14 @@ namespace FMOD
         public float linear_gain;
         public float linear_gain_additive;
     }
-    
+
     [StructLayout(LayoutKind.Sequential)]
     public struct DSP_PARAMETER_3DATTRIBUTES
     {
         public ATTRIBUTES_3D relative;
         public ATTRIBUTES_3D absolute;
     }
-    
+
     [StructLayout(LayoutKind.Sequential)]
     public struct DSP_PARAMETER_3DATTRIBUTES_MULTI
     {
@@ -294,19 +294,19 @@ namespace FMOD
         public float[] weight;
         public ATTRIBUTES_3D absolute;
     }
-    
+
     [StructLayout(LayoutKind.Sequential)]
     public struct DSP_PARAMETER_SIDECHAIN
     {
         public int sidechainenable;
     }
-    
+
     [StructLayout(LayoutKind.Sequential)]
     public struct DSP_PARAMETER_FFT
     {
         public int     length;
         public int     numchannels;
-        
+
         [MarshalAs(UnmanagedType.ByValArray,SizeConst=32)]
         private IntPtr[] spectrum_internal;
 
@@ -315,13 +315,13 @@ namespace FMOD
             get
             {
                 var buffer = new float[numchannels][];
-                
+
                 for (int i = 0; i < numchannels; ++i)
                 {
                     buffer[i] = new float[length];
                     Marshal.Copy(spectrum_internal[i], buffer[i], 0, length);
                 }
-                
+
                 return buffer;
             }
         }

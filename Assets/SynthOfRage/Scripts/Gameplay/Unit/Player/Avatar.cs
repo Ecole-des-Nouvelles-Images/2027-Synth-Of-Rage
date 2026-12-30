@@ -162,18 +162,18 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
                 {
                     LastMoveInput = Vector2.zero;
 
-                    if (FSM != null && FSM.States != null &&
+                    if (FSM && FSM.States != null &&
                         FSM.States.TryGet(ECommandType.Move, out BaseState lockedMoveState) &&
                         lockedMoveState is AvatarStateMove lockedMove)
                     {
                         lockedMove.SetMoveInput(Vector2.zero);
                     }
 
-                    return FSM != null ? FSM.CurrentState : null;
+                    return FSM ? FSM.CurrentState : null;
                 }
 
                 if (command.Type == ECommandType.Jump || command.Type == ECommandType.Dash)
-                    return FSM != null ? FSM.CurrentState : null;
+                    return FSM ? FSM.CurrentState : null;
             }
 
             if (command.Type == ECommandType.Move)
@@ -189,7 +189,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
             }
 
             if (command.Type == ECommandType.Jump
-                && FSM != null
+                && FSM
                 && FSM.States != null
                 && FSM.States.TryGet(ECommandType.Jump, out BaseState jumpState)
                 && jumpState is AvatarStateJump jump
@@ -199,7 +199,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
             }
 
             if (command.Type == ECommandType.Dash
-                && FSM != null
+                && FSM
                 && FSM.States != null
                 && FSM.States.TryGet(ECommandType.Dash, out BaseState dashState)
                 && dashState is AvatarStateDash dash
@@ -254,7 +254,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
 
         /// <summary>
         /// Processes MovementSpace transitions after every FSM state tick.
-        /// This keeps blends and boundary constraints active during attacks, hitstun
+        /// This keeps blends and boundary constraints active during attacks, hit stun
         /// and other states that do not implement their own locomotion.
         /// </summary>
         public override void OnPostFixedUpdate()
@@ -305,7 +305,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
                 return;
 
             // Unregister from the previous MovementSpace.
-            if (_currentMovementSpace != null && _currentMovementSpace != movementSpace)
+            if (_currentMovementSpace && _currentMovementSpace != movementSpace)
             {
                 _currentMovementSpace.UnregisterPlayer(gameObject);
                 _currentMovementSpace = null;
@@ -318,7 +318,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
             if (!_hasStarted)
                 return;
 
-            if (movementSpace == null)
+            if (!movementSpace)
             {
                 _currentMovementSpace = null;
                 _hasStableBlendProgress = false;
@@ -354,9 +354,7 @@ namespace SynthOfRage.Scripts.Gameplay.Unit.Player
 
             if (movementSpace == null)
             {
-                Log.Error(
-                    $"[{nameof(Avatar)}] No MovementSpace component found on '{movementSpaceTransform.name}' or its parents.",
-                    this);
+                Log.Error($"No MovementSpace component found on '{movementSpaceTransform.name}' or its parents.", this);
                 return;
             }
 

@@ -198,7 +198,7 @@ namespace SynthOfRage.Scripts.Editor
                 version = "0.0.0";
             version = version.Replace('/', '-').Replace('\\', '-');
 
-            string stamp = DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss", CultureInfo.InvariantCulture);
+            string stamp = DateTime.UtcNow.ToString("yyyy-MM-dd_HH-mm-ss", CultureInfo.InvariantCulture);
             string baseName = $"{LogFilePrefix}_v{version}_{stamp}";
             string path = Path.Combine(directory, baseName + ".log");
             for (int i = 2; File.Exists(path); i++)

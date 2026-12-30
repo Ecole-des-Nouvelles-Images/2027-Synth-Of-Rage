@@ -91,6 +91,8 @@ PlayerSettings:
   androidDefaultWindowHeight: 1080
   androidMinimumWindowWidth: 400
   androidMinimumWindowHeight: 300
+  iosMinimumWindowWidth: 0
+  iosMinimumWindowHeight: 0
   androidFullscreenMode: 1
   androidAutoRotationBehavior: 1
   androidPredictiveBackSupport: 1
@@ -159,7 +161,7 @@ PlayerSettings:
   loadStoreDebugModeEnabled: 0
   visionOSBundleVersion: 1.0
   tvOSBundleVersion: 1.0
-  bundleVersion: 0.4.0-mvp
+  bundleVersion: 0.5.0-mvp
   preloadedAssets:
   - {fileID: 11400000, guid: ee3ecf1474c67f74ebfc46847e97c8a9, type: 2}
   - {fileID: -944628639613478452, guid: 458f7270ef121a1459907fce0fb844db, type: 3}
@@ -884,9 +886,9 @@ PlayerSettings:
     Android: 1
     Standalone: 1
   il2cppCompilerConfiguration:
-    Standalone: 0
-  il2cppCodeGeneration:
     Standalone: 1
+  il2cppCodeGeneration:
+    Standalone: 0
   il2cppLTOMode: {}
   il2cppStacktraceInformation: {}
   managedStrippingLevel: {}
@@ -899,7 +901,7 @@ PlayerSettings:
   gcIncremental: 1
   gcWBarrierValidation: 0
   managedCodeVariant:
-    Standalone: 2
+    Standalone: 3
   apiCompatibilityLevelPerPlatform: {}
   editorAssembliesCompatibilityLevel: 3
   m_RenderingPath: 1

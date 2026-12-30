@@ -30,6 +30,7 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
 
         /// <summary>The unit this FSM runs alongside and reads input commands from.</summary>
         public UnitBase Context { get; private set; }
+        private string UnitName { get; set; }
 
         /// <summary>All registered states of the unit, with command and data-asset lookups (see <see cref="StateCollection"/>).</summary>
         public StateCollection States { get; private set; }
@@ -65,14 +66,15 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
         {
             Context = context;
             States = new StateCollection();
+            UnitName = UnitName;
 
-            SetupStatesFromData(context, entries);
+            SetupStatesFromData(entries);
 
             ValidateRouting();
 
             if (!States.TryGet(ECommandType.Idle, out BaseState idle))
             {
-                Log.Error($"{context.name}: no state entry mapped to {ECommandType.Idle}, the FSM cannot run");
+                Log.Error($"{UnitName}: no state entry mapped to {ECommandType.Idle}, the FSM cannot run");
                 return;
             }
 
@@ -81,27 +83,27 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
             SetRunning(true);
         }
 
-        private void SetupStatesFromData(UnitBase context, IReadOnlyList<StateEntry> entries)
+        private void SetupStatesFromData(IReadOnlyList<StateEntry> entries)
         {
             foreach (StateEntry entry in entries)
             {
                 if (!entry.Data)
                 {
-                    Log.Error($"{context.name}: state entry (Command={entry.Command}) has no data asset, skipped");
+                    Log.Error($"{UnitName}: state entry (Command={entry.Command}) has no data asset, skipped");
                     continue;
                 }
 
                 BaseState state = Context.CreateState(entry.Data, this);
                 if (state == null)
                 {
-                    Log.Error($"{context.name}: no behavior class mapped for state asset '{entry.Data.name}' ({entry.Data.GetType().Name}), skipped");
+                    Log.Error($"{UnitName}: no behavior class mapped for state asset '{entry.Data.name}' ({entry.Data.GetType().Name}), skipped");
                     continue;
                 }
 
                 state.StateData = entry.Data;
 
                 if (States.TryGetByData(entry.Data, out BaseState duplicate))
-                    Log.Warn($"{context.name}: duplicate state asset '{entry.Data.name}' (already bound to {duplicate.GetType().Name}); chain/route data lookups resolve to the last registration");
+                    Log.Warn($"{UnitName}: duplicate state asset '{entry.Data.name}' (already bound to {duplicate.GetType().Name}); chain/route data lookups resolve to the last registration");
 
                 States.Add(state);
 
@@ -109,7 +111,7 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
                     continue;
 
                 if (States.TryGet(entry.Command, out BaseState existing))
-                    Log.Warn($"{context.name}: duplicate command {entry.Command} ({existing.GetType().Name} overwritten by {state.GetType().Name})");
+                    Log.Warn($"{UnitName}: duplicate command {entry.Command} ({existing.GetType().Name} overwritten by {state.GetType().Name})");
 
                 States.MapCommand(entry.Command, state);
             }
@@ -140,13 +142,13 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
                     foreach (ChainEntry entry in chainable.Chain.Entries)
                     {
                         if (!entry.Next)
-                            Log.Warn($"{Context.name}: '{data.name}' chain entry ({entry.Command}) has no target asset");
+                            Log.Warn($"{UnitName}: '{data.name}' chain entry ({entry.Command}) has no target asset");
                         else if (!States.TryGetByData(entry.Next, out _))
-                            Log.Warn($"{Context.name}: '{data.name}' chain target '{entry.Next.name}' ({entry.Command}) is not registered on this unit");
+                            Log.Warn($"{UnitName}: '{data.name}' chain target '{entry.Next.name}' ({entry.Command}) is not registered on this unit");
                     }
 
                     if (chainable.Chain.GraceFrames > 0 && chainable.Chain.Entries.Count == 0)
-                        Log.Warn($"{Context.name}: '{data.name}' has a combo grace of {chainable.Chain.GraceFrames} frames but no chain entries — the grace window is dead");
+                        Log.Warn($"{UnitName}: '{data.name}' has a combo grace of {chainable.Chain.GraceFrames} frames but no chain entries — the grace window is dead");
                 }
 
                 if (data is IRoutable { Route: not null } routable)
@@ -154,23 +156,23 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
                     foreach (Variant variant in routable.Route.Variants)
                     {
                         if (!variant.State)
-                            Log.Warn($"{Context.name}: '{data.name}' route variant (id {variant.OutputID}) has no target asset");
+                            Log.Warn($"{UnitName}: '{data.name}' route variant (id {variant.OutputID}) has no target asset");
                         else if (!States.TryGetByData(variant.State, out _))
-                            Log.Warn($"{Context.name}: '{data.name}' route target '{variant.State.name}' (id {variant.OutputID}) is not registered on this unit");
+                            Log.Warn($"{UnitName}: '{data.name}' route target '{variant.State.name}' (id {variant.OutputID}) is not registered on this unit");
                     }
 
                     if (routable.Route.Fallback && !States.TryGetByData(routable.Route.Fallback, out _))
-                        Log.Warn($"{Context.name}: '{data.name}' route fallback '{routable.Route.Fallback.name}' is not registered on this unit");
+                        Log.Warn($"{UnitName}: '{data.name}' route fallback '{routable.Route.Fallback.name}' is not registered on this unit");
                 }
 
                 if (data is AttackStateSO { Routable: true, HasRoute: false })
-                    Log.Warn($"{Context.name}: attack state '{data.name}' has routing enabled but an empty route table; payload commands (HasMultipleOutputs) resolve to the state itself");
+                    Log.Warn($"{UnitName}: attack state '{data.name}' has routing enabled but an empty route table; payload commands (HasMultipleOutputs) resolve to the state itself");
 
                 // TODO: airborne states (Jump, air attacks) are intentionally open-ended + non-cancellable: air attacks can
                 // extend air time, so no fixed Duration fits, and landing exits via ForceState. Revisit/remove this
                 // warning once the air-time design is settled.
                 if (data.Duration <= 0 && !data.IsCancellable)
-                    Log.Warn($"{Context.name}: state '{data.name}' ({state.GetType().Name}) is open-ended (Duration 0) and not cancellable — no command can interrupt it (soft-lock; only ForceState can exit)");
+                    Log.Warn($"{UnitName}: state '{data.name}' ({state.GetType().Name}) is open-ended (Duration 0) and not cancellable — no command can interrupt it (soft-lock; only ForceState can exit)");
             }
         }
 
@@ -318,7 +320,7 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
         /// <summary>
         /// Arm the combo grace window when a chainable state completes naturally into the <see cref="DefaultState"/>
         /// (so idle logic/animation runs while the tolerance counts down); clear it on any other switch.
-        /// Cancelled (input) or bypassed (forced, e.g. hitstun) exits never arm grace — the combo is dead.
+        /// Canceled (input) or bypassed (forced, e.g. hit stun) exits never arm grace — the combo is dead.
         /// </summary>
         private void UpdateComboGrace(BaseState previous, BaseState newActiveState, bool cancelledByInput, bool bypassed)
         {
@@ -332,8 +334,7 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
                 && newActiveState == DefaultState
                 && IsOver(previous)
                 && Context.ComboGraceEnabled
-                && previous.StateData is IChainable { Chain: not null } chainable
-                && chainable.Chain.GraceFrames > 0)
+                && previous.StateData is IChainable { Chain: { GraceFrames: > 0 } } chainable)
             {
                 _graceSource = previous;
                 _graceUntilFrame = FrameClock.TotalCount + chainable.Chain.GraceFrames;
@@ -412,7 +413,7 @@ namespace SynthOfRage.Scripts.Gameplay.Common.StateMachine
             if (data != null && States.TryGetByData(data, out BaseState state))
                 ForceState(state);
             else
-                Log.Warn($"{Context.name}: ForceState requested for unregistered state asset '{(data ? data.name : "null")}'");
+                Log.Warn($"{UnitName}: ForceState requested for unregistered state asset '{(data ? data.name : "null")}'");
         }
 
         #endregion
